@@ -217,8 +217,8 @@ catalogs:
       specifier: 2.5.6
       version: 2.5.6
     '@formatjs/intl-locale':
-      specifier: 4.2.13
-      version: 4.2.13
+      specifier: 5.6.0
+      version: 5.6.0
     '@formatjs/intl-pluralrules':
       specifier: 5.4.6
       version: 5.4.6
@@ -658,7 +658,7 @@ importers:
         version: 2.5.6
       '@formatjs/intl-locale':
         specifier: 'catalog:'
-        version: 4.2.13
+        version: 5.6.0
       '@formatjs/intl-pluralrules':
         specifier: 'catalog:'
         version: 5.4.6
@@ -956,7 +956,7 @@ importers:
         version: 2.5.6
       '@formatjs/intl-locale':
         specifier: 'catalog:'
-        version: 4.2.13
+        version: 5.6.0
       '@formatjs/intl-pluralrules':
         specifier: 'catalog:'
         version: 5.4.6
@@ -5061,6 +5061,9 @@ packages:
   '@formatjs/fast-memoize@2.2.7':
     resolution: {integrity: sha512-Yabmi9nSvyOMrlSeGGWDiH7rf3a7sIwplbvo/dlz9WCIjzIQAfy1RMf4S0X3yG724n5Ghu2GmEl5NJIV6O9sZQ==}
 
+  '@formatjs/fast-memoize@3.1.8':
+    resolution: {integrity: sha512-Y9YFFfeBDkAWmLWD3LVNHbHlyELsP2lYRNoY6+QhtPh1/ujCiX5QYBzAqe0cWdkCxKVezHLt0qjWz1veEUV7UA==}
+
   '@formatjs/intl-datetimeformat@6.18.2':
     resolution: {integrity: sha512-XXGJVOi/vmB+eLtYDs+ggDIvba/+VNmNrDZOtMyol5D0zl+zzuPps6W3TgDflpKfzg4memAEbLnA1wC6/TBSjQ==}
 
@@ -5074,11 +5077,17 @@ packages:
   '@formatjs/intl-getcanonicallocales@2.5.6':
     resolution: {integrity: sha512-CnBbc4St61RL06gDXlCZG08Gt41uiySgsdZNBExh8/c0FBONJCrAlQ9FsyalUdq9ze0nCeknJtMmO8JnB9xHgQ==}
 
+  '@formatjs/intl-getcanonicallocales@4.0.1':
+    resolution: {integrity: sha512-jGDcQ1Z0zbsuZE3gWg8gK6gI6tao2p6CTuLi4GSaFnYGHxK8C8TvXHx8vTEge66x2KqKNXKwu1qenDYPN7xefg==}
+
   '@formatjs/intl-listformat@7.7.13':
     resolution: {integrity: sha512-e1jk2w1H6VLy4kKoYyfBjvkw6IXE48AczF+7FIzWr5zB7VjdWQyrvs858t2WeQzHD8dRIxvIyX+qmeGql4jvng==}
 
   '@formatjs/intl-locale@4.2.13':
     resolution: {integrity: sha512-Qcs0mP9JhEPCinPfpZ5JKzOa+VYDg94TQSFZozYuqG8R+hEGUTKyoyMqB5xi5QZT/hlB0CSgeNc/0fWMGtTFXA==}
+
+  '@formatjs/intl-locale@5.6.0':
+    resolution: {integrity: sha512-Z+pa4rCr5yR/PApU9Vfc5q/D/ICgOAJSyUu6pOtyRyC3axdoTSXfmbZ5k9OCXnmRF4wSB6U547Vl2CLxqp2VLA==}
 
   '@formatjs/intl-localematcher@0.6.2':
     resolution: {integrity: sha512-XOMO2Hupl0wdd172Y06h6kLpBz6Dv+J4okPLl4LPtzbr8f66WbIoy4ev98EBuZ6ZK4h5ydTN6XneT4QVpD7cdA==}
@@ -5091,6 +5100,9 @@ packages:
 
   '@formatjs/intl-relativetimeformat@11.4.13':
     resolution: {integrity: sha512-fNs6cpz9zIUEgTlE3kPSEyRfslxeMG19dT7sLz2C6U7Jxkx8xK/IH1ImZzCeqd6JlqE81O7uNW4oZTb1pz8lUw==}
+
+  '@formatjs/intl-supportedvaluesof@3.2.0':
+    resolution: {integrity: sha512-tF646oBF2kiJHJonvATcvsrBSPB+czX/Vj24Bxn11RvDlz/xveBVWhx8aylcVsTujU1UUb8Ml7Dy8S6btg6O2w==}
 
   '@generaltranslation/api@0.7.0-samsara.4':
     resolution: {integrity: sha512-3ALtENePfRzvcAVn2dHGCERebiHpdArRR4li9M15eRHILO/JuPkH7i4gjkgtFRXqmDt9pg6R9N8nqtpU33772w==}
@@ -17629,6 +17641,8 @@ snapshots:
     dependencies:
       tslib: 2.8.1
 
+  '@formatjs/fast-memoize@3.1.8': {}
+
   '@formatjs/intl-datetimeformat@6.18.2':
     dependencies:
       '@formatjs/ecma402-abstract': 2.3.6
@@ -17651,6 +17665,8 @@ snapshots:
     dependencies:
       tslib: 2.8.1
 
+  '@formatjs/intl-getcanonicallocales@4.0.1': {}
+
   '@formatjs/intl-listformat@7.7.13':
     dependencies:
       '@formatjs/ecma402-abstract': 2.3.6
@@ -17663,6 +17679,11 @@ snapshots:
       '@formatjs/intl-enumerator': 1.8.12
       '@formatjs/intl-getcanonicallocales': 2.5.6
       tslib: 2.8.1
+
+  '@formatjs/intl-locale@5.6.0':
+    dependencies:
+      '@formatjs/intl-getcanonicallocales': 4.0.1
+      '@formatjs/intl-supportedvaluesof': 3.2.0
 
   '@formatjs/intl-localematcher@0.6.2':
     dependencies:
@@ -17687,6 +17708,10 @@ snapshots:
       '@formatjs/ecma402-abstract': 2.3.6
       '@formatjs/intl-localematcher': 0.6.2
       tslib: 2.8.1
+
+  '@formatjs/intl-supportedvaluesof@3.2.0':
+    dependencies:
+      '@formatjs/fast-memoize': 3.1.8
 
   '@generaltranslation/api@0.7.0-samsara.4': {}
 
