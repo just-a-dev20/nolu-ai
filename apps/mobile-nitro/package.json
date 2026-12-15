@@ -32,7 +32,7 @@
     "app-t3terminal": "workspace:*",
     "app-t3uikit": "workspace:*",
     "app-t3voice": "workspace:*",
-    "diff": "8.0.3",
+    "diff": "9.0.0",
     "effect": "catalog:",
     "gt-i18n": "2.0.0-samsara.15",
     "nitro-networking": "0.4.0",
