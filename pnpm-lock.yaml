@@ -1491,8 +1491,8 @@ importers:
         specifier: 5.12.1
         version: 5.12.1
       gt-react:
-        specifier: 12.0.0-samsara.15
-        version: 12.0.0-samsara.15(@voidzero-dev/vite-plus-core@8.4.0(@types/node@24.12.4)(@volar/typescript@2.4.28(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsrs@7.1.0-beta.tsrs7)(typescript@6.0.3)(yaml@2.9.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
+        specifier: 12.0.0-samsara.19
+        version: 12.0.0-samsara.19(@types/react@19.3.0)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@24.12.4)(@volar/typescript@2.4.28(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsrs@7.1.0-beta.tsrs7)(typescript@6.0.3)(yaml@2.9.0))(react@19.3.0)(typescript@6.0.3)
       hast-util-to-html:
         specifier: ^9.0.5
         version: 9.0.7
@@ -5095,6 +5095,9 @@ packages:
   '@generaltranslation/api@0.7.0-samsara.4':
     resolution: {integrity: sha512-3ALtENePfRzvcAVn2dHGCERebiHpdArRR4li9M15eRHILO/JuPkH7i4gjkgtFRXqmDt9pg6R9N8nqtpU33772w==}
 
+  '@generaltranslation/api@12.0.0-samsara.19':
+    resolution: {integrity: sha512-120CX86Lk5m/XvAmd1blenjGIMaiseHl1HEuBcn7Sgy0uikomcTu+oT6k69SyojCNuv+ZC3xsNBwohDA/v683Q==}
+
   '@generaltranslation/auth@0.1.0-samsara.3':
     resolution: {integrity: sha512-pzYk3ayPmnvvzLVODS/2nwKE0zo88zKJ3YZCGyPwGTJ3EoVcXmf08ktKCU/gxDFq3QS16RuTCSfUP/Xc2NKEOA==}
     engines: {node: '>=20.19.0'}
@@ -5106,8 +5109,14 @@ packages:
   '@generaltranslation/format@1.0.0-samsara.13':
     resolution: {integrity: sha512-67NQegIBZIZ+GKo2MZeDDyosqtyL4DEePHzy6IUGhojS5rBQDemsW1TQVZncWHu5QzVZIcRLUybcGqMINAF9mg==}
 
+  '@generaltranslation/format@12.0.0-samsara.19':
+    resolution: {integrity: sha512-S01pCPs485HHpLIDf+fYM+Y+ZYuvh7YvPa1N2b/33uCv5rKcmcYUavxnlEay2CVYCu2K7rNsoUWxnrkRM8sAqg==}
+
   '@generaltranslation/icu@1.0.0-samsara.11':
     resolution: {integrity: sha512-0SbklD7IoClagBg18DfLaXSZ2xBYAqn6jzwcRQHM8YaOiZ4yGEMM/BH5bM4NeYiIZPC8j0WZQugloQbaUcR1GQ==}
+
+  '@generaltranslation/icu@12.0.0-samsara.19':
+    resolution: {integrity: sha512-Dv52vupIEBA+Pp+f5q8AcFj4HxUIkvU+FkfF1mqQYdRF97xV9TI8BRjxyQ9UY1F930+NHZiMR0ncl0ZSd4R+Ug==}
 
   '@generaltranslation/python-extractor@1.0.0-samsara.8':
     resolution: {integrity: sha512-ufCZIdQO1jk62MmzwIwIc5DqDkh+gze/9Nn7opdPOVFVUXr/BEMB0HI7e5+WXSMHM0m/gHhj9jfmpCkNpYCkBw==}
@@ -5117,6 +5126,15 @@ packages:
     resolution: {integrity: sha512-Lqpq2GxGMb/GMysIDTFM+fW2zgM21GHTuCra2coElABTfngBrojpB8RYZwtNdainAURXMAisItT/vdH/mb8I8A==}
     peerDependencies:
       react: '>=18.0.0'
+
+  '@generaltranslation/react-core@12.0.0-samsara.19':
+    resolution: {integrity: sha512-Bm3H+9/ev8eqQTrkl/OvZ3okDv65IGFWNe7qjigH+FMfmwT4RUlrkUlsQ8YEfhcJO5+a56zt3HsIAFKHJJ1qiQ==}
+    peerDependencies:
+      '@types/react': '>=18.2.8'
+      react: '>=18.0.0'
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
 
   '@generaltranslation/supported-locales@2.1.49-samsara.6':
     resolution: {integrity: sha512-0D7OvWRjd1TilULpKHxvzVXvgqhq/Rmg49QOEKog2X1Ujn7GNaIyH/w7cxCAUW/5ECgmMPc53GQy8OTjY1oJ7w==}
@@ -11412,6 +11430,9 @@ packages:
   generaltranslation@10.0.0-samsara.14:
     resolution: {integrity: sha512-G2Q0BhxyGMtGeRDV0kBf5RHMgkl5HWGxAWqm3u1s1couKXvtYxdyqfB+J6CxJT2WpKgsUVS57GmB+AnBdffJ3Q==}
 
+  generaltranslation@12.0.0-samsara.19:
+    resolution: {integrity: sha512-vwv6yypM01aApxc1XljFNq9zNw/J2zC+WdC3SLoU9qptwOXqyj4Hocp6zvQFNkEZhnIQFQoZuWM7Cq12K268ew==}
+
   gensync@1.0.0-beta.2:
     resolution: {integrity: sha512-3hN7NaskYvMDLQY55gnW3NQ+mesEAepTqlg+VEbj7zzqEMBVNhzcGYYeqFo/TlYz6eQiFcp1HcsCZO+nGgS8zg==}
     engines: {node: '>=6.9.0'}
@@ -11504,6 +11525,9 @@ packages:
     resolution: {integrity: sha512-5v6yZd4JK3eMI3FqqCouswVqwugaA9r4dNZB1wwcmrD02QkV5H0y7XBQW8QwQqEaZY1pM9aqORSORhJRdNK44Q==}
     engines: {node: '>=6.0'}
 
+  gt-i18n@12.0.0-samsara.19:
+    resolution: {integrity: sha512-5JkafcUUoWE/SkJ0NpnZZMjCTnLwnVMXcF+n9LARnMRF3hAP+8HDgNRXo3IFHZbRgICUdmdoVkBte5xxnk5wlw==}
+
   gt-i18n@2.0.0-samsara.15:
     resolution: {integrity: sha512-9BoGD48bw0lYpgvAZ4M23hbtG14gOU58ElhPQwHV+GKib/Sg0f8v5KP2KQw7iNTghatwWi0Akk8Id9nEkfNUWw==}
 
@@ -11513,13 +11537,15 @@ packages:
       react: '>=19.0.0'
       react-native: '>=0.78.0'
 
-  gt-react@12.0.0-samsara.15:
-    resolution: {integrity: sha512-pjJZU/O/Ik3oU9wDe1LQsEUcOVoZm8JuVwFC7p6aitTmhiI/go5aUCavPobJklsmVpELAjMBtQcgonkMKeNwxA==}
+  gt-react@12.0.0-samsara.19:
+    resolution: {integrity: sha512-7F1efFoIcDQO1ri1fe09tk96OTPiPZVo+j9JNsKESKNL8u8Z/S7J/q/126fbplrDSIV4EvsmX54l1UUymi9HTQ==}
     peerDependencies:
+      '@types/react': '>=18.2.8'
       react: '>=18.0.0'
-      react-dom: '>=18.0.0'
       vite: '>=6.0.0'
     peerDependenciesMeta:
+      '@types/react':
+        optional: true
       vite:
         optional: true
 
@@ -17690,6 +17716,8 @@ snapshots:
 
   '@generaltranslation/api@0.7.0-samsara.4': {}
 
+  '@generaltranslation/api@12.0.0-samsara.19': {}
+
   '@generaltranslation/auth@0.1.0-samsara.3(typescript@6.0.3)':
     dependencies:
       '@generaltranslation/api': 0.7.0-samsara.4
@@ -17720,7 +17748,13 @@ snapshots:
     dependencies:
       '@generaltranslation/icu': 1.0.0-samsara.11
 
+  '@generaltranslation/format@12.0.0-samsara.19':
+    dependencies:
+      '@generaltranslation/icu': 12.0.0-samsara.19
+
   '@generaltranslation/icu@1.0.0-samsara.11': {}
+
+  '@generaltranslation/icu@12.0.0-samsara.19': {}
 
   '@generaltranslation/python-extractor@1.0.0-samsara.8(typescript@6.0.3)':
     dependencies:
@@ -17735,6 +17769,17 @@ snapshots:
       generaltranslation: 10.0.0-samsara.14(typescript@6.0.3)
       gt-i18n: 2.0.0-samsara.15(typescript@6.0.3)
       react: 19.3.0
+    transitivePeerDependencies:
+      - typescript
+
+  '@generaltranslation/react-core@12.0.0-samsara.19(@types/react@19.3.0)(react@19.3.0)(typescript@6.0.3)':
+    dependencies:
+      '@generaltranslation/format': 12.0.0-samsara.19
+      generaltranslation: 12.0.0-samsara.19(typescript@6.0.3)
+      gt-i18n: 12.0.0-samsara.19(typescript@6.0.3)
+      react: 19.3.0
+    optionalDependencies:
+      '@types/react': 19.3.0
     transitivePeerDependencies:
       - typescript
 
@@ -23752,6 +23797,16 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
+  generaltranslation@12.0.0-samsara.19(typescript@6.0.3):
+    dependencies:
+      '@generaltranslation/api': 12.0.0-samsara.19
+      '@generaltranslation/format': 12.0.0-samsara.19
+      '@generaltranslation/icu': 12.0.0-samsara.19
+      '@noble/hashes': 2.4.0
+      valibot: 1.5.0(typescript@6.0.3)
+    transitivePeerDependencies:
+      - typescript
+
   gensync@1.0.0-beta.2: {}
 
   get-caller-file@2.0.5: {}
@@ -23861,6 +23916,14 @@ snapshots:
       section-matter: 1.0.0
       strip-bom-string: 1.0.0
 
+  gt-i18n@12.0.0-samsara.19(typescript@6.0.3):
+    dependencies:
+      '@generaltranslation/format': 12.0.0-samsara.19
+      '@generaltranslation/icu': 12.0.0-samsara.19
+      generaltranslation: 12.0.0-samsara.19(typescript@6.0.3)
+    transitivePeerDependencies:
+      - typescript
+
   gt-i18n@2.0.0-samsara.15(typescript@6.0.3):
     dependencies:
       '@generaltranslation/format': 1.0.0-samsara.13
@@ -23889,15 +23952,15 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
-  gt-react@12.0.0-samsara.15(@voidzero-dev/vite-plus-core@8.4.0(@types/node@24.12.4)(@volar/typescript@2.4.28(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsrs@7.1.0-beta.tsrs7)(typescript@6.0.3)(yaml@2.9.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@6.0.3):
+  gt-react@12.0.0-samsara.19(@types/react@19.3.0)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@24.12.4)(@volar/typescript@2.4.28(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsrs@7.1.0-beta.tsrs7)(typescript@6.0.3)(yaml@2.9.0))(react@19.3.0)(typescript@6.0.3):
     dependencies:
-      '@generaltranslation/format': 1.0.0-samsara.13
-      '@generaltranslation/react-core': 12.0.0-samsara.15(react@19.3.0)(typescript@6.0.3)
-      generaltranslation: 10.0.0-samsara.14(typescript@6.0.3)
-      gt-i18n: 2.0.0-samsara.15(typescript@6.0.3)
+      '@generaltranslation/format': 12.0.0-samsara.19
+      '@generaltranslation/react-core': 12.0.0-samsara.19(@types/react@19.3.0)(react@19.3.0)(typescript@6.0.3)
+      generaltranslation: 12.0.0-samsara.19(typescript@6.0.3)
+      gt-i18n: 12.0.0-samsara.19(typescript@6.0.3)
       react: 19.3.0
-      react-dom: 19.3.0(react@19.3.0)
     optionalDependencies:
+      '@types/react': 19.3.0
       vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@24.12.4)(@volar/typescript@2.4.28(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsrs@7.1.0-beta.tsrs7)(typescript@6.0.3)(yaml@2.9.0)'
     transitivePeerDependencies:
       - typescript
