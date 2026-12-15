@@ -1320,8 +1320,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/effect-codex-app-server
       graphql:
-        specifier: 16.14.1
-        version: 16.14.1
+        specifier: 17.1.0
+        version: 17.1.0
       vite-plus:
         specifier: 1.9.0
         version: 1.9.0(@types/node@24.12.4)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.28(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(jsdom@30.1.0(@noble/hashes@1.8.0))(playwright@1.64.1)(terser@5.51.4)(typescript@6.0.3)(yaml@2.9.0)
@@ -11491,10 +11491,6 @@ packages:
 
   graceful-fs@4.2.11:
     resolution: {integrity: sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ==}
-
-  graphql@16.14.1:
-    resolution: {integrity: sha512-cQOsSMS/IrDz82PVyRDvf/Q1F/bRbBVjJlh+xYOkI1qw2bWRvWGiWc+m2O0d6l4Bt1fyY+8kzJ8JFWGJqNeDBg==}
-    engines: {node: ^12.22.0 || ^14.16.0 || ^16.0.0 || >=17.0.0}
 
   graphql@17.1.0:
     resolution: {integrity: sha512-JKCOa7rSQNrket/JFhuua86hljUO+IIpyUHfKxlKD6FEfbrLX8jc1FDrA0KPKI+s8OspBCF/5npYccAICHXPpQ==}
@@ -23849,8 +23845,6 @@ snapshots:
       responselike: 2.0.1
 
   graceful-fs@4.2.11: {}
-
-  graphql@16.14.1: {}
 
   graphql@17.1.0: {}
 
