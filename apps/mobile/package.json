@@ -155,7 +155,7 @@
     "aws4fetch": "1.0.20",
     "babel-preset-expo": "~58.0.26",
     "gt": "3.0.0-samsara.16",
-    "jsdom": "^30.0.1",
+    "jsdom": "^31.2.0",
     "nitrogen": "0.37.2",
     "tailwindcss": "^4.0.0"
   },
