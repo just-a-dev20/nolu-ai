@@ -1043,8 +1043,8 @@ importers:
   apps/mobile-nitro/Modules/T3Clerk:
     dependencies:
       nitro-core:
-        specifier: 1.0.0-alpha.nightly.137.gd4793c40b8b8
-        version: 1.0.0-alpha.nightly.137.gd4793c40b8b8
+        specifier: 1.0.0-nightly.141.gd8c0fd3b1c0d
+        version: 1.0.0-nightly.141.gd8c0fd3b1c0d
       nitro-ui-renderer:
         specifier: 0.4.0
         version: 0.4.0(patch_hash=a3565b2006366fbd20c4eba8cfbaf62d90090f9642e5995db529fad801c33eda)(@types/react@19.3.0)
@@ -1052,14 +1052,14 @@ importers:
   apps/mobile-nitro/Modules/T3Highlights:
     dependencies:
       nitro-core:
-        specifier: 1.0.0-alpha.nightly.137.gd4793c40b8b8
-        version: 1.0.0-alpha.nightly.137.gd4793c40b8b8
+        specifier: 1.0.0-nightly.141.gd8c0fd3b1c0d
+        version: 1.0.0-nightly.141.gd8c0fd3b1c0d
 
   apps/mobile-nitro/Modules/T3Markdown:
     dependencies:
       nitro-core:
-        specifier: 1.0.0-alpha.nightly.137.gd4793c40b8b8
-        version: 1.0.0-alpha.nightly.137.gd4793c40b8b8
+        specifier: 1.0.0-nightly.141.gd8c0fd3b1c0d
+        version: 1.0.0-nightly.141.gd8c0fd3b1c0d
       nitro-ui-renderer:
         specifier: 0.4.0
         version: 0.4.0(patch_hash=a3565b2006366fbd20c4eba8cfbaf62d90090f9642e5995db529fad801c33eda)(@types/react@19.3.0)
@@ -1067,14 +1067,14 @@ importers:
   apps/mobile-nitro/Modules/T3Platform:
     dependencies:
       nitro-core:
-        specifier: 1.0.0-alpha.nightly.137.gd4793c40b8b8
-        version: 1.0.0-alpha.nightly.137.gd4793c40b8b8
+        specifier: 1.0.0-nightly.141.gd8c0fd3b1c0d
+        version: 1.0.0-nightly.141.gd8c0fd3b1c0d
 
   apps/mobile-nitro/Modules/T3ReviewDiff:
     dependencies:
       nitro-core:
-        specifier: 1.0.0-alpha.nightly.137.gd4793c40b8b8
-        version: 1.0.0-alpha.nightly.137.gd4793c40b8b8
+        specifier: 1.0.0-nightly.141.gd8c0fd3b1c0d
+        version: 1.0.0-nightly.141.gd8c0fd3b1c0d
       nitro-ui-renderer:
         specifier: 0.4.0
         version: 0.4.0(patch_hash=a3565b2006366fbd20c4eba8cfbaf62d90090f9642e5995db529fad801c33eda)(@types/react@19.3.0)
@@ -1082,8 +1082,8 @@ importers:
   apps/mobile-nitro/Modules/T3Terminal:
     dependencies:
       nitro-core:
-        specifier: 1.0.0-alpha.nightly.137.gd4793c40b8b8
-        version: 1.0.0-alpha.nightly.137.gd4793c40b8b8
+        specifier: 1.0.0-nightly.141.gd8c0fd3b1c0d
+        version: 1.0.0-nightly.141.gd8c0fd3b1c0d
       nitro-ui-renderer:
         specifier: 0.4.0
         version: 0.4.0(patch_hash=a3565b2006366fbd20c4eba8cfbaf62d90090f9642e5995db529fad801c33eda)(@types/react@19.3.0)
@@ -1091,8 +1091,8 @@ importers:
   apps/mobile-nitro/Modules/T3UIKit:
     dependencies:
       nitro-core:
-        specifier: 1.0.0-alpha.nightly.137.gd4793c40b8b8
-        version: 1.0.0-alpha.nightly.137.gd4793c40b8b8
+        specifier: 1.0.0-nightly.141.gd8c0fd3b1c0d
+        version: 1.0.0-nightly.141.gd8c0fd3b1c0d
       nitro-ui-renderer:
         specifier: 0.4.0
         version: 0.4.0(patch_hash=a3565b2006366fbd20c4eba8cfbaf62d90090f9642e5995db529fad801c33eda)(@types/react@19.3.0)
@@ -1100,8 +1100,8 @@ importers:
   apps/mobile-nitro/Modules/T3Voice:
     dependencies:
       nitro-core:
-        specifier: 1.0.0-alpha.nightly.137.gd4793c40b8b8
-        version: 1.0.0-alpha.nightly.137.gd4793c40b8b8
+        specifier: 1.0.0-nightly.141.gd8c0fd3b1c0d
+        version: 1.0.0-nightly.141.gd8c0fd3b1c0d
 
   apps/server:
     dependencies:
@@ -12705,6 +12705,9 @@ packages:
 
   nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8:
     resolution: {integrity: sha512-9qahcBuzPx+yhhtL4whV798AQ3XtaI5aFUPGE59dNHIT6UDHxGb2jq1BhVNPIGP8wFKd724nIL8KW5fAmWb/jA==}
+
+  nitro-core@1.0.0-nightly.141.gd8c0fd3b1c0d:
+    resolution: {integrity: sha512-QBN5/ElNbtrziJjkt2M5hlLeEy3f4zg4helRyLJzVyQaGtTxqATxbpNv0vOlbFbbzJjClUmowyKFa9X1e1Ahpg==}
 
   nitro-hermes-darwin-arm64@0.0.0-g26fbb82fad39d9d06901adb1d6d630dacc84c877.b3bb940fc2ef06cd7:
     resolution: {integrity: sha512-WmGA+RpcyhmuXWI0xVj3UNZ64lMTrcaqj78XslMubaOLiVbOlTnO19iF9+VeNUP4D63Ma//SdxUyEWWz+a9PSA==}
@@ -25541,6 +25544,8 @@ snapshots:
   nitro-core@0.37.2: {}
 
   nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8: {}
+
+  nitro-core@1.0.0-nightly.141.gd8c0fd3b1c0d: {}
 
   nitro-hermes-darwin-arm64@0.0.0-g26fbb82fad39d9d06901adb1d6d630dacc84c877.b3bb940fc2ef06cd7:
     optional: true
