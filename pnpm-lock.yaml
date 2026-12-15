@@ -1865,8 +1865,8 @@ importers:
         specifier: 0.180.0
         version: 0.180.0
       unbash:
-        specifier: ^5.0.0
-        version: 5.0.0
+        specifier: ^6.0.6
+        version: 6.0.6
     devDependencies:
       '@effect/vitest':
         specifier: 4.2.0
@@ -14547,10 +14547,6 @@ packages:
 
   ultrahtml@1.7.0:
     resolution: {integrity: sha512-2xRd0VHoAQE4M+vF/DvFFB7pUV0ZxTW1TLi7lHQWnF/Sb5TPeEUV/l+hxcNnGO00ZXGnR0voCMmYRKQf+rvJ2g==}
-
-  unbash@5.0.0:
-    resolution: {integrity: sha512-RYNm/ISFtflWpIcXTPHHLJZ0mqzInav+L9ke9PcL+hHsSf9+Fd/syPb614Mlqs/O3AYgjnvxDOFl0a+zVqi1/w==}
-    engines: {node: '>=14'}
 
   unbash@6.0.6:
     resolution: {integrity: sha512-1PnNuUgmJofwJNBuwpzV2EbopxyF+Y2lx25oQQ/PnVHGXLrWKUOQKrZXK7es5eg1vPjprbpu7NBDSegtfryHdw==}
@@ -27978,8 +27974,6 @@ snapshots:
   ufo@1.6.4: {}
 
   ultrahtml@1.7.0: {}
-
-  unbash@5.0.0: {}
 
   unbash@6.0.6: {}
 

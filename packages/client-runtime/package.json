@@ -833,7 +833,7 @@
     "gt-i18n": "2.0.0-samsara.15",
     "jszip": "3.10.1",
     "three": "0.180.0",
-    "unbash": "^5.0.0"
+    "unbash": "^6.0.6"
   },
   "devDependencies": {
     "@effect/vitest": "catalog:",
