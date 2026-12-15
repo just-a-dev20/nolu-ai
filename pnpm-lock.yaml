@@ -214,8 +214,8 @@ catalogs:
       specifier: 6.8.13
       version: 6.8.13
     '@formatjs/intl-getcanonicallocales':
-      specifier: 2.5.6
-      version: 2.5.6
+      specifier: 4.0.1
+      version: 4.0.1
     '@formatjs/intl-locale':
       specifier: 4.2.13
       version: 4.2.13
@@ -655,7 +655,7 @@ importers:
         version: 6.8.13
       '@formatjs/intl-getcanonicallocales':
         specifier: 'catalog:'
-        version: 2.5.6
+        version: 4.0.1
       '@formatjs/intl-locale':
         specifier: 'catalog:'
         version: 4.2.13
@@ -953,7 +953,7 @@ importers:
         version: 6.8.13
       '@formatjs/intl-getcanonicallocales':
         specifier: 'catalog:'
-        version: 2.5.6
+        version: 4.0.1
       '@formatjs/intl-locale':
         specifier: 'catalog:'
         version: 4.2.13
@@ -5073,6 +5073,9 @@ packages:
 
   '@formatjs/intl-getcanonicallocales@2.5.6':
     resolution: {integrity: sha512-CnBbc4St61RL06gDXlCZG08Gt41uiySgsdZNBExh8/c0FBONJCrAlQ9FsyalUdq9ze0nCeknJtMmO8JnB9xHgQ==}
+
+  '@formatjs/intl-getcanonicallocales@4.0.1':
+    resolution: {integrity: sha512-jGDcQ1Z0zbsuZE3gWg8gK6gI6tao2p6CTuLi4GSaFnYGHxK8C8TvXHx8vTEge66x2KqKNXKwu1qenDYPN7xefg==}
 
   '@formatjs/intl-listformat@7.7.13':
     resolution: {integrity: sha512-e1jk2w1H6VLy4kKoYyfBjvkw6IXE48AczF+7FIzWr5zB7VjdWQyrvs858t2WeQzHD8dRIxvIyX+qmeGql4jvng==}
@@ -17650,6 +17653,8 @@ snapshots:
   '@formatjs/intl-getcanonicallocales@2.5.6':
     dependencies:
       tslib: 2.8.1
+
+  '@formatjs/intl-getcanonicallocales@4.0.1': {}
 
   '@formatjs/intl-listformat@7.7.13':
     dependencies:
