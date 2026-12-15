@@ -19,6 +19,6 @@
     "@astrojs/check": "^0.9.10",
     "@t3tools/docs": "workspace:*",
     "@vercel/config": "^0.3.0",
-    "typescript": "~6.0.3"
+    "typescript": "~7.0.2"
   }
 }
