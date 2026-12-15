@@ -46,7 +46,7 @@ catalog:
   "@clerk/shared": 4.53.3
   # Must match the version alchemy depends on: the relay overrides its
   # Cloudflare retry policy through this package's Retry service.
-  "@distilled.cloud/cloudflare": 1.0.0-rc.18
+  "@distilled.cloud/cloudflare": 1.0.0-rc.23
   "@effect/atom-react": 4.2.0
   "@effect/graphql-generator": 4.2.0
   "@effect/openapi-generator": 4.2.0
