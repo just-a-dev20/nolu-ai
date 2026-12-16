@@ -1,10 +1,11 @@
-const DEFAULT_MARKETING_SITE_URL = "https://t3.codes";
+const DEFAULT_MARKETING_SITE_URL = "https://github.com/NoluHQ/nolu-ai";
 
-function resolveMarketingSiteUrl(override: string | undefined): URL {
+function resolveMarketingSiteUrl(override: string | undefined): URL | null {
+  if (!override?.trim()) return null;
   try {
-    const url = new URL(override?.trim() || DEFAULT_MARKETING_SITE_URL);
+    const url = new URL(override.trim());
     if (url.protocol !== "https:" && url.protocol !== "http:") {
-      return new URL(DEFAULT_MARKETING_SITE_URL);
+      return null;
     }
 
     url.search = "";
@@ -12,20 +13,23 @@ function resolveMarketingSiteUrl(override: string | undefined): URL {
     url.pathname = `${url.pathname.replace(/\/+$/, "")}/`;
     return url;
   } catch {
-    return new URL(DEFAULT_MARKETING_SITE_URL);
+    return null;
   }
 }
 
 const MARKETING_SITE_URL = resolveMarketingSiteUrl(process.env.EXPO_PUBLIC_MARKETING_SITE_URL);
 
-function marketingSiteDocumentUrl(path: string): string {
+function marketingSiteDocumentUrl(path: string, file: string): string {
+  if (MARKETING_SITE_URL === null) {
+    return `${DEFAULT_MARKETING_SITE_URL}/blob/main/${file}`;
+  }
   return new URL(path, MARKETING_SITE_URL).toString();
 }
 
-const PRIVACY_POLICY_URL = marketingSiteDocumentUrl("privacy-policy");
-const SECURITY_POLICY_URL = marketingSiteDocumentUrl("security-policy");
-const TERMS_OF_SERVICE_URL = marketingSiteDocumentUrl("terms-of-service");
-export const LEGAL_URL = marketingSiteDocumentUrl("legal");
+const PRIVACY_POLICY_URL = marketingSiteDocumentUrl("privacy-policy", "docs/user/telemetry.md");
+const SECURITY_POLICY_URL = marketingSiteDocumentUrl("security-policy", ".github/SECURITY.md");
+const TERMS_OF_SERVICE_URL = marketingSiteDocumentUrl("terms-of-service", "LICENSE");
+export const LEGAL_URL = marketingSiteDocumentUrl("legal", "docs/user/README.md");
 
 const ALLOWED_LEGAL_DOCUMENT_URLS = [
   LEGAL_URL,

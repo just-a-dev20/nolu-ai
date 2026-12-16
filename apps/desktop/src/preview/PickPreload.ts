@@ -1695,7 +1695,7 @@ function startAnnotation(
       const geometry = startStroke(dragStart);
       const stroke: PreviewAnnotationStrokeTarget = {
         id: nextId("stroke"),
-        color: annotationTheme?.primary ?? "#2563eb",
+        color: annotationTheme?.primary ?? "#7134b8",
         width: 4,
         points: geometry.points,
         bounds: { x: dragStart.x, y: dragStart.y, width: 1, height: 1 },

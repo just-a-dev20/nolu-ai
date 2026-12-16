@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>Nolu</title>
+  <defs>
+    <linearGradient id="nolu-mark-l-u" x1=".1" y1=".9" x2=".9" y2=".1">
+      <stop stop-color="#6928B2"/>
+      <stop offset=".52" stop-color="#8E49DF"/>
+      <stop offset="1" stop-color="#C79AFF"/>
+    </linearGradient>
+    <linearGradient id="nolu-mark-l-n" x1=".1" y1=".08" x2=".88" y2=".92">
+      <stop stop-color="#D8B9F6"/>
+      <stop offset=".44" stop-color="#9D5DF0"/>
+      <stop offset="1" stop-color="#6B2BB5"/>
+    </linearGradient>
+    <linearGradient id="nolu-mark-l-fold" x1=".5" y1="0" x2=".5" y2="1">
+      <stop stop-color="#4A1589" stop-opacity="0.36"/>
+      <stop offset="1" stop-color="#4A1589" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="nolu-mark-l-dot" x1=".2" y1=".1" x2=".82" y2=".92">
+      <stop stop-color="#FFD49D"/>
+      <stop offset=".48" stop-color="#FFAB75"/>
+      <stop offset="1" stop-color="#F57250"/>
+    </linearGradient>
+  </defs>
+  <g stroke-linecap="round">
+    <path d="M31.5 27.5V38.5a10 10 0 0 0 20 0V36.5" stroke="url(#nolu-mark-l-u)" stroke-width="13"/>
+    <path d="M31.5 31.5v7.5" stroke="url(#nolu-mark-l-fold)" stroke-width="13"/>
+    <path d="M11.5 48.5V28.5a10 10 0 0 1 20 0v9" stroke="url(#nolu-mark-l-n)" stroke-width="13"/>
+  </g>
+  <circle cx="51.5" cy="16.5" r="8" fill="url(#nolu-mark-l-dot)"/>
+</svg>

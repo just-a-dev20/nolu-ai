@@ -9,7 +9,7 @@
 
 ## State and caching
 
-The config still sets `T3CODE_HOME`, which this fork ignores, so dev state goes to `~/.nolu-ai/dev` inside the container and is lost when you rebuild it. Pass `--home-dir` with a workspace path to keep it. Named Docker volumes hold the pnpm store and root `node_modules` so container rebuilds stay fast and off slow host bind mounts. The host sees an empty `node_modules`; run tooling inside the container.
+Dev state lives in the workspace's gitignored `.nolu-ai` (`NOLU_HOME`), so it survives a rebuild. Pass `--home-dir` to use another path. Named Docker volumes hold the pnpm store and root `node_modules` so container rebuilds stay fast and off slow host bind mounts. The host sees an empty `node_modules`; run tooling inside the container.
 
 ## Out of scope
 

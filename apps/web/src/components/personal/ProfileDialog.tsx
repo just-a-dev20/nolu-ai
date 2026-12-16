@@ -24,7 +24,7 @@ export function ProfileDialog(props: {
   onSave: (name: string, profile: PersonalThreadProfile) => void;
 }) {
   const gt = useGT();
-  const dot = props.initial.kind === "dot";
+  const assistant = props.initial.kind === "dot";
   const [name, setName] = useState(props.name ?? "");
   const [instructions, setInstructions] = useState(props.initial.instructions);
   const [memory, setMemory] = useState(props.initial.memory);
@@ -43,7 +43,11 @@ export function ProfileDialog(props: {
       <DialogPopup className="max-w-lg">
         <DialogHeader>
           <DialogTitle>
-            {creating ? gt`New Dot` : dot ? gt`Dot profile` : gt`Chat preferences`}
+            {creating
+              ? gt`New assistant`
+              : assistant
+                ? gt`Assistant profile`
+                : gt`Chat preferences`}
           </DialogTitle>
           <DialogDescription>
             <T>
@@ -53,19 +57,19 @@ export function ProfileDialog(props: {
           </DialogDescription>
         </DialogHeader>
         <DialogPanel>
-          {dot && (
+          {assistant && (
             <label className="grid gap-1.5 text-sm">
               <T>Name</T>
               <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
             </label>
           )}
           <label className="grid gap-1.5 text-sm">
-            {dot ? gt`Responsibilities` : gt`Instructions`}
+            {assistant ? gt`Responsibilities` : gt`Instructions`}
             <Textarea
               value={instructions}
               onChange={(e) => setInstructions(e.target.value)}
               placeholder={
-                dot
+                assistant
                   ? gt`Track open tasks and flag anything that needs my decision.`
                   : gt`How should replies be written?`
               }
@@ -93,7 +97,7 @@ export function ProfileDialog(props: {
             <T>Cancel</T>
           </Button>
           <Button
-            disabled={props.busy || (dot && (!name.trim() || !instructions.trim()))}
+            disabled={props.busy || (assistant && (!name.trim() || !instructions.trim()))}
             onClick={() =>
               props.onSave(name.trim(), {
                 kind: props.initial.kind,
@@ -103,7 +107,7 @@ export function ProfileDialog(props: {
               })
             }
           >
-            {creating ? gt`Create Dot` : gt`Save`}
+            {creating ? gt`Create assistant` : gt`Save`}
           </Button>
         </DialogFooter>
       </DialogPopup>

@@ -1,3 +1,4 @@
+import { localAcpBrand } from "@t3tools/client-runtime/state/provider-instance-display";
 import { Spinner } from "~/components/ui/spinner";
 
 import {
@@ -1070,7 +1071,7 @@ export function ProviderInstanceCard({
       accentColor={accentColor}
       acpRegistryAgentId={
         readConfigString(instance.config, "source") === "local"
-          ? undefined
+          ? localAcpBrand(instance.config)
           : (readConfigString(instance.config, "agentId") ?? undefined)
       }
       acpRegistryIconUrl={

@@ -1,10 +1,6 @@
 # AUR packaging
 
-> These are the packages of the original T3 Code. Nolu AI is not on the AUR, and `publish-aur.yml` only runs in `pingdotgg/t3code`.
-
-This directory maintains the [`t3code-bin`](https://aur.archlinux.org/packages/t3code-bin) and
-[`t3code-nightly-bin`](https://aur.archlinux.org/packages/t3code-nightly-bin) packages. Both
-repackage the official x86_64 and ARM64 AppImages from GitHub Releases.
+The `nolu-ai-bin` and `nolu-ai-nightly-bin` templates repackage x86_64 and ARM64 AppImages. Nolu AI has no published AUR package. Run the release script against a real Nolu tag to refresh both asset names and checksums before building. Publishing is disabled in this fork.
 
 ## Publishing
 

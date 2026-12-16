@@ -2,7 +2,7 @@
 
 Nolu AI clients and servers can run on different machines and must share a compatible orchestration protocol. Keep all of them on the same commit.
 
-> Update Nolu AI from its source. `t3 update`, **Update server**, and the Stable and Nightly tracks download releases of the original T3 Code.
+> Update source builds from the checkout. The built-in updater uses the [Nolu AI release feed](https://github.com/NoluHQ/nolu-ai/releases) and requires a published build for your platform.
 
 ## Update from source
 

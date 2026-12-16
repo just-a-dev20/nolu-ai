@@ -4,10 +4,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/pingdotgg/t3code",
+    "url": "https://github.com/NoluHQ/nolu-ai",
     "directory": "apps/server"
   },
   "bin": {
+    "nolu": "./dist/bin.mjs",
     "t3": "./dist/bin.mjs"
   },
   "files": [

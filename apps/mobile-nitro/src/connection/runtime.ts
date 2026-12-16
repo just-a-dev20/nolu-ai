@@ -29,7 +29,7 @@ const tracedConnectionRequests = new Map([
   ["/api/orchestration/shell", "HTTP shell snapshot"],
 ]);
 
-const relayOrigin = new URL(RELAY_URL).origin;
+const relayOrigin = RELAY_URL ? new URL(RELAY_URL).origin : null;
 const relayConnectPath = /^\/v1\/environments\/[^/]+\/connect$/;
 let tracedRequestCount = 0;
 
@@ -85,9 +85,9 @@ const traceStartupFetch: typeof platformFetch = (input, init) => {
   const request =
     endpoint.origin === relayOrigin
       ? path === "/v1/client/dpop-token"
-        ? "T3 Connect DPoP token"
+        ? "Nolu Connect DPoP token"
         : relayConnectPath.test(path)
-          ? "T3 Connect environment route"
+          ? "Nolu Connect environment route"
           : undefined
       : tracedConnectionRequests.get(path);
   if (request === undefined) return platformFetch(input, init);
@@ -180,5 +180,5 @@ const layerConnection = Layer.mergeAll(
 
 export const connectionAtomRuntime = Atom.runtime(layerConnection);
 
-/** The relay client alone, for account queries (T3 Connect's registered servers). */
+/** The relay client alone, for account queries (Nolu Connect's registered servers). */
 export const relayAtomRuntime = Atom.runtime(layerHostWithRelay.pipe(Layer.orDie));

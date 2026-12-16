@@ -1,12 +1,12 @@
-# T3 Connect setup
+# Nolu Connect setup
 
-> Nolu AI builds leave T3 Connect out unless you follow this page. The values in `.env.example` point to the production service of T3 Tools, not to one run by Nolu AI.
+> Local builds work without a relay. Supply your own public identifiers to enable Nolu Connect. For Nitro, set `NOLU_RELAY_URL` and `NOLU_CLERK_PUBLISHABLE_KEY` when bundling the app.
 
-Deployment and client configuration for T3 Connect. See [T3 Connect](../internals/06_t3-connect.md) for trust boundaries and [infra/relay/README.md](../../infra/relay/README.md#deployment) for relay provisioning.
+Deployment and client configuration for Nolu Connect. See [Nolu Connect](../internals/06_t3-connect.md) for trust boundaries and [infra/relay/README.md](../../infra/relay/README.md#deployment) for relay provisioning.
 
 ## Public application configuration
 
-T3 Connect is disabled in a fresh clone. Copy `.env.example` to `.env` to use the T3 Tools service, or set these public identifiers in `.env` / `.env.local` (process env > `.env.local` > `.env`):
+Set these public identifiers in `.env` or `.env.local`. The process environment takes precedence over `.env.local`, which takes precedence over `.env`.
 
 ```dotenv
 T3CODE_CLERK_PUBLISHABLE_KEY=<publishable key>

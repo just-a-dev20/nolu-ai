@@ -1,12 +1,14 @@
-import { DEFAULT_HOSTED_APP_URL } from "@t3tools/shared/connectAuth";
 import { afterEach, expect, it, vi } from "vite-plus/test";
-
-import appleAppSiteAssociation from "../web/public/.well-known/apple-app-site-association.json";
-import assetLinks from "../web/public/.well-known/assetlinks.json";
 
 // Keep config parsing independent of local env files and build credentials.
 vi.mock("../../scripts/lib/public-config.ts", () => ({
-  loadRepoEnv: () => ({ APP_VARIANT: process.env.APP_VARIANT }),
+  // The config assigns this onto process.env, which would turn undefined into a string.
+  loadRepoEnv: () =>
+    Object.fromEntries(
+      ["APP_VARIANT", "T3CODE_HOSTED_APP_URL"].flatMap((name) =>
+        process.env[name] === undefined ? [] : [[name, process.env[name]]],
+      ),
+    ),
 }));
 
 afterEach(() => {
@@ -26,20 +28,23 @@ it.each(["prod"])("rejects APP_VARIANT=%j before selecting production IDs", asyn
 });
 
 it.each([
-  [undefined, "com.t3tools.t3code"],
-  ["production", "com.t3tools.t3code"],
+  [undefined, "ai.nolu.mobile"],
+  ["production", "ai.nolu.mobile"],
 ])("keeps the iOS and Android identifiers for APP_VARIANT=%j", async (value, identifier) => {
   const config = await loadConfig(value);
   expect(config.ios?.bundleIdentifier).toBe(identifier);
   expect(config.android?.package).toBe(identifier);
-  // Copied thread links open this app only while app.t3.codes lists it.
-  const host = new URL(DEFAULT_HOSTED_APP_URL).host;
-  expect(config.ios?.associatedDomains).toContain(`applinks:${host}`);
-  expect(appleAppSiteAssociation.applinks.details[0]?.appIDs).toContain(
-    `${config.ios?.appleTeamId}.${identifier}`,
-  );
-  expect(config.android?.intentFilters?.[0]?.data).toEqual([
-    { scheme: "https", host, pathPrefix: "/threads/" },
+});
+
+it("claims thread links only for the hosted app the build names", async () => {
+  vi.stubEnv("T3CODE_HOSTED_APP_URL", undefined);
+  const unhosted = await loadConfig("production");
+  expect(unhosted.ios?.associatedDomains).toEqual([]);
+
+  vi.stubEnv("T3CODE_HOSTED_APP_URL", "https://app.example.com");
+  const hosted = await loadConfig("production");
+  expect(hosted.ios?.associatedDomains).toContain("applinks:app.example.com");
+  expect(hosted.android?.intentFilters?.[0]?.data).toEqual([
+    { scheme: "https", host: "app.example.com", pathPrefix: "/threads/" },
   ]);
-  expect(assetLinks.map((link) => link.target.package_name)).toContain(identifier);
 });

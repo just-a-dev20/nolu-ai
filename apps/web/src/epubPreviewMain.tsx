@@ -2,6 +2,7 @@ import { epubPreviewRequest } from "@t3tools/shared/filePreview";
 import { T } from "gt-react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/inter";
+import "@fontsource-variable/jetbrains-mono";
 import "./index.css";
 import { OfficeFilePreview } from "./components/files/OfficeFilePreview";
 import { SharedTooltipProvider } from "./components/ui/shared-tooltip";

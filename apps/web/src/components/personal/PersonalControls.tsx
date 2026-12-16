@@ -16,7 +16,7 @@ export function PersonalControls({ threadRef }: { threadRef: ScopedThreadRef }) 
   const [busy, setBusy] = useState(false);
   const update = useOrchestrationCommand(threadEnvironment.updateMetadata);
   if (!thread?.personal) return null;
-  const label = thread.personal.kind === "dot" ? gt`Dot profile` : gt`Chat preferences`;
+  const label = thread.personal.kind === "dot" ? gt`Assistant profile` : gt`Chat preferences`;
   return (
     <>
       <Button

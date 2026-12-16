@@ -1,3 +1,4 @@
+import "~/index.css";
 import { EnvironmentId, ProviderDriverKind, type AcpRegistrySearchAgent } from "@t3tools/contracts";
 import { userEvent } from "vite-plus/test/browser";
 import { describe, expect, it, vi } from "vite-plus/test";
@@ -188,6 +189,32 @@ describe("AddProviderInstanceDialog environment routing", () => {
     expect(settingsHooks.mutate).toHaveBeenCalledTimes(1);
     await click("Finish sign-in");
     expect(actions.onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("keeps Lumo local and passes privacy flags before acp when continuing to Proton sign-in", async () => {
+    setup();
+    await using screen = await render(dialog());
+    await userEvent.click(screen.getByRole("radio", { name: "Lumo Code" }));
+    await click("Next");
+    const local = screen.getByRole("switch", { name: "Keep Lumo sessions local" });
+    await expect.element(local).toBeChecked();
+    await userEvent.click(screen.getByRole("switch", { name: "Privacy mode" }));
+    await click("Continue to sign-in");
+    expect(settingsHooks.mutate).toHaveBeenCalledWith({
+      operation: "create",
+      instanceId: "acpRegistry_lumo_code",
+      instance: {
+        driver: "acpRegistry",
+        displayName: "Lumo Code",
+        enabled: true,
+        config: {
+          source: "local",
+          commandPath: "lumo",
+          commandArgs: ["--privacy", "--no-sync", "acp"],
+        },
+      },
+    });
+    expect(signInStep()?.textContent).toContain("remote-device/acpRegistry_lumo_code");
   });
 
   it("creates a local command in the selected environment without a sign-in step", async () => {

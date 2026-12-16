@@ -273,7 +273,7 @@ class HybridT3UIKit : HybridT3UIKitSpec(), ActivityAttachment {
       (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
         Configuration.UI_MODE_NIGHT_YES
     val (bg, fg) = confirmColors
-      ?: if (isDark) 0xFFF5F5F5.toInt() to 0xFF18181B.toInt() else 0xFF27272A.toInt() to 0xFFFAFAFA.toInt()
+      ?: if (isDark) 0xFFD6B4FF.toInt() to 0xFF321451.toInt() else 0xFF7134B8.toInt() to 0xFFFFFFFF.toInt()
     return ImageButton(context).apply {
       background = GradientDrawable().apply {
         shape = GradientDrawable.OVAL
@@ -564,7 +564,7 @@ class HybridT3UIKit : HybridT3UIKitSpec(), ActivityAttachment {
           put(MediaStore.MediaColumns.MIME_TYPE, baseMime)
           put(
             MediaStore.MediaColumns.RELATIVE_PATH,
-            "${if (video) Environment.DIRECTORY_MOVIES else Environment.DIRECTORY_PICTURES}/T3 Code",
+            "${if (video) Environment.DIRECTORY_MOVIES else Environment.DIRECTORY_PICTURES}/Nolu AI",
           )
           put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
@@ -1282,7 +1282,7 @@ class HybridT3UIKit : HybridT3UIKitSpec(), ActivityAttachment {
     @Volatile private var confirmColors: Pair<Int, Int>? = null
     private const val CAPTURE_KEY = "t3_uikit_camera_photo"
     @Volatile private var pendingCapture: PendingCapture? = null
-    private const val PERMS_PREFS = "com.t3tools.nitrotrial.permissions"
+    private const val PERMS_PREFS = "ai.nolu.nitro.permissions"
     private const val KEY_ASKED_CAMERA = "asked_camera"
     private val requestSeq = AtomicInteger(0)
     private val mainHandler = Handler(Looper.getMainLooper())

@@ -1,3 +1,4 @@
+import { CLOUD_CONFIGURED } from "../../cloud/config.ts";
 import { msg } from "gt-i18n";
 import { ScrollView, ScrollViewContent, Text, useRootContext, View } from "nitro-ui-renderer";
 
@@ -11,8 +12,8 @@ import { useTheme } from "../../ui/theme.ts";
 
 // Backgrounds match the edges of the welcome artwork.
 const palettes = {
-  dark: { background: "#000000", foreground: "#ffffff", muted: "#aaa9b2", underline: "#626168" },
-  light: { background: "#ffffff", foreground: "#000000", muted: "#6c6b74", underline: "#b4b3ba" },
+  dark: { background: "#18151f", foreground: "#f7f1ff", muted: "#c7bcd3", underline: "#978aa6" },
+  light: { background: "#faf8fc", foreground: "#251d30", muted: "#615769", underline: "#81758d" },
 } as const;
 
 const buttonLayout = {
@@ -68,7 +69,7 @@ export function WelcomeScreen(props: {
             numberOfLines={0}
             textAlign="center"
           >
-            {m(msg`Welcome to ${{ product: "T3 Code" }}`)}
+            {m(msg`Welcome to ${{ product: "Nolu AI" }}`)}
           </Text>
           <Text
             fontSize={17}
@@ -78,10 +79,12 @@ export function WelcomeScreen(props: {
             textAlign="center"
             layout={{ marginTop: 12, maxWidth: 246 }}
           >
-            {m(msg("Sign in once to connect to all your computers."))}
+            {CLOUD_CONFIGURED
+              ? m(msg("Sign in once to connect to all your computers."))
+              : m(msg("Scan QR code"))}
           </Text>
           <Pressable
-            onPress={props.onSignIn}
+            onPress={CLOUD_CONFIGURED ? props.onSignIn : props.onPair}
             layout={{
               marginTop: 36,
               ...buttonLayout,
@@ -96,18 +99,22 @@ export function WelcomeScreen(props: {
               textAlign="center"
               layout={{ flexShrink: 1 }}
             >
-              {m(msg`Sign in to ${{ product: "T3 Connect" }}`)}
+              {CLOUD_CONFIGURED
+                ? m(msg`Sign in to ${{ product: "Nolu Connect" }}`)
+                : m(msg("Add Environment"))}
             </Text>
             <Icon name="arrow.right" size={17} color={colors.background} />
           </Pressable>
-          <Pressable onPress={props.onPair} layout={{ ...buttonLayout, marginTop: 6 }}>
-            <View layout={{ maxWidth: "100%" }}>
-              <Text fontSize={15} color={colors.muted} numberOfLines={0} textAlign="center">
-                {m(msg("Connect locally instead"))}
-              </Text>
-              <View layout={{ height: 1 }} style={{ background: colors.underline }} />
-            </View>
-          </Pressable>
+          {CLOUD_CONFIGURED ? (
+            <Pressable onPress={props.onPair} layout={{ ...buttonLayout, marginTop: 6 }}>
+              <View layout={{ maxWidth: "100%" }}>
+                <Text fontSize={15} color={colors.muted} numberOfLines={0} textAlign="center">
+                  {m(msg("Connect locally instead"))}
+                </Text>
+                <View layout={{ height: 1 }} style={{ background: colors.underline }} />
+              </View>
+            </Pressable>
+          ) : null}
         </WelcomeIntro>
       </ScrollViewContent>
     </ScrollView>

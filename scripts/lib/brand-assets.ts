@@ -1,4 +1,7 @@
 export const BRAND_ASSET_PATHS = {
+  appIconSvg: "assets/brand/nolu-app-icon.svg",
+  monochromeMarkSvg: "assets/brand/nolu-mark.svg",
+
   developmentIconComposerProject: "assets/dev/app-icon.icon",
   developmentIosIconPng: "assets/dev/blueprint-ios-1024.png",
   developmentUniversalIconPng: "assets/dev/blueprint-universal-1024.png",
@@ -7,13 +10,13 @@ export const BRAND_ASSET_PATHS = {
   productionIosIconPng: "assets/prod/black-ios-1024.png",
   productionMacIconPng: "assets/prod/black-macos-1024.png",
   productionLinuxIconPng: "assets/prod/black-universal-1024.png",
-  productionWindowsIconIco: "assets/prod/t3-black-windows.ico",
-  productionWebFaviconIco: "assets/prod/t3-black-web-favicon.ico",
-  productionWebFavicon16Png: "assets/prod/t3-black-web-favicon-16x16.png",
-  productionWebFavicon32Png: "assets/prod/t3-black-web-favicon-32x32.png",
-  productionWebAppleTouchIconPng: "assets/prod/t3-black-web-apple-touch-180.png",
-  productionWebIcon192Png: "assets/prod/t3-black-web-icon-192x192.png",
-  productionWebIcon512Png: "assets/prod/t3-black-web-icon-512x512.png",
+  productionWindowsIconIco: "assets/prod/nolu-windows.ico",
+  productionWebFaviconIco: "assets/prod/nolu-web-favicon.ico",
+  productionWebFavicon16Png: "assets/prod/nolu-web-favicon-16x16.png",
+  productionWebFavicon32Png: "assets/prod/nolu-web-favicon-32x32.png",
+  productionWebAppleTouchIconPng: "assets/prod/nolu-web-apple-touch-180.png",
+  productionWebIcon192Png: "assets/prod/nolu-web-icon-192x192.png",
+  productionWebIcon512Png: "assets/prod/nolu-web-icon-512x512.png",
 
   nightlyIconComposerProject: "assets/nightly/app-icon.icon",
   nightlyIosIconPng: "assets/nightly/nightly-ios-1024.png",

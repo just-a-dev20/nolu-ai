@@ -5,7 +5,7 @@ import iconStable from "../../assets/icon.webp";
 import iconNightly from "../../assets/icon-nightly.webp";
 import Layout from "../../layouts/Layout.astro";
 import { RELEASES_URL } from "../../lib/releases";
-import { ANDROID_PLAY_STORE_URL, IOS_APP_STORE_URL } from "../../lib/site";
+import { MOBILE_BUILD_URL, NITRO_BUILD_URL } from "../../lib/site";
 import { breadcrumbJsonLd, softwareJsonLd } from "../../lib/seo";
 import { messagesFor } from "../../i18n";
 import { localeStaticPaths, localizedHref, templateParts } from "../../i18n/locales";
@@ -30,7 +30,7 @@ const imageProps = {
   jsonLd={[
     softwareJsonLd(messagesFor(locale).layout.defaultDescription),
     breadcrumbJsonLd([
-      { name: "T3 Code", path: localizedHref(locale, "/") },
+      { name: "Nolu AI", path: localizedHref(locale, "/") },
       { name: t.breadcrumb, path: localizedHref(locale, "/download") },
     ]),
   ]}
@@ -53,6 +53,7 @@ const imageProps = {
         </span>
         <h1 class="heading">{t.heading}</h1>
       </div>
+      <p class="head-meta"><a class="changelog-link" href="/docs/install">{t.description} ↗</a></p>
       <div class="channel-toggle" role="tablist" aria-label={t.channelLabel} data-rise style="--d:90ms">
         <span class="channel-thumb" aria-hidden="true"></span>
         <button type="button" role="tab" data-channel="stable" aria-selected="true">{t.stable}</button>
@@ -72,7 +73,7 @@ const imageProps = {
           <h2 class="platform-name">macOS</h2>
         </div>
         <div class="download-cards">
-          <a class="download-card" data-asset="arm64.dmg" href={RELEASES_URL}>
+          <a class="download-card" data-asset="arm64.dmg" href="/docs/install">
             <span class="card-icon">
               <Image class="card-icon--stable" src={iconStable} width={28} height={28} loading="lazy" {...imageProps} />
               <Image class="card-icon--nightly" src={iconNightly} width={28} height={28} loading="lazy" {...imageProps} />
@@ -85,7 +86,7 @@ const imageProps = {
         </div>
         <p class="intel-note">
           {templateParts(t.intelNote).map((part) =>
-            typeof part === "string" ? part : <a data-asset="x64.dmg" href={RELEASES_URL}>{t.intelLink}</a>,
+            typeof part === "string" ? part : <a data-asset="x64.dmg" href="/docs/install">{t.intelLink}</a>,
           )}
         </p>
       </section>
@@ -96,7 +97,7 @@ const imageProps = {
           <h2 class="platform-name">Windows</h2>
         </div>
         <div class="download-cards">
-          <a class="download-card" data-asset="x64.exe" href={RELEASES_URL}>
+          <a class="download-card" data-asset="x64.exe" href="/docs/install">
             <span class="card-icon">
               <Image class="card-icon--stable" src={iconStable} width={28} height={28} loading="lazy" {...imageProps} />
               <Image class="card-icon--nightly" src={iconNightly} width={28} height={28} loading="lazy" {...imageProps} />
@@ -115,7 +116,7 @@ const imageProps = {
           <h2 class="platform-name">Linux</h2>
         </div>
         <div class="download-cards">
-          <a class="download-card" data-asset="amd64.deb" data-arm-asset="arm64.deb" href={RELEASES_URL}>
+          <a class="download-card" data-asset="amd64.deb" data-arm-asset="arm64.deb" href="/docs/install">
             <span class="card-icon">
               <Image class="card-icon--stable" src={iconStable} width={28} height={28} loading="lazy" {...imageProps} />
               <Image class="card-icon--nightly" src={iconNightly} width={28} height={28} loading="lazy" {...imageProps} />
@@ -125,7 +126,7 @@ const imageProps = {
               <span class="card-format" data-arm-label=".deb · arm64">.deb · x86_64</span>
             </span>
           </a>
-          <a class="download-card" data-asset="x86_64.AppImage" data-arm-asset="arm64.AppImage" href={RELEASES_URL}>
+          <a class="download-card" data-asset="x86_64.AppImage" data-arm-asset="arm64.AppImage" href="/docs/install">
             <span class="card-icon">
               <Image class="card-icon--stable" src={iconStable} width={28} height={28} loading="lazy" {...imageProps} />
               <Image class="card-icon--nightly" src={iconNightly} width={28} height={28} loading="lazy" {...imageProps} />
@@ -137,9 +138,9 @@ const imageProps = {
           </a>
         </div>
         <p class="intel-note">
-          <a data-asset="arm64.deb" data-arm-asset="amd64.deb" data-arm-label="x86_64 .deb" href={RELEASES_URL}>arm64 .deb</a>
+          <a data-asset="arm64.deb" data-arm-asset="amd64.deb" data-arm-label="x86_64 .deb" href="/docs/install">arm64 .deb</a>
           {" · "}
-          <a data-asset="arm64.AppImage" data-arm-asset="x86_64.AppImage" data-arm-label="x86_64 AppImage" href={RELEASES_URL}>arm64 AppImage</a>
+          <a data-asset="arm64.AppImage" data-arm-asset="x86_64.AppImage" data-arm-label="x86_64 AppImage" href="/docs/install">arm64 AppImage</a>
         </p>
         <p class="linux-note">{t.linuxNote}</p>
       </section>
@@ -151,16 +152,16 @@ const imageProps = {
           <h2 class="platform-name">{t.mobile}</h2>
         </div>
         <div class="download-cards">
-          <a class="download-card" href={IOS_APP_STORE_URL} target="_blank" rel="noopener noreferrer">
+          <a class="download-card" href={MOBILE_BUILD_URL} target="_blank" rel="noopener noreferrer">
             <span class="card-text">
-              <span class="card-arch">{t.iphoneIpad}</span>
-              <span class="card-format">App Store</span>
+              <span class="card-arch">React Native</span>
+              <span class="card-format">iOS · Android</span>
             </span>
           </a>
-          <a class="download-card" href={ANDROID_PLAY_STORE_URL} target="_blank" rel="noopener noreferrer">
+          <a class="download-card" href={NITRO_BUILD_URL} target="_blank" rel="noopener noreferrer">
             <span class="card-text">
-              <span class="card-arch">Android</span>
-              <span class="card-format">Google Play</span>
+              <span class="card-arch">Nitro UI</span>
+              <span class="card-format">iOS · Android</span>
             </span>
           </a>
         </div>
@@ -171,13 +172,11 @@ const imageProps = {
           <svg class="platform-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7l5 5-5 5M12 17h7"/></svg>
           <h2 class="platform-name">{t.terminal}</h2>
         </div>
-        <code class="cli-line cli-line--stable">curl -fsSL https://t3.codes/install.sh | sh</code>
-        <code class="cli-line cli-line--stable">irm https://t3.codes/install.ps1 | iex</code>
-        <code class="cli-line cli-line--nightly">curl -fsSL https://t3.codes/install.sh | T3CODE_CHANNEL=nightly sh</code>
-        <code class="cli-line cli-line--nightly">$env:T3CODE_CHANNEL="nightly"; irm https://t3.codes/install.ps1 | iex</code>
-        <p class="cli-note">{t.tryOnce}</p>
-        <code class="cli-line cli-line--stable">npx t3@latest</code>
-        <code class="cli-line cli-line--nightly">npx t3@nightly</code>
+        <code class="cli-line">git clone https://github.com/NoluHQ/nolu-ai.git</code>
+        <code class="cli-line">cd nolu-ai</code>
+        <code class="cli-line">pnpm install --frozen-lockfile</code>
+        <code class="cli-line">pnpm run build:desktop</code>
+        <code class="cli-line">pnpm run start:desktop</code>
       </section>
     </div>
 
@@ -257,7 +256,7 @@ const imageProps = {
     changelogLink.href = fallback;
     versionLabel.textContent = "\u00a0";
     cards.forEach((card) => {
-      card.href = fallback;
+      card.href = "/docs/install";
     });
 
     try {
@@ -272,7 +271,7 @@ const imageProps = {
       if (release.html_url) changelogLink.href = release.html_url;
       cards.forEach((card) => {
         const match = (release.assets ?? []).find((a) => a.name.endsWith(`-${card.dataset.asset}`));
-        card.href = match?.browser_download_url ?? fallback;
+        card.href = match?.browser_download_url ?? "/docs/install";
       });
     } catch {
       versionLabel.textContent = page.dataset.releasesFallback!;
@@ -378,7 +377,7 @@ const imageProps = {
   }
 
   .heading {
-    font-weight: 500;
+    font-weight: 800;
     font-size: clamp(1.75rem, 4vw, 2.75rem);
     letter-spacing: -0.035em;
     line-height: 1.15;
@@ -392,13 +391,13 @@ const imageProps = {
     padding: 3px;
     border: 1px solid var(--border-strong);
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--bg-elev);
     transition: border-color 0.45s ease, background 0.45s ease;
   }
 
   .download-page[data-channel="nightly"] .channel-toggle {
-    border-color: rgba(255, 255, 255, 0.22);
-    background: rgba(7, 21, 47, 0.5);
+    border-color: var(--border-strong);
+    background: rgba(16, 14, 22, 0.6);
   }
 
   .channel-thumb {
@@ -408,13 +407,13 @@ const imageProps = {
     left: 3px;
     width: calc(50% - 3px);
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.12);
+    background: var(--primary-soft);
     transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), background 0.45s ease;
   }
 
   .download-page[data-channel="nightly"] .channel-thumb {
     transform: translateX(100%);
-    background: rgba(255, 255, 255, 0.16);
+    background: var(--primary-soft);
   }
 
   .channel-toggle button {
@@ -460,7 +459,7 @@ const imageProps = {
   }
 
   .download-page[data-channel="nightly"] .changelog-link {
-    color: #b9bdff;
+    color: var(--primary);
   }
 
 
@@ -507,7 +506,7 @@ const imageProps = {
   }
 
   .platform-name {
-    font-weight: 500;
+    font-weight: 800;
     font-size: 1.1rem;
     letter-spacing: -0.01em;
   }
@@ -524,8 +523,8 @@ const imageProps = {
     font-size: 0.85rem;
     padding: 0.6rem 0.9rem;
     border-radius: 10px;
-    border: 1px solid rgba(105, 111, 234, 0.35);
-    background: rgba(21, 20, 67, 0.3);
+    border: 1px solid var(--border);
+    background: var(--primary-soft);
     color: var(--fg);
   }
 
@@ -543,13 +542,13 @@ const imageProps = {
     padding: 0.85rem 1rem;
     border-radius: 10px;
     border: 1px solid var(--border);
-    background: rgba(255, 255, 255, 0.02);
+    background: var(--bg-elev);
     transition: background 0.45s ease, border-color 0.45s ease, transform 0.2s ease;
   }
 
   .download-card:hover {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.15);
+    background: var(--primary-soft);
+    border-color: var(--border-strong);
     transform: translateY(-1px);
   }
 
@@ -558,12 +557,12 @@ const imageProps = {
   }
 
   .download-page[data-channel="nightly"] .download-card[data-asset] {
-    border-color: rgba(105, 111, 234, 0.4);
-    background: linear-gradient(135deg, rgba(81, 101, 216, 0.1), rgba(168, 91, 234, 0.06));
+    border-color: var(--border-strong);
+    background: var(--primary-soft);
   }
 
   .download-page[data-channel="nightly"] .download-card[data-asset]:hover {
-    border-color: rgba(105, 111, 234, 0.7);
+    border-color: var(--primary);
   }
 
   .card-icon {
@@ -591,7 +590,7 @@ const imageProps = {
   }
 
   .download-page[data-channel="nightly"] .card-format {
-    color: #b6b0ff;
+    color: var(--primary);
   }
 
   .linux-note {
@@ -608,7 +607,7 @@ const imageProps = {
   .releases-link a {
     color: var(--fg-muted);
     text-decoration: underline;
-    text-decoration-color: rgba(161, 161, 170, 0.4);
+    text-decoration-color: var(--border-strong);
     text-underline-offset: 3px;
     transition: color 0.3s ease, text-decoration-color 0.3s ease;
   }

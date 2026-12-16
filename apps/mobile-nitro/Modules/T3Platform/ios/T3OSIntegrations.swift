@@ -8,7 +8,7 @@ internal import UIKit
 internal import WidgetKit
 #endif
 
-/// Wire-compatible with T3 Connect's relay APNs Live Activity pushes (`content-state: { name, props }`).
+/// Wire-compatible with Nolu Connect's relay APNs Live Activity pushes (`content-state: { name, props }`).
 #if canImport(ActivityKit)
 @available(iOS 16.2, *)
 public struct LiveActivityAttributes: ActivityAttributes {
@@ -30,13 +30,13 @@ public struct LiveActivityAttributes: ActivityAttributes {
 }
 #endif
 
-/// Shared App Group container (`group.com.t3tools.nitrotrial`) for WidgetKit snapshots and Share Extension handoffs.
+/// Shared App Group container (`group.ai.nolu.nitro`) for WidgetKit snapshots and Share Extension handoffs.
 enum T3AppGroupStore {
-  static let suiteName = "group.com.t3tools.nitrotrial"
+  static let suiteName = "group.ai.nolu.nitro"
   static let incomingShareKey = "t3.incomingShare.payloads"
 
   private static let widgetQueue = DispatchQueue(
-    label: "com.t3tools.nitrotrial.widget-snapshots",
+    label: "ai.nolu.nitro.widget-snapshots",
     qos: .utility
   )
   private static let lock = NSLock()

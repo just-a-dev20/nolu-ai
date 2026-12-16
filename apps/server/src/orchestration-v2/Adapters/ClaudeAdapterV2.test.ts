@@ -908,7 +908,7 @@ describe("ClaudeAdapterV2 query policy, launch args, MCP config & redaction", ()
     assert.equal(systemPrompt.preset, "claude_code");
     assert.include(systemPrompt.append ?? "", "Use `delegate_task`");
     assert.include(systemPrompt.append ?? "", "call `t3_background_wait`");
-    assert.notInclude(systemPrompt.append ?? "", "## T3 Code devices");
+    assert.notInclude(systemPrompt.append ?? "", "## Nolu AI devices");
 
     const logged = ClaudeAdapterV2.loggedClaudeQueryOptions(options);
     assert.equal(logged.hasMcpServers, true);
@@ -1005,7 +1005,7 @@ describe("ClaudeAdapterV2 query policy, launch args, MCP config & redaction", ()
   });
 
   it.effect(
-    "sends append launch arguments after T3 instructions and merges --settings with user tools",
+    "sends append launch arguments after Nolu instructions and merges --settings with user tools",
     () =>
       Effect.gen(function* () {
         const fileSystem = yield* FileSystem.FileSystem;
@@ -1059,7 +1059,7 @@ describe("ClaudeAdapterV2 query policy, launch args, MCP config & redaction", ()
         assert.isUndefined(appended.extraArgs?.["append-system-prompt-file"]);
         assert.equal(appended.extraArgs?.["system-prompt"], "Replacement");
 
-        // regression: #15073 --settings merges beneath T3's settings and user tools
+        // regression: #15073 --settings merges beneath Nolu's settings and user tools
         const merged = yield* openWith(
           `--settings '{"skillOverrides":{"lint":"off"},"showThinkingSummaries":false}'`,
           true,
@@ -1225,7 +1225,7 @@ describe("ClaudeAdapterV2 query policy, launch args, MCP config & redaction", ()
           ...ClaudeAdapterV2.makeClaudeQueryOptions({
             modelSelection: CLAUDE_TEST_MODEL_SELECTION,
             nativeThreadId: "native-thread-claude-mcp-channel",
-            title: "Existing T3 title",
+            title: "Existing Nolu title",
             resume: false,
             cwd: null,
             environment: { PATH: "/usr/bin" },
@@ -1242,7 +1242,7 @@ describe("ClaudeAdapterV2 query policy, launch args, MCP config & redaction", ()
       });
       assert.deepInclude(
         controlRequests.find((r) => Reflect.get(r, "subtype") === "initialize"),
-        { title: "Existing T3 title" },
+        { title: "Existing Nolu title" },
       );
       const spawned = encodeJsonString(spawns);
       assert.notInclude(spawned, "--title");
@@ -1276,7 +1276,7 @@ describe("ClaudeAdapterV2 query policy, launch args, MCP config & redaction", ()
       expectedSessionId: "native-session-identity",
     },
     {
-      name: "resumes an imported native session on its first T3 turn",
+      name: "resumes an imported native session on its first Nolu turn",
       ordinal: 1,
       nativeThreadHasTurns: false,
       imported: "imported-native-session",
@@ -4781,7 +4781,7 @@ describe("ClaudeAdapterV2 MCP apps, startup status & elicitations", () => {
         }).pipe(Effect.provide(layerAdapterTest)),
     );
 
-    it.effect("shows T3 Code's own recorded approval without server name and asks every time", () =>
+    it.effect("shows Nolu AI's own recorded approval without server name and asks every time", () =>
       Effect.gen(function* () {
         const h = yield* makeClaudeHarness();
         yield* h.startTurn("Push branch.");
@@ -4817,7 +4817,7 @@ describe("ClaudeAdapterV2 MCP apps, startup status & elicitations", () => {
         });
         assert.notProperty(card1.turnItem, "appName");
 
-        // Even if a client answers acceptForSession, T3 Code asks again next time.
+        // Even if a client answers acceptForSession, Nolu AI asks again next time.
         yield* h.runtime.respondToRuntimeRequest({
           requestId: req1.id,
           decision: "acceptForSession",
@@ -4842,14 +4842,14 @@ describe("ClaudeAdapterV2 MCP apps, startup status & elicitations", () => {
 
         // Unregistered server or unrecorded t3-code prompt shows server name without pushHooks.
         const foreign = yield* h.claude
-          .requestElicitation({ ...own, serverName: "deploys", displayName: "T3 Code" })
+          .requestElicitation({ ...own, serverName: "deploys", displayName: "Nolu AI" })
           .pipe(Effect.forkScoped);
         const req3 = yield* h.harness.awaitRequest((r) => r.id !== req1.id && r.id !== req2.id);
         const card3 = yield* h.harness.awaitEventOf(
           "turn_item.updated",
-          (e) => e.turnItem.type === "approval_request" && e.turnItem.appName === "T3 Code",
+          (e) => e.turnItem.type === "approval_request" && e.turnItem.appName === "Nolu AI",
         );
-        assert.deepInclude(card3.turnItem, { prompt: message, appName: "T3 Code" });
+        assert.deepInclude(card3.turnItem, { prompt: message, appName: "Nolu AI" });
         assert.notProperty(card3.turnItem, "pushHooks");
         yield* h.runtime.respondToRuntimeRequest({ requestId: req3.id, decision: "decline" });
         yield* Fiber.join(foreign);
@@ -8050,7 +8050,7 @@ describe("ClaudeAdapterV2 background tasks, wakes, ScheduleWakeup, Monitor, Stop
 
   // regression: #17531 a mod holding a tool behind a focused pane fails the turn; passive pane keeps running
   it.effect.each([
-    { label: "fails a turn whose mod requests focus for a pane T3 cannot show", focus: true },
+    { label: "fails a turn whose mod requests focus for a pane Nolu cannot show", focus: true },
     { label: "keeps a turn running beside a passive mod pane", focus: false },
   ] as const)("$label", ({ focus }) =>
     Effect.gen(function* () {

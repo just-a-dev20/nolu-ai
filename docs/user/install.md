@@ -2,7 +2,7 @@
 
 Nolu AI runs coding agents on your computer (or server) and lets you control them from the desktop app or a browser. Install it on the machine where your agents will run first.
 
-> Nolu AI is an unofficial fork of T3 Code and has no published releases yet, so you build it from source. The T3 Code installers, package managers, app stores, and `npx t3` install the original T3 Code, not Nolu AI.
+> Build Nolu AI from source. Automatic updates, standalone installers, and managed SSH installations require a matching Nolu release.
 
 ## Requirements
 
@@ -24,29 +24,29 @@ node apps/server/dist/bin.mjs serve --host 127.0.0.1
 
 Open the one-time pairing link from the terminal and keep it private.
 
-These guides write the command as `t3`, its name in the code. To use it from any folder without replacing an installed T3 Code, add an alias and run `nolu` wherever a guide says `t3`:
+The packaged desktop app can install the `nolu` command from Settings. For a source build, replace the path below with your checkout and add this alias to your shell profile.
 
 ```sh
 alias nolu='node /path/to/nolu-ai/apps/server/dist/bin.mjs'
 ```
 
-| Task                          | Command                                                                 |
-| ----------------------------- | ----------------------------------------------------------------------- |
-| Start server and open web app | `t3` (or `t3 ./my-project`)                                             |
-| Start server without browser  | `t3 serve`                                                              |
-| Allow other devices           | `t3 serve --lan` ([Remote access](./remote-access.md))                  |
-| Pair another device           | `t3 pair`                                                               |
-| Run in the background         | See [Background service](./background-service.md)                       |
-| Update                        | See [Updating Nolu AI](./updating.md)                                   |
-| Reclaim database space        | `t3 doctor` ([Details](./background-service.md#reclaim-database-space)) |
+| Task                          | Command                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------- |
+| Start server and open web app | `nolu` (or `nolu ./my-project`)                                           |
+| Start server without browser  | `nolu serve`                                                              |
+| Allow other devices           | `nolu serve --lan` ([Remote access](./remote-access.md))                  |
+| Pair another device           | `nolu pair`                                                               |
+| Run in the background         | See [Background service](./background-service.md)                         |
+| Update                        | See [Updating Nolu AI](./updating.md)                                     |
+| Reclaim database space        | `nolu doctor` ([Details](./background-service.md#reclaim-database-space)) |
 
-Data is stored in `~/.nolu-ai/userdata`. Set `NOLU_HOME` or pass `--base-dir` to use another folder. Nolu AI does not take over an existing T3 Code database. If `t3` reports a server is already running, connect with `t3 pair` or pass a separate `--base-dir`. Run `t3 --help` for all commands.
+Data is stored in `~/.nolu-ai/userdata`. Set `NOLU_HOME` or pass `--base-dir` to use another folder. Each data directory can have one running server.
 
 ## Desktop app
 
 After the build above, start the desktop app with `pnpm run start:desktop`. To build an installer for your own machine, see [Desktop artifacts](https://github.com/NoluHQ/nolu-ai/blob/main/docs/operations/00_development.md#desktop-artifacts).
 
-- **Open a folder in the running desktop app**: Run `t3 app` (or `t3 app ../my-project`) from a terminal, or drag folders from your file manager onto the desktop sidebar.
+- **Open a folder in the running desktop app**: Run `nolu app` (or `nolu app ../my-project`) from a terminal, or drag folders from your file manager onto the desktop sidebar.
 
 ### Windows Subsystem for Linux
 
@@ -54,7 +54,7 @@ Select a WSL distro in **Settings → Sharing & access** to run agents and proje
 
 ## Mobile app
 
-Nolu AI does not publish a mobile app. Open the web app in your phone's browser over [remote access](./remote-access.md), or build the app from `apps/mobile` yourself. The T3 Code apps in the App Store and on Google Play belong to the original project. They do not have the Chats and Dots views and are not tested against Nolu AI.
+Open the web app in your phone’s browser over [remote access](./remote-access.md), or build the [React Native app](https://github.com/NoluHQ/nolu-ai/tree/main/apps/mobile) or [Nitro app](https://github.com/NoluHQ/nolu-ai/tree/main/apps/mobile-nitro). Both use Nolu app IDs and require your own signing credentials. Pair a new installation with your server. Chats and Assistants are available in the browser and on desktop.
 
 ## Providers
 
@@ -82,7 +82,7 @@ Open **Settings → Providers** (web or desktop), select the environment, and en
 If a working CLI times out during Nolu AI's readiness check, increase its probe deadline (in milliseconds) in the server's environment (or systemd override / `service.env`) and restart:
 
 ```bash
-T3CODE_CODEX_PROBE_TIMEOUT_MS=60000 T3CODE_CLAUDE_PROBE_TIMEOUT_MS=60000 t3 serve
+T3CODE_CODEX_PROBE_TIMEOUT_MS=60000 T3CODE_CLAUDE_PROBE_TIMEOUT_MS=60000 nolu serve
 ```
 
 | Provider     | Environment variable                   |

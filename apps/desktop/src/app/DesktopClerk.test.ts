@@ -336,13 +336,13 @@ describe("DesktopClerk", () => {
     } as unknown as ElectronWindow.ElectronWindow["Service"];
     const nightly = {
       stageLabel: "Nightly",
-      execPath: NodePath.join(clerkStateDir, "T3 Code (Nightly)"),
+      execPath: NodePath.join(clerkStateDir, "Nolu AI (Nightly)"),
     };
 
     return Effect.gen(function* () {
       const clerk = yield* DesktopClerk.DesktopClerk;
       assert.deepEqual(requestSingleInstanceLockMock.mock.calls, [
-        [{ stageLabel: "Beta", execPath: "/opt/T3-Beta.AppImage" }],
+        [{ stageLabel: "Beta", execPath: "/opt/Nolu-Beta.AppImage" }],
       ]);
       yield* clerk.configure({ relaunch });
 
@@ -391,7 +391,7 @@ describe("DesktopClerk", () => {
           NodePathLayer.layer,
         ),
       ),
-      Effect.provideService(HostProcess.Environment, { APPIMAGE: "/opt/T3-Beta.AppImage" }),
+      Effect.provideService(HostProcess.Environment, { APPIMAGE: "/opt/Nolu-Beta.AppImage" }),
       Effect.provideService(ElectronApp.ElectronApp, electronApp),
       Effect.provideService(ElectronDialog.ElectronDialog, electronDialog),
       Effect.provideService(ElectronWindow.ElectronWindow, electronWindow),

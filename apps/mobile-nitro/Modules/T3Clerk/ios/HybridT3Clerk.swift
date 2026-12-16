@@ -187,12 +187,12 @@ private struct AccountSheet: SwiftUI.View {
         UserProfileView(isDismissible: true)
           .userProfileRows([
             UserProfileCustomRow(
-              route: "t3-connect", title: "T3 Connect", icon: .system(name: "globe"))
+              route: "t3-connect", title: "Nolu Connect", icon: .system(name: "globe"))
           ])
           .userProfileDestination { (_: String) in
             HostedPage(controller: connectPage)
               .background(theme.colors.muted)
-              .navigationTitle("T3 Connect")
+              .navigationTitle("Nolu Connect")
               .navigationBarTitleDisplayMode(.inline)
           }
       } else {
@@ -242,19 +242,19 @@ private struct T3ClerkThemeModifier: ViewModifier {
 
   private static let light = ClerkTheme(
     colors: .init(
-      primary: hex(0x1b4ed8), background: hex(0xfcfcfc), input: hex(0xffffff),
-      danger: hex(0xc10007), success: hex(0x059669), warning: hex(0xbb4d00),
-      foreground: hex(0x27272a), mutedForeground: hex(0x71717b),
-      primaryForeground: hex(0xffffff), inputForeground: hex(0x27272a), neutral: hex(0xfafafa),
-      ring: hex(0x1b4ed8), muted: hex(0xfafafa), shadow: hex(0x000000), border: hex(0xe4e4e7)),
+      primary: hex(0x7134b8), background: hex(0xfaf8fc), input: hex(0xffffff),
+      danger: hex(0xb32940), success: hex(0x136946), warning: hex(0x865000),
+      foreground: hex(0x251d30), mutedForeground: hex(0x615769),
+      primaryForeground: hex(0xffffff), inputForeground: hex(0x251d30), neutral: hex(0xf1edf6),
+      ring: hex(0x7134b8), muted: hex(0xf1edf6), shadow: hex(0x000000), border: hex(0xe2daeb)),
     design: design)
 
   private static let dark = ClerkTheme(
     colors: .init(
-      primary: hex(0x346bf1), background: hex(0x0a0a0a), input: hex(0x111111),
-      danger: hex(0xff6467), success: hex(0x34d399), warning: hex(0xffb900),
-      foreground: hex(0xf5f5f5), mutedForeground: hex(0x818181),
-      primaryForeground: hex(0xffffff), inputForeground: hex(0xf5f5f5), neutral: hex(0x111111),
-      ring: hex(0x346bf1), muted: hex(0x111111), shadow: hex(0x000000), border: hex(0x191919)),
+      primary: hex(0xd6b4ff), background: hex(0x18151f), input: hex(0x241e2e),
+      danger: hex(0xff96a1), success: hex(0x78dfad), warning: hex(0xffcc6c),
+      foreground: hex(0xf7f1ff), mutedForeground: hex(0xc7bcd3),
+      primaryForeground: hex(0x321451), inputForeground: hex(0xf7f1ff), neutral: hex(0x100e16),
+      ring: hex(0xd6b4ff), muted: hex(0x100e16), shadow: hex(0x000000), border: hex(0x443a51)),
     design: design)
 }

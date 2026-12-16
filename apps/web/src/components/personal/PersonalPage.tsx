@@ -40,7 +40,7 @@ import { Input } from "../ui/input";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { SidebarInset } from "../ui/sidebar";
 import { toastManager } from "../ui/toast";
-import { DotActivity, DotSchedule } from "./DotSchedule";
+import { AssistantActivity, AssistantSchedule } from "./AssistantSchedule";
 import { ChatImportDialog } from "./ChatImportDialog";
 import { ProfileDialog } from "./ProfileDialog";
 import { SharedMemoryDialog } from "./SharedMemoryDialog";
@@ -62,7 +62,7 @@ export function PersonalPage({ kind }: { kind: Kind }) {
     picked === null
       ? selectDefaultPersonalEnvironment(environments, primary)
       : supported.find((entry) => entry.environmentId === picked);
-  const title = kind === "dot" ? gt`Dots` : gt`Chats`;
+  const title = kind === "dot" ? gt`Assistants` : gt`Chats`;
   return (
     <SidebarInset {...workspaceAreaProps(kind, 1, title)} className="h-dvh min-h-0 overflow-hidden">
       <WorkspacePageHeader electron={isElectron}>
@@ -106,13 +106,13 @@ export function PersonalPage({ kind }: { kind: Kind }) {
           </div>
         ) : null}
       </WorkspacePageHeader>
-      <div className="min-h-0 flex-1 overflow-y-auto bg-background">
+      <div className="min-h-0 flex-1 overflow-y-auto">
         <WorkspacePageContainer>
           {target ? (
             <PersonalList key={target.environmentId} environment={target} kind={kind} />
           ) : (
             <p className="text-sm text-muted-foreground">
-              <T>Connect to a Nolu server to use chats and Dots.</T>
+              <T>Connect to a Nolu server to use chats and assistants.</T>
             </p>
           )}
         </WorkspacePageContainer>
@@ -123,7 +123,7 @@ export function PersonalPage({ kind }: { kind: Kind }) {
 
 function PersonalList({ environment, kind }: { environment: EnvironmentPresentation; kind: Kind }) {
   const gt = useGT();
-  const dot = kind === "dot";
+  const assistant = kind === "dot";
   const { environmentId, serverConfig } = environment;
   const navigate = useNavigate();
   const { openScratchProject } = useScratchProject();
@@ -204,18 +204,18 @@ function PersonalList({ environment, kind }: { environment: EnvironmentPresentat
       });
     }
   };
-  const Icon = dot ? BotIcon : MessagesSquareIcon;
+  const Icon = assistant ? BotIcon : MessagesSquareIcon;
   const initial = { kind, instructions: "", memory: "" };
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4 pt-4">
         <div className="max-w-md space-y-1.5">
-          <h2 className="text-2xl font-semibold tracking-tight">
-            {dot ? gt`Personal assistants` : gt`Conversations`}
+          <h2 className="font-display font-extrabold text-2xl tracking-tight">
+            {assistant ? gt`Personal assistants` : gt`Conversations`}
           </h2>
           <p className="text-sm text-muted-foreground">
-            {dot
-              ? gt`Give each Dot a responsibility, then schedule check-ins or talk to it directly.`
+            {assistant
+              ? gt`Give each assistant a responsibility, then schedule check-ins or talk to it directly.`
               : gt`Ask a question, explore a file or work through an idea without opening a project.`}
           </p>
         </div>
@@ -230,7 +230,7 @@ function PersonalList({ environment, kind }: { environment: EnvironmentPresentat
               {hasSharedMemory ? gt`Shared memory` : gt`Add shared memory`}
             </Button>
           ) : null}
-          {!dot && (
+          {!assistant && (
             <Button
               variant="outline"
               disabled={!allowed || busy || environment.connection.phase !== "connected"}
@@ -241,20 +241,20 @@ function PersonalList({ environment, kind }: { environment: EnvironmentPresentat
           )}
           <Button
             disabled={!allowed || busy || environment.connection.phase !== "connected"}
-            onClick={() => (dot ? setEditing(true) : void start(gt`New chat`, initial))}
+            onClick={() => (assistant ? setEditing(true) : void start(gt`New chat`, initial))}
           >
             <PlusIcon />
-            {dot ? gt`New Dot` : gt`New chat`}
+            {assistant ? gt`New assistant` : gt`New chat`}
           </Button>
         </div>
       </div>
-      {dot && !isServerHost ? (
+      {assistant && !isServerHost ? (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-muted/20 px-4 py-3 text-xs text-muted-foreground">
           <span>
             <T>
               <Var>{environment.label}</Var> is not marked as an always-on Server. Mark a machine as
-              a Server over Tailscale or NetBird so scheduled Dots and shared memory stay available
-              across devices.
+              a Server over Tailscale or NetBird so scheduled assistants and shared memory stay
+              available across devices.
             </T>
           </span>
           <div className="flex flex-wrap gap-1.5">
@@ -287,7 +287,7 @@ function PersonalList({ environment, kind }: { environment: EnvironmentPresentat
       {rows.length === 0 && (
         <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed py-12 text-sm text-muted-foreground">
           <Icon className="size-7" />
-          {all.length ? gt`No matches` : dot ? gt`No Dots yet` : gt`No chats yet`}
+          {all.length ? gt`No matches` : assistant ? gt`No assistants yet` : gt`No chats yet`}
         </div>
       )}
       <div className="flex flex-col gap-3">
@@ -324,9 +324,9 @@ function PersonalList({ environment, kind }: { environment: EnvironmentPresentat
                 ) : null}
                 <ArrowUpRightIcon className="size-4 shrink-0 text-muted-foreground" />
               </button>
-              {dot && <DotSchedule thread={thread} />}
+              {assistant && <AssistantSchedule thread={thread} />}
             </div>
-            {dot && <DotActivity thread={thread} />}
+            {assistant && <AssistantActivity thread={thread} />}
           </section>
         ))}
       </div>

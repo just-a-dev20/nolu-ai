@@ -6,6 +6,21 @@ import {
 } from "@t3tools/contracts";
 import { graphemeCutIndex } from "@t3tools/shared/String";
 
+// Presentation only. Local commands never acquire a registry ID or a remote icon URL.
+export const LUMO_CODE_ID = "local:lumo-code";
+
+export function localAcpBrand(config: unknown): typeof LUMO_CODE_ID | undefined {
+  if (!config || typeof config !== "object") return undefined;
+  const { source, commandPath, commandArgs } = config as Record<string, unknown>;
+  return source === "local" &&
+    typeof commandPath === "string" &&
+    /(?:^|[\\/])lumo(?:\.exe)?$/i.test(commandPath.trim()) &&
+    Array.isArray(commandArgs) &&
+    commandArgs.at(-1) === "acp"
+    ? LUMO_CODE_ID
+    : undefined;
+}
+
 function humanizeSlug(slug: string): string {
   return slug
     .replace(/([a-z])([A-Z])/g, "$1 $2")

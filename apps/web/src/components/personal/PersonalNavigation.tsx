@@ -7,7 +7,7 @@ export function PersonalNavigation() {
   const navigate = useNavigate();
   const { isMobile, setOpenMobile } = useSidebarMobile();
   const pathname = useLocation({ select: (location) => location.pathname });
-  const open = (to: "/chats" | "/dots") => {
+  const open = (to: "/chats" | "/assistants") => {
     if (isMobile) setOpenMobile(false);
     void navigate({ to });
   };
@@ -17,9 +17,9 @@ export function PersonalNavigation() {
         <MessagesSquareIcon />
         <T>Chats</T>
       </SidebarMenuButton>
-      <SidebarMenuButton isActive={pathname === "/dots"} onClick={() => open("/dots")}>
+      <SidebarMenuButton isActive={pathname === "/assistants"} onClick={() => open("/assistants")}>
         <BotIcon />
-        <T>Dots</T>
+        <T>Assistants</T>
       </SidebarMenuButton>
     </div>
   );

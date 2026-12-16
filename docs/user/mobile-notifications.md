@@ -2,11 +2,11 @@
 
 Get push alerts, Live Activities, and home-screen widgets on iOS and Android when agents finish, fail, or need your approval or input.
 
-> Push delivery needs T3 Connect and the mobile app. Nolu AI publishes neither, so this page applies only if you build both yourself ([Mobile app](./install.md#mobile-app), [T3 Connect](./remote-access.md#t3-connect)).
+> Push delivery needs Nolu Connect and the mobile app. Nolu AI publishes neither, so this page applies only if you build both yourself ([Mobile app](./install.md#mobile-app), [Nolu Connect](./remote-access.md#nolu-connect)).
 
 ## Prerequisites
 
-- Sign in to **T3 Connect** on both your phone and host machine (direct/Tailscale connections alone do not deliver background push notifications).
+- Sign in to **Nolu Connect** on both your phone and host machine (direct/Tailscale connections alone do not deliver background push notifications).
 - Enable **Publish agent activity** in **Settings → Sharing & access** on the host.
 - Enable **Device Notifications** in **Settings → Notifications** on mobile (Android requires Android 7.0+ and Google Play services).
 

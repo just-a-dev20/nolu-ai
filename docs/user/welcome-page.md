@@ -2,7 +2,7 @@
 
 The Welcome page runs on a fresh local installation to help you verify an agent, optionally import existing projects and conversations, and connect the mobile app. Only one ready agent is required to start.
 
-- On a fresh desktop install of a build that includes T3 Connect, it first offers an optional sign-in to T3 Connect. Signing in opens T3 Connect setup, where you choose what to share. **Skip for now** goes straight to agent setup, and you can sign in later from the bottom of the Settings sidebar.
+- On a fresh desktop install of a build that includes Nolu Connect, it first offers an optional sign-in to Nolu Connect. Signing in opens Nolu Connect setup, where you choose what to share. **Skip for now** goes straight to agent setup, and you can sign in later from the bottom of the Settings sidebar.
 - Reopen it anytime from **Settings → About → Welcome page → Open**.
 - To import more projects later, open **Settings → Projects → Import projects and their threads**. It scans the environment shown there and opens the full project list; pick another environment in Settings to import from it.
 
@@ -21,14 +21,14 @@ Codex on another device shows a code instead: copy it, then enter it on the page
 - **Set up all**: Installs every agent that is not ready at the same time, then opens them one by one. When one is ready, the next one opens.
 - **Older servers**: When the computer cannot install or sign in for you, the step opens a terminal with the command typed in.
 - **Outdated or other agents**: **Update** or selecting the agent opens its page in **Settings → Providers**. **Browse** opens the ACP Registry.
-- **Desktop CLI**: Click **Add to PATH** if the `t3` command isn't yet on your shell `PATH`.
+- **Desktop CLI**: Click **Add to PATH** if the `nolu` command isn't yet on your shell `PATH`.
 - **From a chat**: When an agent is not installed or not signed in, its banner offers **Set up**, which opens this page with that agent's setup started.
 
 Projects and the phone open once one agent is ready. Click **Start** then, or **Start without an agent** to enter the app immediately.
 
 ## Phone
 
-Pair your phone with a code from **Settings → Sharing & access** and use the web app in its browser. The QR codes under **Set up** lead to the mobile app of the original T3 Code ([Mobile app](./install.md#mobile-app)).
+Pair your phone with a code from **Settings → Sharing & access**. The setup page links to the [mobile source build](./install.md#mobile-app). You can also use a browser on the phone.
 
 ## Projects and conversation import
 

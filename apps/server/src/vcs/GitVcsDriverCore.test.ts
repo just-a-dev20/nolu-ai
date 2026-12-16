@@ -5762,7 +5762,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
 
         yield* driver.statusDetailsLocal(cwd, { includeBranchChanges: true });
 
-        // A rewrite would mean a Git child took the submodule's index.lock during T3's read.
+        // A rewrite would mean a Git child took the submodule's index.lock during Nolu's read.
         assert.strictEqual(NodeFS.statSync(submoduleIndex).ino, before);
       }).pipe(withGitFileProtocol),
     );
@@ -9855,7 +9855,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
           yield* git(origin, ["init", "--bare"]);
           yield* git(fork, ["init", "--bare"]);
           yield* git(cwd, ["remote", "add", "origin", origin]);
-          // e.g. the remote T3 adds when checking out a pull request from alice's fork.
+          // e.g. the remote Nolu adds when checking out a pull request from alice's fork.
           yield* git(cwd, ["remote", "add", "alice", fork]);
           yield* git(cwd, ["checkout", "-b", "alice/fix"]);
           yield* writeTextFile(cwd, "fix.txt", "fix\n");

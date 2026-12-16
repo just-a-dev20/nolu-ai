@@ -29,7 +29,11 @@ import {
   setPushRegistrationSession,
   unregisterPushDevice,
 } from "../features/notifications/pushRegistration.ts";
-import { CLERK_PUBLISHABLE_KEY, CLERK_RELAY_JWT_TEMPLATE } from "../cloud/config.ts";
+import {
+  CLOUD_CONFIGURED,
+  CLERK_PUBLISHABLE_KEY,
+  CLERK_RELAY_JWT_TEMPLATE,
+} from "../cloud/config.ts";
 import { connectionAtomRuntime, relayAtomRuntime } from "../connection/runtime.ts";
 import { onAppStateChange } from "../platform/deviceSignals.ts";
 import { markStartupPhase } from "../platform/startupTrace.ts";
@@ -42,7 +46,7 @@ export interface CloudAccount {
   readonly email: string | null;
 }
 
-/** The signed-in T3 Connect account, or `null`. Read with `useAtomValue`. */
+/** The signed-in Nolu Connect account, or `null`. Read with `useAtomValue`. */
 export const cloudAccountAtom = Atom.make<CloudAccount | null>(null).pipe(
   Atom.keepAlive,
   Atom.withLabel("nitro:cloud-account"),
@@ -70,7 +74,7 @@ export const cloudAccountLoadedAtom = Atom.make(false).pipe(
   Atom.withLabel("nitro:cloud-account-loaded"),
 );
 
-/** The account's registered servers, for the T3 Connect profile page. */
+/** The account's registered servers, for the Nolu Connect profile page. */
 export const managedRelayQueries = createManagedRelayQueryManager(relayAtomRuntime, {
   onHostLinked: (registry) =>
     void runAtomCommand(registry, relayEnvironmentDiscovery.refreshAfterMutation, undefined),
@@ -175,6 +179,10 @@ function restoreClerkSession(): Promise<void> {
 
 /** Configures Clerk and restores a stored session. Call once at app start; later calls share it. */
 export function startCloudAccount(): Promise<void> {
+  if (!CLOUD_CONFIGURED) {
+    appAtomRegistry.set(cloudAccountLoadedAtom, true);
+    return Promise.resolve();
+  }
   ensureRetryOnActive();
   started ??= restoreClerkSession()
     .then(() => {
@@ -189,8 +197,8 @@ export function startCloudAccount(): Promise<void> {
 }
 
 /**
- * Presents the T3 Account sheet (Clerk's sign-in, then its profile with `connectPage` as the
- * "T3 Connect" page). Signing out from the profile drops this device's relay state too.
+ * Presents the Nolu Account sheet (Clerk's sign-in, then its profile with `connectPage` as the
+ * "Nolu Connect" page). Signing out from the profile drops this device's relay state too.
  * `onAccountSignedIn` runs once the sheet closes on an account that signed in while it was open.
  */
 export async function presentCloudAccount(
@@ -198,6 +206,10 @@ export async function presentCloudAccount(
   onAccountSignedIn?: (accountId: string) => void,
   onDismiss?: () => void,
 ): Promise<void> {
+  if (!CLOUD_CONFIGURED) {
+    onDismiss?.();
+    return;
+  }
   await startCloudAccount();
   const before = appAtomRegistry.get(cloudAccountAtom)?.userId ?? null;
   nativeClerk().presentAccount(

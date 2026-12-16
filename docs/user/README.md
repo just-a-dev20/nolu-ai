@@ -7,11 +7,11 @@ slug: index
 
 Welcome to Nolu AI. This guide explains how Nolu AI works, what you need before starting, what to expect, and where to find documentation for every feature.
 
-> Nolu AI is an unofficial fork of T3 Code. It is not affiliated with, endorsed by, or maintained by T3 Tools, Inc. Some buttons, system dialogs, and messages still say T3 Code, and the command is still `t3`. Hosted services named in these guides, such as T3 Connect and `app.t3.codes`, belong to T3 Tools.
+> Nolu AI is an independent fork of T3 Code, unaffiliated with T3 Tools, Inc. Build it from [source](./install.md). The optional Nolu Connect service requires a separately configured deployment.
 
 ## How Nolu AI works
 
-Nolu AI is an open-source control plane for coding agents. It gives the coding agents already installed on your computer (or server) one fast, unified interface on **desktop** and the **web**. It also adds personal **Chats** and **Dots**, assistants that run on a schedule and can share one memory on your server.
+Nolu AI is an open-source control plane for coding agents. It gives the coding agents already installed on your computer (or server) one fast, unified interface on **desktop** and the **web**. It also adds personal **Chats** and **Assistants** that run on a schedule and can share one memory on your server.
 
 ![Desktop, web, and phone clients connect to the Nolu AI server on your host, which drives the coding agents installed there; agents talk directly to your provider](./images/how-it-works.svg)
 
@@ -45,7 +45,7 @@ Nolu AI is an open-source control plane for coding agents. It gives the coding a
 
 ### Getting started
 
-- [Install Nolu AI](./install.md) — Building from source, desktop app, `t3` CLI, WSL, and provider setup.
+- [Install Nolu AI](./install.md) — Building from source, desktop app, `nolu` CLI, WSL, and provider setup.
 - [Welcome page](./welcome-page.md) — First-run setup and importing existing Claude, Codex, and Pi sessions.
 - [FAQ](./faq.md) — Common questions on pricing, subscriptions, privacy, limits, and troubleshooting.
 - [Threads from older versions](./thread-migration.md) — V1 → V2 database migration and recovery backups.
@@ -102,22 +102,22 @@ Nolu AI is an open-source control plane for coding agents. It gives the coding a
 
 ### Remote, mobile & integrations
 
-- [Remote access](./remote-access.md) — LAN, Tailscale, and NetBird pairing, always-on Server, T3 Connect, desktop SSH, multi-route failover, load balancing, and linked environments.
-- [T3 Connect troubleshooting](./t3-connect-troubleshooting.md) — Diagnosing tunnel, port 7844, DNS, clock, and account errors.
+- [Remote access](./remote-access.md) — LAN, Tailscale, and NetBird pairing, always-on Server, Nolu Connect, desktop SSH, multi-route failover, load balancing, and linked environments.
+- [Nolu Connect troubleshooting](./t3-connect-troubleshooting.md) — Diagnosing tunnel, port 7844, DNS, clock, and account errors.
 - [Mobile notifications](./mobile-notifications.md) — Push alerts, iOS Live Activities/widgets, and Android Live Updates.
 - [Guest links](./guest-links.md) — Sharing a live thread with a teammate in their browser (no account needed).
-- [Outside agents](./outside-agents.md) — Connecting Claude Code, Codex, ChatGPT, or bots to Nolu AI over MCP, plus `t3 thread` host scripting.
+- [Outside agents](./outside-agents.md) — Connecting Claude Code, Codex, ChatGPT, or bots to Nolu AI over MCP, plus `nolu thread` host scripting.
 - [Secrets](./secrets.md) — 1Password CLI references and private in-thread agent secret cards.
 - [1Password service account](./secrets-1password-service-account.md) — Headless 1Password setup with a service account token.
 - [1Password Connect](./secrets-1password-connect.md) — Headless 1Password setup with a Connect server.
 
 ### Operations, monitoring & admin
 
-- [Running Nolu AI in the background](./background-service.md) — Running your build as a user service, `service.env`, and `t3 doctor`.
+- [Running Nolu AI in the background](./background-service.md) — Running your build as a user service, `service.env`, and `nolu doctor`.
 - [Updating Nolu AI](./updating.md) — Updating from source, updating providers, and restart continuation.
 - [Usage and limits](./usage.md) — Token/cost tracking, custom model pricing, pooled subscription quotas, CLIProxyAPI hubs, and HTTP quota sources.
-- [Maintenance, power, and diagnostics](./diagnostics.md) — Background activity profiles, keep awake, Diagnostics UI, and `t3 trace`.
-- [CLI reference (`t3`)](./cli.md) — Complete overview of `t3` subcommands.
+- [Maintenance, power, and diagnostics](./diagnostics.md) — Background activity profiles, keep awake, Diagnostics UI, and `nolu trace`.
+- [CLI reference (`nolu`)](./cli.md) — Complete overview of `nolu` subcommands.
 - [Product usage data and diagnostics](./telemetry.md) — Telemetry (off by default), agent feedback, mobile diagnostics, and OTLP export.
 - [Triage an issue](./triage.md) — Letting an agent investigate a Nolu AI bug and draft an issue.
 - [Managed policy](./managed-policy.md) — Machine-wide enterprise configuration via JSON, macOS profiles, and Windows GPO/registry.

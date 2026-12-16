@@ -1,48 +1,37 @@
-/* Matches the t3.codes palette in apps/marketing/src/layouts/Layout.astro. */
+/* Matches the Nolu AI palette in apps/marketing/src/layouts/Layout.astro. */
 :root,
 :root[data-theme="dark"] {
-  --blume-background: #000;
-  --blume-foreground: #f5f5f5;
-  --blume-muted: #0d0d0d;
-  --blume-muted-foreground: #a3a3a3;
-  --blume-border: rgba(255, 255, 255, 0.08);
-  --blume-accent: oklch(0.68 0.17 264);
-  --blume-code-background: #0a0a0a;
-  /* t3.codes stack. Blume self-hosts Inter (the -src variable) where the
-     marketing site loads @fontsource-variable/inter. */
-  --blume-font-display:
-    -apple-system, BlinkMacSystemFont, var(--blume-font-body-src, "Segoe UI", system-ui, sans-serif);
-  --blume-font-body:
-    -apple-system, BlinkMacSystemFont, var(--blume-font-body-src, "Segoe UI", system-ui, sans-serif);
-  --blume-font-mono:
-    ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
-  --t3-border-strong: rgba(255, 255, 255, 0.14);
-  /* The t3.codes container (1240px) widened to fit the docs' three columns. */
+  --blume-background: #18151f;
+  --blume-foreground: #f7f1ff;
+  --blume-muted: #241e2e;
+  --blume-muted-foreground: #c7bcd3;
+  --blume-border: #443a51;
+  --blume-accent: #d6b4ff;
+  --blume-code-background: #100e16;
+  --t3-border-strong: #978aa6;
+  /* The Nolu AI container (1240px) widened to fit the docs' three columns. */
   --t3-frame: 82rem;
   --t3-frame-inset: max(1.125rem, calc((100% - var(--t3-frame)) / 2 + 1.125rem));
 }
 
-/* Header: the t3.codes nav, lined up with the sidebar text below it. */
+/* Header: the Nolu AI nav, lined up with the sidebar text below it. */
 [data-blume-header] {
   border-bottom: 1px solid var(--blume-border);
 }
-[data-blume-header] a[href="https://t3.codes"] {
-  align-items: baseline;
-  gap: 4px;
-  font-weight: 500;
-  letter-spacing: -0.025em;
+[data-blume-header] a[href="/"] {
+  align-items: center;
+  gap: 10px;
+  font-family: var(--blume-font-display);
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
-[data-blume-header] a[href="https://t3.codes"] > span:first-child {
+[data-blume-header] a[href="/"] > span:first-child {
   height: auto;
-  align-self: baseline;
 }
-[data-blume-header] a[href="https://t3.codes"] svg {
-  height: 1cap;
+[data-blume-header] a[href="/"] svg {
+  height: 1.65rem;
 }
-[data-blume-header] a[href="https://t3.codes"] > span:last-child {
-  color: var(--blume-muted-foreground);
-}
-[data-blume-header] a[href="https://t3.codes/download"] {
+[data-blume-header] a[href="/download"] {
   font-weight: 400;
 }
 
@@ -81,7 +70,7 @@
   border-radius: 6px;
 }
 .blume-nav-link[aria-current="page"] {
-  background: rgba(255, 255, 255, 0.08);
+  background: #37244f;
 }
 .blume-nav-heading + div {
   margin-inline-start: 0.625rem;
@@ -132,7 +121,7 @@
   display: none;
 }
 
-/* Prose: the t3.codes legal-page type scale (LegalPage.astro). */
+/* Prose: the Nolu AI legal-page type scale (LegalPage.astro). */
 .prose {
   font-size: 0.98rem;
   line-height: 1.75;
@@ -143,14 +132,18 @@ h3,
 h4,
 h5,
 h6 {
+  font-family: var(--blume-font-display);
+  font-weight: 800;
   letter-spacing: -0.02em;
 }
 .prose :where(h1) {
+  font-weight: 800;
   font-size: 2.25rem;
   letter-spacing: -0.03em;
   line-height: 1.15;
 }
 .prose :where(h2) {
+  font-weight: 800;
   font-size: 1.5rem;
   letter-spacing: -0.025em;
   line-height: 1.25;
@@ -158,7 +151,7 @@ h6 {
 }
 .prose :where(h3) {
   font-size: 1.0625rem;
-  font-weight: 600;
+  font-weight: 800;
   letter-spacing: -0.015em;
 }
 @media (max-width: 640px) {
@@ -183,7 +176,7 @@ h6 {
   quotes: none;
 }
 
-/* Prev/next: the t3.codes ghost button hover instead of a white outline. */
+/* Prev/next: the Nolu AI ghost button hover instead of a white outline. */
 nav[aria-label="Pagination"] a span {
   display: block;
   overflow: visible;
@@ -193,26 +186,26 @@ nav[aria-label="Pagination"] a span {
 }
 nav[aria-label="Pagination"] a:hover {
   border-color: var(--t3-border-strong);
-  background: rgba(255, 255, 255, 0.02);
+  background: #37244f;
 }
 
-/* 404: sentence-case label and the t3.codes primary button. */
+/* 404: sentence-case label and the Nolu AI primary button. */
 [data-nf="suggestions"] {
   font-size: 0.875rem;
   text-transform: none;
 }
 [data-blume-not-found] [data-nf-home] {
-  border-radius: 8px;
-  background: oklch(0.571 0.21 264);
-  color: #fff;
+  border-radius: 9999px;
+  background: #d6b4ff;
+  color: #321451;
   font-weight: 600;
 }
 [data-blume-not-found] [data-nf-home]:hover {
-  background: oklch(0.62 0.2 264);
+  background: #e1c9ff;
   opacity: 1;
 }
 
-/* Footer: copyright left, links right, like t3.codes. */
+/* Footer: copyright left, links right, like Nolu AI. */
 @media (max-width: 63.99rem) {
   /* Lines up with the article's 1.5rem gutter. */
   [data-blume-footer] {

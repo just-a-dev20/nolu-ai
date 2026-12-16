@@ -25,7 +25,7 @@ describe("DesktopEarlyElectronStartup", () => {
     assert.equal(preference, "kwallet6");
   });
 
-  it("ignores the host T3 Code data directory when launched from its terminal", () => {
+  it("ignores the host Nolu AI data directory when launched from its terminal", () => {
     let pathRead: string | undefined;
     resolveEarlyLinuxPasswordStorePreference({
       env: { T3CODE_HOME: "/other/t3-install" },

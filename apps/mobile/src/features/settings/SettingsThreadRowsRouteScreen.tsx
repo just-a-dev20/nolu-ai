@@ -90,11 +90,11 @@ function useSampleChipContent(): ThreadRowItemContent {
     titleClassName: "text-base font-t3-medium text-foreground",
     project: {
       title: "t3code",
-      projectIcon: { kind: "monogram", text: "T3", color: "blue" },
+      projectIcon: { kind: "monogram", text: "N", color: "blue" },
       workspaceRoot: null,
       faviconPath: null,
     },
-    branch: "t3/mobile-workflows",
+    branch: "nolu/mobile-workflows",
     isWorktree: true,
     issues: [{ displayKey: "#41" }, { displayKey: "#42" }],
     pr: presentThreadPr(
@@ -103,7 +103,7 @@ function useSampleChipContent(): ThreadRowItemContent {
         title,
         url: "https://example.com/pull/18642",
         baseRef: "main",
-        headRef: "t3/mobile-workflows",
+        headRef: "nolu/mobile-workflows",
         state: "merged",
       },
       null,

@@ -454,79 +454,81 @@ it.live("imports a conversation as readable history without executing the import
   }),
 );
 
-it.live("keeps a Dot's memory on its own thread and out of the shell and user messages", () =>
-  withGitRepo("launch-personal-", ({ repo }) => {
-    const fixture = makeLaunchFixture({ workspaceRoot: repo });
-    return Effect.gen(function* () {
-      const launches = yield* ThreadLaunch.ThreadLaunchService;
-      const threads = yield* ThreadManagement.ThreadManagementService;
-      const personal = {
-        kind: "dot",
-        instructions: "Review open tasks",
-        memory: "UTC on Mondays",
-      } as const;
-      const { threadId } = yield* launches.launch({
-        ...launchInput({ command: "personal:launch" }),
-        title: "Ada",
-        runtimeMode: "approval-required",
-        personal,
-      });
-      const first = yield* threads.getThreadProjection(threadId);
-      assert.deepEqual(first.thread.personal, personal);
-      assert.equal(first.thread.titleRenamed, true);
-      assert.equal(first.messages.length, 0);
-      assert.equal(first.runs.length, 0);
-      const shell = yield* threads.getThreadShell(threadId);
-      assert.equal(shell?.personalKind, "dot");
-      assert.notInclude(JSON.stringify(shell), personal.memory);
+it.live(
+  "keeps an assistant's memory on its own thread and out of the shell and user messages",
+  () =>
+    withGitRepo("launch-personal-", ({ repo }) => {
+      const fixture = makeLaunchFixture({ workspaceRoot: repo });
+      return Effect.gen(function* () {
+        const launches = yield* ThreadLaunch.ThreadLaunchService;
+        const threads = yield* ThreadManagement.ThreadManagementService;
+        const personal = {
+          kind: "dot",
+          instructions: "Review open tasks",
+          memory: "UTC on Mondays",
+        } as const;
+        const { threadId } = yield* launches.launch({
+          ...launchInput({ command: "personal:launch" }),
+          title: "Ada",
+          runtimeMode: "approval-required",
+          personal,
+        });
+        const first = yield* threads.getThreadProjection(threadId);
+        assert.deepEqual(first.thread.personal, personal);
+        assert.equal(first.thread.titleRenamed, true);
+        assert.equal(first.messages.length, 0);
+        assert.equal(first.runs.length, 0);
+        const shell = yield* threads.getThreadShell(threadId);
+        assert.equal(shell?.personalKind, "dot");
+        assert.notInclude(JSON.stringify(shell), personal.memory);
 
-      const remember = (suffix: string) =>
-        threads.dispatch({
+        const remember = (suffix: string) =>
+          threads.dispatch({
+            type: "thread.metadata.update",
+            threadId,
+            commandId: CommandId.make("personal:remember:" + suffix),
+            appendMemory: "Metric units",
+          });
+        assert.isTrue(yield* Effect.isFailure(remember("disabled")));
+        yield* threads.dispatch({
           type: "thread.metadata.update",
           threadId,
-          commandId: CommandId.make("personal:remember:" + suffix),
-          appendMemory: "Metric units",
+          commandId: CommandId.make("personal:update"),
+          personal: { ...personal, memory: "Use local time", allowMemoryUpdates: true },
         });
-      assert.isTrue(yield* Effect.isFailure(remember("disabled")));
-      yield* threads.dispatch({
-        type: "thread.metadata.update",
-        threadId,
-        commandId: CommandId.make("personal:update"),
-        personal: { ...personal, memory: "Use local time", allowMemoryUpdates: true },
-      });
-      yield* remember("enabled");
-      yield* remember("duplicate");
-      const updated = yield* threads.getThreadProjection(threadId);
-      const context = personalContext(
-        updated.thread.personal,
-        updated.thread.title,
-        "Lives in Berlin",
-      );
-      assert.include(context, "Ada");
-      assert.include(context, personal.instructions);
-      assert.include(context, "Lives in Berlin");
-      assert.include(context, "Use local time");
-      assert.equal(updated.thread.personal?.memory, "Use local time\nMetric units");
-      assert.include(context, "t3_thread_update");
-      yield* threads.dispatch({
-        type: "thread.metadata.update",
-        threadId,
-        commandId: CommandId.make("personal:full"),
-        personal: { ...personal, memory: "x".repeat(4000), allowMemoryUpdates: true },
-      });
-      assert.isTrue(yield* Effect.isFailure(remember("full")));
-      assert.equal(
-        (yield* threads.getThreadProjection(threadId)).thread.personal?.memory.length,
-        4000,
-      );
-      assert.notInclude(context, personal.memory);
-      const code = yield* launches.launch(launchInput({ command: "code:launch" }));
-      assert.equal(
-        personalContext(code.projection.thread.personal, code.projection.thread.title),
-        "",
-      );
-    }).pipe(Effect.provide(fixture.layer));
-  }),
+        yield* remember("enabled");
+        yield* remember("duplicate");
+        const updated = yield* threads.getThreadProjection(threadId);
+        const context = personalContext(
+          updated.thread.personal,
+          updated.thread.title,
+          "Lives in Berlin",
+        );
+        assert.include(context, "Ada");
+        assert.include(context, personal.instructions);
+        assert.include(context, "Lives in Berlin");
+        assert.include(context, "Use local time");
+        assert.equal(updated.thread.personal?.memory, "Use local time\nMetric units");
+        assert.include(context, "t3_thread_update");
+        yield* threads.dispatch({
+          type: "thread.metadata.update",
+          threadId,
+          commandId: CommandId.make("personal:full"),
+          personal: { ...personal, memory: "x".repeat(4000), allowMemoryUpdates: true },
+        });
+        assert.isTrue(yield* Effect.isFailure(remember("full")));
+        assert.equal(
+          (yield* threads.getThreadProjection(threadId)).thread.personal?.memory.length,
+          4000,
+        );
+        assert.notInclude(context, personal.memory);
+        const code = yield* launches.launch(launchInput({ command: "code:launch" }));
+        assert.equal(
+          personalContext(code.projection.thread.personal, code.projection.thread.title),
+          "",
+        );
+      }).pipe(Effect.provide(fixture.layer));
+    }),
 );
 
 it.live("an agent's launch never starts work above the modes it asks for", () =>

@@ -7,21 +7,21 @@ Connect directly [over your local network](#pair-over-a-lan-or-private-network) 
 ## Pair over a LAN or private network
 
 - **Desktop host**: Enable **Settings → Sharing & access → Network access** (restarts desktop) and create a one-time pairing link.
-- **CLI host**: Run `t3 serve --lan` (or use `--lan` in your [background service](./background-service.md#local-network-access)), then run `t3 pair` to generate a QR code / pairing URL (`t3code://pair` opens directly in the desktop app).
+- **CLI host**: Run `nolu serve --lan` (or use `--lan` in your [background service](./background-service.md#local-network-access)), then run `nolu pair` to generate a QR code / pairing URL (`t3code://pair` opens directly in the desktop app).
 - **Browser**: Open the pairing URL directly. Your own server serves the web app.
 - **Session lifetime**: Paired devices stay signed in while active; sessions unused for 30 days must re-pair.
 
 ### Reach one machine several ways
 
-A host can have multiple routes (LAN, Tailscale, VPN, public URL, SSH, T3 Connect). Nolu AI automatically learns LAN and Tailscale routes when network access is enabled, connects over the fastest working route, and switches back to higher-priority routes when you return home. On Android, connections follow the saved order. For example, placing LAN and Tailscale above T3 Connect gives both direct routes time to respond before the app tries the relay. Reorder or add routes in **Settings → Environments** (**Add route**).
+A host can have multiple routes (LAN, Tailscale, VPN, public URL, SSH, Nolu Connect). Nolu AI automatically learns LAN and Tailscale routes when network access is enabled, connects over the fastest working route, and switches back to higher-priority routes when you return home. On Android, connections follow the saved order. For example, placing LAN and Tailscale above Nolu Connect gives both direct routes time to respond before the app tries the relay. Reorder or add routes in **Settings → Environments** (**Add route**).
 
-Routes Nolu AI finds for a machine you added through T3 Connect still sign in through T3 Connect, so they stop working if T3 Connect is unreachable. To make one independent, choose **Pair directly** on that route while you are connected through T3 Connect. The button appears only when the machine runs a Nolu AI version that supports it; update the machine if you don't see it. The host then lists this device under **Sharing & access** like any paired device, and you can revoke it there. Signing out of T3 Connect, or switching accounts, removes these routes from the device.
+Routes Nolu AI finds for a machine you added through Nolu Connect still sign in through Nolu Connect, so they stop working if Nolu Connect is unreachable. To make one independent, choose **Pair directly** on that route while you are connected through Nolu Connect. The button appears only when the machine runs a Nolu AI version that supports it; update the machine if you don't see it. The host then lists this device under **Sharing & access** like any paired device, and you can revoke it there. Signing out of Nolu Connect, or switching accounts, removes these routes from the device.
 
 ### Tailscale & NetBird mesh (always-on Server)
 
 Run your own always-on Nolu server over your Tailscale or NetBird mesh without a hosted cloud relay:
 
-- **Mark a machine as Server**: On any always-on host (desktop or headless background service), turn on **Settings → Sharing & access → Always-on server**, choose **Mark as Server** from its menu in **Settings → Environments**, or run `t3 environment server on` (`t3 environment server off` unmarks it). Marking a machine immediately advertises it as always on, makes Chats and Dots default to it on paired devices, and hosts shared cross-device memory on that server.
+- **Mark a machine as Server**: On any always-on host (desktop or headless background service), turn on **Settings → Sharing & access → Always-on server**, choose **Mark as Server** from its menu in **Settings → Environments**, or run `nolu environment server on` (`nolu environment server off` unmarks it). Marking a machine immediately advertises it as always on, makes Chats and Assistants default to it on paired devices, and hosts shared cross-device memory on that server.
 - **Discover and pair mesh peers**: Open **Settings → Environments → Tailscale & NetBird mesh** and click **Scan mesh**. Nolu inspects local `tailscale status --json` and `netbird status --json` read-only, probes online peers for Nolu servers, highlights machines marked as **Server**, and prefills the pairing dialog with their mesh address.
 - **Direct WireGuard routes**: When network access is enabled on the host, Nolu advertises both Tailscale (`tailscale*` / MagicDNS) and NetBird (`wt0` / `NetBird` / `100.64.0.0/10`) routes so paired clients learn them automatically. A device paired over HTTPS uses a NetBird route only after you pair it once over that NetBird address, because its token never travels over plain HTTP otherwise.
 
@@ -30,7 +30,7 @@ Run your own always-on Nolu server over your Tailscale or NetBird mesh without a
 Join both devices to a tailnet with [MagicDNS and HTTPS certificates](https://tailscale.com/docs/how-to/set-up-https-certificates) enabled (on Linux, grant [operator permission](https://tailscale.com/docs/reference/troubleshooting/linux/linux-operator-permission)).
 
 - **Desktop**: Enable **Settings → Sharing & access → Tailscale HTTPS**. In WSL-only mode, sign in to Tailscale on Windows and keep WSL localhost forwarding enabled.
-- **CLI**: Run `t3 serve --tailscale-serve` or `t3 pair --tailscale` (use `--tailscale-serve-port` if 443 is taken; remove with `tailscale serve --https=443 --set-path=/ off`).
+- **CLI**: Run `nolu serve --tailscale-serve` or `nolu pair --tailscale` (use `--tailscale-serve-port` if 443 is taken; remove with `tailscale serve --https=443 --set-path=/ off`).
 
 ### Balance new threads across machines
 
@@ -42,47 +42,47 @@ Nolu AI learns which machines stay online. A machine that is online less than 22
 
 ### Name your environments
 
-Environments use their machine's name. To rename one on every device, choose **Rename…** from its menu in **Settings → Environments**, run `t3 environment name "Big Box"` on the host, or set `"environmentName"` in its `userdata/settings.json`. Connected devices show the new name right away.
+Environments use their machine's name. To rename one on every device, choose **Rename…** from its menu in **Settings → Environments**, run `nolu environment name "Big Box"` on the host, or set `"environmentName"` in its `userdata/settings.json`. Connected devices show the new name right away.
 
-## T3 Connect
+## Nolu Connect
 
-> T3 Connect is a hosted service of T3 Tools, not of Nolu AI. A normal build leaves it out, and `t3 connect` then reports it as unavailable. It needs the settings described in [T3 Connect setup](https://github.com/NoluHQ/nolu-ai/blob/main/docs/operations/02_connect-setup.md) when you build.
+> Nolu Connect is optional. It requires [a configured relay and sign-in service](https://github.com/NoluHQ/nolu-ai/blob/main/docs/operations/02_connect-setup.md). For a local build, use pairing over LAN, Tailscale, or NetBird.
 
-T3 Connect links your host to your other devices without router port-forwarding.
+Nolu Connect links your host to your other devices without router port-forwarding.
 
-- **Desktop host**: Open **Settings → Sharing & access**, sign in, and turn on **T3 Connect** (note: closing the desktop app's last window stops its local server—use the [background service](./background-service.md) for unattended access).
-- **CLI / headless host**: Run `t3 connect` and complete the printed sign-in link on any device. Check status with `t3 status [--json]`.
-- **Other devices**: Sign in to the same T3 Connect account. Every environment on the account is added and connects by itself. To leave one out on a device, switch it off or remove it in **Settings → Environments**. A removed environment stays removed on that device until you add it again or sign out.
+- **Desktop host**: Open **Settings → Sharing & access**, sign in, and turn on **Nolu Connect** (note: closing the desktop app's last window stops its local server—use the [background service](./background-service.md) for unattended access).
+- **CLI / headless host**: Run `nolu connect` and complete the printed sign-in link on any device. Check status with `nolu status [--json]`.
+- **Other devices**: Sign in to the same Nolu Connect account. Every environment on the account is added and connects by itself. To leave one out on a device, switch it off or remove it in **Settings → Environments**. A removed environment stays removed on that device until you add it again or sign out.
 
 ### Add a machine without signing in on it
 
-On the machine you want to add, run this command with a verified email address on your T3 account. Check the address carefully. Whoever owns it can approve the request and control this machine.
+On the machine you want to add, run this command with a verified email address on your Nolu account. Check the address carefully. Whoever owns it can approve the request and control this machine.
 
 ```sh
-t3 connect --for you@example.com
+nolu connect --for you@example.com
 ```
 
-Save the code the command prints. You can close the terminal. Within 7 days, open your account menu → **T3 Connect** on a signed-in device. Check that the code matches before you approve the machine. The background service connects it automatically.
+Save the code the command prints. You can close the terminal. Within 7 days, open your account menu → **Nolu Connect** on a signed-in device. Check that the code matches before you approve the machine. The background service connects it automatically.
 
-Run `t3 connect request status` to check progress or `t3 connect request cancel` to withdraw the request. If setup fails after the machine uses your approval, run the command again and approve the new code.
+Run `nolu connect request status` to check progress or `nolu connect request cancel` to withdraw the request. If setup fails after the machine uses your approval, run the command again and approve the new code.
 
 ### Approve new devices
 
-By default, any device signed into your T3 Connect account can connect. Turn on **Require approval for new devices** in **Settings → Sharing & access** on the host so new devices must present a short code (valid 10 minutes) that you approve from an existing device or via `t3 auth connect-device approve <code>`. Revoke devices anytime in **Settings → Sharing & access** or `t3 auth connect-device revoke <code>`.
+By default, any device signed into your Nolu Connect account can connect. Turn on **Require approval for new devices** in **Settings → Sharing & access** on the host so new devices must present a short code (valid 10 minutes) that you approve from an existing device or via `nolu auth connect-device approve <code>`. Revoke devices anytime in **Settings → Sharing & access** or `nolu auth connect-device revoke <code>`.
 
-### More machines with T3 Chat
+### Host limits
 
-Free T3 Connect accounts can link up to **3 host machines** (phones and browsers don't count). Link a paid T3 Chat account from your account menu → **T3 Chat → Link T3 Chat** to raise the limit to **10** (Pro) or **100** (Premier).
+Your relay deployment sets the host limit. Direct pairing over LAN or a private network works independently of the relay.
 
 ## Desktop-managed SSH
 
 In the desktop app, open **Settings → Environments → Add environment → SSH** and enter a host or SSH alias (e.g. `user@example.com`). The app starts or reuses a server there and manages port forwarding automatically.
 
-> The server on the SSH host is a T3 Code release that the app downloads to `~/.t3/runtime` from the original project, not Nolu AI. It has no Chats, Dots, or shared memory. To run Nolu AI there, [build it on that host](./install.md#command-line) and pair with it instead.
+> Managed SSH uses a matching `nolu` executable or downloads the matching Nolu AI release into `~/.nolu-ai/runtime`. Without a published release, start the source build on the host and pair it directly.
 
 - Provider CLIs must be on a non-interactive login shell's `PATH` (check with `ssh user@example.com 'sh -lc "command -v claude codex"'`).
 - For 2FA/Duo hosts on macOS/Linux, enable SSH `ControlMaster` in `~/.ssh/config` and open a terminal SSH session first.
-- Revoke unused SSH sessions in **Settings → Sharing & access** or `t3 auth session revoke <id>`.
+- Revoke unused SSH sessions in **Settings → Sharing & access** or `nolu auth session revoke <id>`.
 
 ## Browser on a remote environment
 
@@ -103,13 +103,13 @@ The first server browser tab downloads ~120 MB headless Chromium (shared with [H
 sudo node /path/to/nolu-ai/apps/server/dist/bin.mjs browser setup
 ```
 
-This installs an AppArmor profile for Chrome's sandbox plus missing libraries and fonts. Never run the T3 server as root (Chrome's sandbox rejects root); if sandboxing is impossible on your host, set `T3CODE_SERVER_BROWSER_SANDBOX=0` in the server environment and restart.
+This installs an AppArmor profile for Chrome's sandbox plus missing libraries and fonts. Never run the Nolu server as root (Chrome's sandbox rejects root); if sandboxing is impossible on your host, set `T3CODE_SERVER_BROWSER_SANDBOX=0` in the server environment and restart.
 
 ## Link another environment
 
 Link two Nolu AI machines so agents on one can launch, message, delegate to, and manage threads on the other.
 
-1. On the source machine, open **Settings → Environments → Linked environments → Link** (or drag from one machine's `+` to another on the Environments map, or run `t3 environment link <address> --pairing-code <code> --access <mode>`). Use **Link several…** or `--from <file>` for batch linking. Update both machines first: older versions refuse links unless **Settings → Labs → Linked environments** is on (or `"linkedEnvironmentsEnabled": true` in `userdata/settings.json`).
+1. On the source machine, open **Settings → Environments → Linked environments → Link** (or drag from one machine's `+` to another on the Environments map, or run `nolu environment link <address> --pairing-code <code> --access <mode>`). Use **Link several…** or `--from <file>` for batch linking. Update both machines first: older versions refuse links unless **Settings → Labs → Linked environments** is on (or `"linkedEnvironmentsEnabled": true` in `userdata/settings.json`).
 2. Links are one-way (tick **Also link … back** for two-way) and do not chain. Links expire after 30 days of inactivity and can be revoked in **Settings → Sharing & access** or **Forget**.
 
 - **Access boundary**: Agents never get more permissions on the target than the link's access level or their own thread mode. Below Full access, linked agents can only modify threads they started and skip project setup scripts.
@@ -145,16 +145,16 @@ Over a link with less than full access, the thread arrives limited the way that 
 
 ## Manage or revoke access
 
-Manage pairing links and active client sessions in **Settings → Sharing & access** or via `t3 auth --help`.
+Manage pairing links and active client sessions in **Settings → Sharing & access** or via `nolu auth --help`.
 
-- **Scoped tokens**: Pass `--scope <scope>` (repeatable) to `t3 pair`, `t3 auth pairing create`, or `t3 auth session issue` to restrict permissions (e.g. `orchestration:read`, `source-control:write`, `filesystem:read`, `filesystem:write`, `terminal:operate`, `relay:configure`). Re-pair with a fresh link to change an existing client's scopes.
-- **Deregister from T3 Connect**: Open your account menu → **T3 Connect → Deregister** (or `t3 connect unlink` / `t3 connect logout` on CLI hosts). Idle tunnels are automatically cleaned up after 5–10 minutes offline and recreated on reconnect (hosts on older versions offline for 7+ days need an update first).
+- **Scoped tokens**: Pass `--scope <scope>` (repeatable) to `nolu pair`, `nolu auth pairing create`, or `nolu auth session issue` to restrict permissions (e.g. `orchestration:read`, `source-control:write`, `filesystem:read`, `filesystem:write`, `terminal:operate`, `relay:configure`). Re-pair with a fresh link to change an existing client's scopes.
+- **Deregister from Nolu Connect**: Open your account menu → **Nolu Connect → Deregister** (or `nolu connect unlink` / `nolu connect logout` on CLI hosts). Idle tunnels are automatically cleaned up after 5–10 minutes offline and recreated on reconnect (hosts on older versions offline for 7+ days need an update first).
 - Treat pairing URLs and codes as passwords—never paste them into logs or screenshots.
 
 ## Desktop app as a remote only
 
-Switch off **Settings → Environments → Local environment** in the desktop app to run with no local server, WSL backend, or incoming connections while continuing to drive remote hosts (if a local background service uses the same T3 home, **Open in** still works locally).
+Switch off **Settings → Environments → Local environment** in the desktop app to run with no local server, WSL backend, or incoming connections while continuing to drive remote hosts (if a local background service uses the same Nolu home, **Open in** still works locally).
 
 ## Troubleshooting
 
-See [T3 Connect troubleshooting](./t3-connect-troubleshooting.md) for step-by-step connection diagnostics, and [Outside agents](./outside-agents.md) for MCP connections.
+See [Nolu Connect troubleshooting](./t3-connect-troubleshooting.md) for step-by-step connection diagnostics, and [Outside agents](./outside-agents.md) for MCP connections.

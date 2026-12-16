@@ -5,13 +5,13 @@ const documents = [
   {
     number: "01",
     title: "Privacy Policy",
-    description: "How T3 Code handles information, connected services, and your privacy choices.",
+    description: "How Nolu AI handles information, connected services, and your privacy choices.",
     href: "/privacy-policy",
   },
   {
     number: "02",
-    title: "Terms of Service",
-    description: "The terms that govern your use of T3 Code and T3 Tools-operated services.",
+    title: "License and services",
+    description: "Source code licensing and third-party services.",
     href: "/terms-of-service",
   },
   {
@@ -24,15 +24,15 @@ const documents = [
 ---
 
 <Layout
-  title="Legal | T3 Code"
-  description="Privacy, terms, and security documents for T3 Code."
+  title="Legal | Nolu AI"
+  description="Privacy, terms, and security documents for Nolu AI."
   pageClass="legal-document-page"
 >
   <div class="legal-index">
     <header class="legal-index-hero">
-      <p class="eyebrow">T3 Tools, Inc. / Legal</p>
+      <p class="eyebrow">Nolu AI / Legal</p>
       <h1>Legal</h1>
-      <p>Policies and terms for T3 Code, collected in one place.</p>
+      <p>Policies and terms for Nolu AI, collected in one place.</p>
     </header>
 
     <nav class="document-list" aria-label="Legal documents">
@@ -65,7 +65,7 @@ const documents = [
   .legal-index h1 {
     margin-top: 18px;
     font-size: clamp(4rem, 10vw, 7.4rem);
-    font-weight: 500;
+    font-weight: 800;
     letter-spacing: -0.04em;
     line-height: 0.9;
   }
@@ -128,7 +128,7 @@ const documents = [
     .document-card:hover {
       padding-left: 16px;
       padding-right: 16px;
-      background: rgba(255, 255, 255, 0.025);
+      background: var(--primary-soft);
     }
 
     .document-card:hover .document-arrow {

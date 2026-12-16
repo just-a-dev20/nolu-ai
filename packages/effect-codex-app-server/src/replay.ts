@@ -189,10 +189,8 @@ function normalizeReplayFrame(value: unknown): unknown {
     if (typeof params.clientInfo === "object" && params.clientInfo !== null) {
       normalized.params = {
         ...params,
-        clientInfo: {
-          ...(params.clientInfo as Record<string, unknown>),
-          version: "<ignored>",
-        },
+        // Recordings carry the product name and version of the build that made them.
+        clientInfo: "<ignored>",
       };
     }
   }

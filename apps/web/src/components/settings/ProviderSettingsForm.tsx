@@ -1,3 +1,4 @@
+import { localAcpBrand } from "@t3tools/client-runtime/state/provider-instance-display";
 import { useState, type ReactNode } from "react";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
@@ -20,6 +21,7 @@ import { cn } from "../../lib/utils";
 import { Button, InlineButton } from "../ui/button";
 import { DraftInput } from "../ui/draft-input";
 import { Input } from "../ui/input";
+import { LumoCodeOptions } from "./LumoCodeOptions";
 import { SecretInput } from "./SecretInput";
 import { SecretSourceInput, useSecretSources } from "./SecretSourceInput";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
@@ -211,8 +213,8 @@ const PACKAGE_FIELD_TEXT: ReadonlyMap<string, string | Msg> = new Map([
   ],
   ["Path to the OpenCode binary.", msg("Path to the OpenCode binary.")],
   [
-    "Leave blank to let T3 Code spawn the server when needed.",
-    msg("Leave blank to let T3 Code spawn the server when needed."),
+    "Leave blank to let Nolu AI spawn the server when needed.",
+    msg("Leave blank to let Nolu AI spawn the server when needed."),
   ],
   ["Stored separately on the host.", msg("Stored separately on the host.")],
   ["Path to the Pi coding agent binary.", msg("Path to the Pi coding agent binary.")],
@@ -1015,6 +1017,13 @@ export function ProviderSettingsForm({
           environmentId={environmentId}
         />
       ))}
+      {isLocalAcp && localAcpBrand(value) ? (
+        <LumoCodeOptions
+          config={value as Record<string, unknown>}
+          onChange={onChange}
+          managedReason={managed?.keys.has("commandArgs") ? managed.reason : undefined}
+        />
+      ) : null}
       {isLocalAcp ? (
         <ProviderCommandArguments
           value={value}

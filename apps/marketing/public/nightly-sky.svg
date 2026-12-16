@@ -1,19 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 112" preserveAspectRatio="xMidYMid slice">
   <defs>
     <linearGradient id="night-sky" x1="28" y1="0" x2="510" y2="112" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#07152F"/>
-      <stop offset="0.52" stop-color="#151443"/>
-      <stop offset="1" stop-color="#32155B"/>
+      <stop stop-color="#100E16"/>
+      <stop offset="0.52" stop-color="#321451"/>
+      <stop offset="1" stop-color="#7134B8"/>
     </linearGradient>
     <radialGradient id="night-glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(420 18) rotate(157) scale(260 126)">
-      <stop stop-color="#5165D8" stop-opacity="0.42"/>
-      <stop offset="0.55" stop-color="#283075" stop-opacity="0.15"/>
-      <stop offset="1" stop-color="#111635" stop-opacity="0"/>
+      <stop stop-color="#C09BFF" stop-opacity="0.42"/>
+      <stop offset="0.55" stop-color="#7134B8" stop-opacity="0.15"/>
+      <stop offset="1" stop-color="#18151F" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="night-cloud" x1="18" y1="62" x2="260" y2="112" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#4EA4FF" stop-opacity="0.5"/>
-      <stop offset="0.52" stop-color="#696FEA" stop-opacity="0.62"/>
-      <stop offset="1" stop-color="#A85BEA" stop-opacity="0.5"/>
+      <stop stop-color="#D8B9F6" stop-opacity="0.5"/>
+      <stop offset="0.52" stop-color="#A87AEC" stop-opacity="0.62"/>
+      <stop offset="1" stop-color="#7134B8" stop-opacity="0.5"/>
     </linearGradient>
     <filter id="night-soft" x="-24" y="35" width="588" height="101" filterUnits="userSpaceOnUse">
       <feGaussianBlur stdDeviation="4"/>
@@ -24,7 +24,7 @@
   <rect width="540" height="112" fill="url(#night-sky)"/>
   <rect width="540" height="112" fill="url(#night-glow)"/>
 
-  <g fill="#E4EAFF">
+  <g fill="#F7F1FF">
     <circle cx="20" cy="18" r="0.8" opacity="0.82"/>
     <circle cx="76" cy="27" r="0.55" opacity="0.55"/>
     <circle cx="133" cy="13" r="0.65" opacity="0.7"/>

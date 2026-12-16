@@ -9,5 +9,5 @@ Choose **Nolu AI** in **System Settings → Desktop & Dock → Default web brows
 ## How links open
 
 - If the active thread has its browser panel open, the link opens as a new tab there; otherwise Nolu AI opens a new no-project thread with the browser panel maximized so you can ask an agent about the page right away.
-- Pull request links for connected projects open in the PR view (when **Open pull requests in T3 Code** is enabled).
+- Pull request links for connected projects open in the PR view (when **Open pull requests in Nolu AI** is enabled).
 - [Prompt links](./prompt-links.md) open as a draft.

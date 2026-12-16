@@ -2,7 +2,7 @@ import ActivityKit
 import Foundation
 import SwiftUI
 
-/// Matches the relay APNs `content-state: { name, props }` schema used by T3 Connect.
+/// Matches the relay APNs `content-state: { name, props }` schema used by Nolu Connect.
 public struct LiveActivityAttributes: ActivityAttributes {
   public var url: String?
 
@@ -22,7 +22,7 @@ public struct LiveActivityAttributes: ActivityAttributes {
 }
 
 enum WidgetAppGroup {
-  static let suiteName = "group.com.t3tools.nitrotrial"
+  static let suiteName = "group.ai.nolu.nitro"
 
   static var urlScheme: String {
     (Bundle.main.object(forInfoDictionaryKey: "APP_URL_SCHEME") as? String)?
@@ -236,16 +236,16 @@ extension Color {
   }
 }
 
-struct T3MarkLogo: View {
+struct NoluMarkLogo: View {
   let height: CGFloat
   let color: Color
 
   var body: some View {
-    Image("T3Mark")
+    Image("NoluMark")
       .renderingMode(.template)
       .resizable()
       .aspectRatio(contentMode: .fit)
-      .frame(width: height * 1.5, height: height)
+      .frame(width: height, height: height)
       .foregroundStyle(color)
   }
 }

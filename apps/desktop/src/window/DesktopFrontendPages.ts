@@ -4,8 +4,8 @@ import type { CustomFrontendSource } from "../app/DesktopCustomFrontend.ts";
 import { m } from "../i18n/messages.ts";
 
 export const PICKER_ORIGIN = "https://frontend-picker.invalid";
-export const GUIDE = "https://t3.codes/docs/custom-frontends";
-export const TERMS = "https://t3.codes/terms-of-service#liability";
+export const GUIDE = "https://github.com/NoluHQ/nolu-ai/blob/main/docs/user/custom-frontends.md";
+export const TERMS = "https://github.com/NoluHQ/nolu-ai/blob/main/LICENSE";
 
 const escapeHtml = (value: string) =>
   value.replace(
@@ -19,24 +19,24 @@ const styles = `
   color-scheme: light dark;
   font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --text: light-dark(#18181b, #f5f5f5);
-  --muted: light-dark(#62626b, #a3a3a3);
-  --border: light-dark(#d4d4d8, #393939);
-  --accent: light-dark(oklch(0.488 0.217 264), oklch(0.571 0.21 264));
-  --warning: light-dark(#92400e, #fbbf24);
+  --text: light-dark(#251d30, #f7f1ff);
+  --muted: light-dark(#615769, #c7bcd3);
+  --border: light-dark(#81758d, #978aa6);
+  --accent: light-dark(#7134b8, #d6b4ff);
+  --warning: light-dark(#865000, #ffcc6c);
 }
 * { box-sizing: border-box; }
 body, h1, p { margin: 0; }
-body { color: var(--text); background: light-dark(#fdfdfd, #101010); }
+body { color: var(--text); background: light-dark(#faf8fc, #18151f); }
 h1 { font-size: 18px; font-weight: 600; }
 input, button {
   height: 34px; border: 1px solid var(--border); border-radius: 8px;
-  background: light-dark(white, #1c1c1c); color: inherit; font: inherit;
+  background: light-dark(white, #241e2e); color: inherit; font: inherit;
   box-shadow: 0 1px 2px #0000000a;
 }
 button { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; font-weight: 500; cursor: pointer; white-space: nowrap; }
-button:hover { background: light-dark(#f4f4f5, #292929); }
-.primary { background: var(--accent); color: white; border-color: transparent; box-shadow: inset 0 1px #ffffff29, 0 1px 2px #0001; }
+button:hover { background: light-dark(#efe4fb, #37244f); }
+.primary { background: var(--accent); color: light-dark(white, #321451); border-color: transparent; box-shadow: inset 0 1px #ffffff29, 0 1px 2px #0001; }
 .primary:hover { background: color-mix(in srgb, var(--accent) 90%, white); }
 button:active { box-shadow: inset 0 1px 3px #0002; }
 a { color: inherit; text-underline-offset: 3px; }
@@ -57,18 +57,18 @@ label, strong { font-weight: 600; }
 code { color: var(--muted); font: 12px var(--mono); white-space: nowrap; }
 svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 input { flex: 1; min-width: 0; padding: 0 10px; font-family: var(--mono); }
-.error { margin-top: 6px; color: light-dark(#b91c1c, #fca5a5); }
-input[aria-invalid="true"] { --accent: light-dark(#dc2626, #f87171); border-color: var(--accent); }
+.error { margin-top: 6px; color: light-dark(#b32940, #ff96a1); }
+input[aria-invalid="true"] { --accent: light-dark(#b32940, #ff96a1); border-color: var(--accent); }
 input::placeholder { color: var(--muted); }
 input:focus { outline: none; border-color: var(--accent); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent); }
 button svg, footer a { color: var(--muted); }
 aside {
   display: grid; grid-template-columns: auto 1fr; gap: 10px; padding: 12px 14px;
-  border: 1px solid #f59e0b45; border-radius: 12px;
-  background: light-dark(#f59e0b0f, #f59e0b17); color: var(--warning);
+  border: 1px solid color-mix(in srgb, var(--warning) 30%, transparent); border-radius: 16px;
+  background: color-mix(in srgb, var(--warning) 8%, transparent); color: var(--warning);
 }
 aside svg { margin-top: 1px; }
-aside p { margin-top: 4px; color: light-dark(#75451a, #e6bf80); }
+aside p { margin-top: 4px; color: var(--text); }
 aside a { white-space: nowrap; }
 footer { flex-wrap: wrap; justify-content: end; row-gap: 14px; }
 footer a { gap: 6px; margin-right: auto; text-decoration: none; }
@@ -77,7 +77,7 @@ footer a:hover { color: var(--text); text-decoration: underline; }
 <form action="${PICKER_ORIGIN}/use">
 <header>
 <h1>${escapeHtml(m(msg("Custom frontend")))}</h1>
-<p>${escapeHtml(m(msg("T3 Code will load this frontend at startup. Switch back anytime from View.")))}</p>
+<p>${escapeHtml(m(msg("Nolu AI will load this frontend at startup. Switch back anytime from View.")))}</p>
 </header>
 <div>
 <div class="field">
@@ -98,7 +98,7 @@ ${error ? `<p class="error" id="error" role="alert">${escapeHtml(error)}</p>` : 
 <div>
 <strong>${escapeHtml(m(msg("Only use code you trust.")))}</strong>
 <p>${escapeHtml(m(msg("This frontend and future edits can access your connected environments and run commands with your permissions.")))}</p>
-<p>${escapeHtml(m(msg("Use at your own risk. T3 Tools’ liability is limited.")))} <a href="${TERMS}">${escapeHtml(m(msg("Terms of Service")))}</a></p>
+<p><a href="${TERMS}">MIT</a></p>
 </div>
 </aside>
 <footer>
@@ -132,7 +132,7 @@ main { width: min(100%, 480px); padding: 24px; }
 p { margin: 6px 0 16px; color: var(--muted); font-size: 14px; }
 code {
   display: block; padding: 10px 12px; border-radius: 8px; overflow-wrap: anywhere;
-  font: 12px/1.5 var(--mono); color: var(--muted); background: light-dark(#f4f4f5, #1c1c1c);
+  font: 12px/1.5 var(--mono); color: var(--muted); background: light-dark(#f1edf6, #100e16);
 }
 .actions { display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
 button { white-space: normal; height: auto; min-height: 34px; padding-block: 6px; }

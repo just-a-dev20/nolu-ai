@@ -1,3 +1,4 @@
+import { LUMO_CODE_ID } from "@t3tools/client-runtime/state/provider-instance-display";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { m as resolveMessage } from "~/i18n/messages";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
@@ -61,6 +62,7 @@ import { AcpRegistrySearchStep, useAcpRegistrySearch } from "./AcpRegistrySearch
 import { ProviderWizardAuthenticationStep } from "./ProviderWizardAuthenticationStep";
 import { resolveOfficialAcpRegistryIconUrl } from "./AcpRegistryIcon";
 import { AddManagedCodexAccountDialog } from "./CodexSetupSection";
+import { LUMO_CODE_LABEL, LumoCodeOptions } from "./LumoCodeOptions";
 import { MultipleAccountsNote } from "./MultipleAccountsNote";
 import { ProviderEnvironmentSection } from "./ProviderInstanceCard";
 import { useSecretSources } from "./SecretSourceInput";
@@ -91,6 +93,16 @@ function validateInstanceId(
   return null;
 }
 
+type ProviderOption = Pick<ProviderClientDefinition, "driverKind" | "label" | "badgeLabel"> & {
+  readonly preset?: string;
+};
+
+const LUMO_CODE: ProviderOption = {
+  driverKind: ACP_REGISTRY_DRIVER_KIND,
+  preset: LUMO_CODE_ID,
+  label: LUMO_CODE_LABEL,
+};
+
 function ProviderOptionGrid({
   options,
   value,
@@ -98,8 +110,8 @@ function ProviderOptionGrid({
   onValueChange,
   ...labelProps
 }: {
-  readonly options: ReadonlyArray<ProviderClientDefinition>;
-  readonly value: ProviderDriverKind;
+  readonly options: ReadonlyArray<ProviderOption>;
+  readonly value: string;
   readonly disabled: boolean;
   readonly onValueChange: (value: string) => void;
   readonly "aria-label"?: string;
@@ -115,12 +127,13 @@ function ProviderOptionGrid({
     >
       {options.map((option) => (
         <RadioPrimitive.Root
-          key={option.driverKind}
-          value={option.driverKind}
+          key={option.preset ?? option.driverKind}
+          value={option.preset ?? option.driverKind}
           className="relative flex cursor-pointer items-center gap-3 rounded-lg bg-card px-3 py-3 text-left text-muted-foreground outline-none ring-1 ring-black/5 hover:bg-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-checked:bg-primary/8 data-checked:text-foreground data-checked:ring-2 data-checked:ring-inset data-checked:ring-primary data-checked:hover:bg-primary/8 dark:bg-white/3 dark:ring-white/5 dark:hover:bg-white/5 dark:data-checked:bg-primary/15 dark:data-checked:ring-primary dark:data-checked:hover:bg-primary/15"
         >
           <ProviderInstanceIcon
             driverKind={option.driverKind}
+            acpRegistryAgentId={option.preset}
             displayName={option.label}
             iconClassName="size-4"
           />
@@ -183,21 +196,30 @@ export function AddProviderInstanceDialog({
     isManagedDriverAllowed(managedPolicy, option.driverKind),
   );
   const acpRegistryAllowed = isManagedDriverAllowed(managedPolicy, ACP_REGISTRY_DRIVER_KIND);
-  const [driver, setDriver] = useState<ProviderDriverKind>(
+  const acpLocks = managedInstanceLocks(managedPolicy, ACP_REGISTRY_DRIVER_KIND, m);
+  const allowLumo =
+    acpRegistryAllowed &&
+    !["source", "commandPath", "commandArgs"].some((key) => acpLocks?.configKeys.has(key));
+  const [selection, setSelection] = useState<string>(
     () =>
-      (featuredDriverOptions[0] ?? moreDriverOptions[0])?.driverKind ??
+      featuredDriverOptions[0]?.driverKind ??
+      (allowLumo ? LUMO_CODE_ID : moreDriverOptions[0]?.driverKind) ??
       (acpRegistryAllowed ? ACP_REGISTRY_DRIVER_KIND : DEFAULT_DRIVER_KIND),
   );
-  const [identityByDriver, setIdentityByDriver] = useState<Record<string, ProviderIdentityDraft>>(
-    {},
-  );
+  const isLumo = selection === LUMO_CODE_ID;
+  const driver = isLumo ? ACP_REGISTRY_DRIVER_KIND : ProviderDriverKind.make(selection);
+  const [identityBySelection, setIdentityBySelection] = useState<
+    Record<string, ProviderIdentityDraft>
+  >({});
   const [selectedAcp, setSelectedAcp] = useState<AcpRegistrySearchAgent | null>(null);
   const [localEnvironment, setLocalEnvironment] = useState<
     ReadonlyArray<ProviderInstanceEnvironmentVariable>
   >([]);
   const [isManualAcpConfiguration, setIsManualAcpConfiguration] = useState(false);
   const [showMoreProviders, setShowMoreProviders] = useState(initialShowMoreProviders);
-  const [configByDriver, setConfigByDriver] = useState<Record<string, Record<string, unknown>>>({});
+  const [configBySelection, setConfigBySelection] = useState<
+    Record<string, Record<string, unknown>>
+  >({});
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [createdInstanceId, setCreatedInstanceId] = useState<ProviderInstanceId | null>(null);
@@ -221,11 +243,12 @@ export function AddProviderInstanceDialog({
   const registry = useAcpRegistrySearch(environmentId, showRegistrySearch);
   const isPreparingRegistryAgent = registry.preparingId !== null;
   const defaultIdentity: ProviderIdentityDraft = {
-    label: driverOption.label,
+    label: isLumo ? LUMO_CODE.label : driverOption.label,
     accentColor: "",
     instanceIdOverride: null,
   };
-  const { label, accentColor, instanceIdOverride } = identityByDriver[driver] ?? defaultIdentity;
+  const { label, accentColor, instanceIdOverride } =
+    identityBySelection[selection] ?? defaultIdentity;
   const instanceId =
     instanceIdOverride ??
     deriveAvailableInstanceId(
@@ -243,7 +266,15 @@ export function AddProviderInstanceDialog({
   const identityStep = 1;
   const previewLabel = label.trim() || gt`${{ provider: driverOption.label }} Workspace`;
 
-  const configDraft = configByDriver[driver] ?? EMPTY_CONFIG_DRAFT;
+  const configDraft =
+    configBySelection[selection] ??
+    (isLumo
+      ? {
+          source: "local",
+          commandPath: "lumo",
+          commandArgs: ["--no-sync", "acp"],
+        }
+      : EMPTY_CONFIG_DRAFT);
   const isLocalAcp = isAcpRegistry && isManualAcpConfiguration && configDraft.source === "local";
   const localCommandPath =
     typeof configDraft.commandPath === "string" ? configDraft.commandPath.trim() : "";
@@ -252,36 +283,40 @@ export function AddProviderInstanceDialog({
     ? localCommandPath.length > 0
       ? null
       : gt`Executable is required.`
-    : selectedAcp !== null || (isManualAcpConfiguration && manualAgentId.length > 0)
+    : isLumo || selectedAcp !== null || (isManualAcpConfiguration && manualAgentId.length > 0)
       ? null
       : gt`Select an ACP or configure one manually.`;
   const wizardStepSummaries = isAcpRegistry
     ? ([
-        isLocalAcp ? gt`Local ACP command` : (selectedAcp?.name ?? (manualAgentId || null)),
+        isLumo
+          ? LUMO_CODE.label
+          : isLocalAcp
+            ? gt`Local ACP command`
+            : (selectedAcp?.name ?? (manualAgentId || null)),
         previewLabel,
         null,
       ] as const)
     : ([driverOption.label, previewLabel, null] as const);
   const setConfigDraft = (config: Record<string, unknown> | undefined) => {
-    setConfigByDriver((existing) => {
+    setConfigBySelection((existing) => {
       const next = { ...existing };
       if (config === undefined || Object.keys(config).length === 0) {
-        delete next[driver];
+        delete next[selection];
       } else {
-        next[driver] = config;
+        next[selection] = config;
       }
       return next;
     });
   };
   const selectDriver = (value: string) => {
-    setDriver(ProviderDriverKind.make(value));
+    setSelection(value);
     setIsManualAcpConfiguration(false);
     setHasAttemptedSubmit(false);
   };
   const setIdentityDraft = (update: Partial<ProviderIdentityDraft>) => {
-    setIdentityByDriver((existing) => ({
+    setIdentityBySelection((existing) => ({
       ...existing,
-      [driver]: { ...(existing[driver] ?? defaultIdentity), ...update },
+      [selection]: { ...(existing[selection] ?? defaultIdentity), ...update },
     }));
   };
 
@@ -316,7 +351,7 @@ export function AddProviderInstanceDialog({
   };
 
   const handleAcpPrepared = (agent: AcpRegistrySearchAgent) => {
-    setDriver(ACP_REGISTRY_DRIVER_KIND);
+    setSelection(ACP_REGISTRY_DRIVER_KIND);
     const nextLabel = agent.name;
     const registryIconUrl = resolveOfficialAcpRegistryIconUrl(agent.icon);
     const nextInstanceId = deriveAvailableInstanceId(
@@ -326,13 +361,13 @@ export function AddProviderInstanceDialog({
     );
     setSelectedAcp(agent);
     setIsManualAcpConfiguration(false);
-    setIdentityByDriver((existing) =>
+    setIdentityBySelection((existing) =>
       updateProviderIdentityDraft(existing, ACP_REGISTRY_DRIVER_KIND, {
         label: nextLabel,
         instanceIdOverride: nextInstanceId,
       }),
     );
-    setConfigByDriver((existing) => ({
+    setConfigBySelection((existing) => ({
       ...existing,
       [ACP_REGISTRY_DRIVER_KIND]: {
         agentId: agent.id,
@@ -345,15 +380,15 @@ export function AddProviderInstanceDialog({
   };
 
   const handleManualAcpConfiguration = () => {
-    setDriver(ACP_REGISTRY_DRIVER_KIND);
+    setSelection(ACP_REGISTRY_DRIVER_KIND);
     setSelectedAcp(null);
     setIsManualAcpConfiguration(true);
-    setConfigByDriver((existing) => {
+    setConfigBySelection((existing) => {
       const next = { ...existing };
       delete next[ACP_REGISTRY_DRIVER_KIND];
       return next;
     });
-    setIdentityByDriver((existing) =>
+    setIdentityBySelection((existing) =>
       updateProviderIdentityDraft(existing, ACP_REGISTRY_DRIVER_KIND, {
         label: "",
         instanceIdOverride: null,
@@ -363,14 +398,14 @@ export function AddProviderInstanceDialog({
   };
 
   const handleLocalAcpConfiguration = () => {
-    setDriver(ACP_REGISTRY_DRIVER_KIND);
+    setSelection(ACP_REGISTRY_DRIVER_KIND);
     setSelectedAcp(null);
     setIsManualAcpConfiguration(true);
-    setConfigByDriver((existing) => ({
+    setConfigBySelection((existing) => ({
       ...existing,
       [ACP_REGISTRY_DRIVER_KIND]: { source: "local", commandArgs: [] },
     }));
-    setIdentityByDriver((existing) =>
+    setIdentityBySelection((existing) =>
       updateProviderIdentityDraft(existing, ACP_REGISTRY_DRIVER_KIND, {
         label: gt`Local ACP`,
         instanceIdOverride: null,
@@ -386,14 +421,16 @@ export function AddProviderInstanceDialog({
   // `signIn` moves on to the new instance's sign-in instead of closing, as Sign in to Codex does.
   const handleSave = async ({ signIn = false } = {}) => {
     if (!readEnvironmentScope(environmentId, AuthProvidersManageScope)) return;
-    if (isSaving || createdInstanceId) return;
+    if (isSaving || createdInstanceId || (isLumo && !allowLumo)) return;
     setHasAttemptedSubmit(true);
     if (instanceIdError !== null || (isAcpRegistry && acpSelectionError !== null)) return;
 
     const config =
       driver === "codex"
-        ? { ...configByDriver[driver], setupMode: "existing" }
-        : (configByDriver[driver] ?? {});
+        ? { ...configDraft, setupMode: "existing" }
+        : isLumo
+          ? { ...configDraft, commandPath: localCommandPath || "lumo" }
+          : configDraft;
     const hasConfig = Object.keys(config).length > 0;
     const normalizedAccentColor = normalizeProviderAccentColor(accentColor);
 
@@ -505,8 +542,10 @@ export function AddProviderInstanceDialog({
                   {gt({ context: "wizard step" })`Provider`}
                 </div>
                 <ProviderOptionGrid
-                  options={featuredDriverOptions}
-                  value={driver}
+                  options={
+                    allowLumo ? [...featuredDriverOptions, LUMO_CODE] : featuredDriverOptions
+                  }
+                  value={selection}
                   disabled={isPreparingRegistryAgent}
                   onValueChange={selectDriver}
                   aria-labelledby="add-instance-driver-label"
@@ -542,7 +581,7 @@ export function AddProviderInstanceDialog({
                     <div className="space-y-4 pt-4">
                       <ProviderOptionGrid
                         options={moreDriverOptions}
-                        value={driver}
+                        value={selection}
                         disabled={isPreparingRegistryAgent}
                         onValueChange={selectDriver}
                         aria-label={gt`More providers`}
@@ -622,7 +661,12 @@ export function AddProviderInstanceDialog({
                 </Collapsible>
               ) : null}
 
-              {isAcpRegistry && wizardStep === 1 && selectedAcp ? (
+              {isLumo && wizardStep === 1 ? (
+                <SettingsGroup variant="plain">
+                  <LumoCodeOptions showExecutable config={configDraft} onChange={setConfigDraft} />
+                </SettingsGroup>
+              ) : null}
+              {isAcpRegistry && !isLumo && wizardStep === 1 && selectedAcp ? (
                 <div className="mb-4 flex items-start justify-between gap-3 border-b border-border/70 pb-3">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-foreground">

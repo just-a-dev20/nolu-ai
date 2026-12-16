@@ -303,7 +303,7 @@ class HybridT3Platform : HybridT3PlatformSpec() {
   override fun copyText(text: String) {
     mainHandler.post {
       val manager = AndroidHost.context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-      manager?.setPrimaryClip(ClipData.newPlainText("T3 Code", text))
+      manager?.setPrimaryClip(ClipData.newPlainText("Nolu AI", text))
     }
   }
 
@@ -573,10 +573,10 @@ class HybridT3Platform : HybridT3PlatformSpec() {
     KeyFactory.getInstance("EC").generatePrivate(ECPrivateKeySpec(BigInteger(1, scalar.toByteArray()), P256))
 
   companion object : HybridT3PlatformSpec.Companion {
-    const val EXTRA_NOTIFICATION_BODY = "com.t3tools.nitrotrial.NOTIFICATION_BODY"
+    const val EXTRA_NOTIFICATION_BODY = "ai.nolu.nitro.NOTIFICATION_BODY"
     const val EXTRA_SHORTCUT_HREF = T3AndroidAppShortcutsStore.EXTRA_SHORTCUT_HREF
     private const val STARTUP_TAG = "T3Startup"
-    private const val PERMS_PREFS = "com.t3tools.nitrotrial.permissions"
+    private const val PERMS_PREFS = "ai.nolu.nitro.permissions"
     private const val KEY_ASKED_NOTIF = "asked_post_notifications"
     private val DIGESTS = setOf("MD5", "SHA-1", "SHA-256", "SHA-384", "SHA-512")
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -793,8 +793,8 @@ private object AndroidStartupPrefetch {
 
 private object AndroidSecureStore {
   private const val KEYSTORE_PROVIDER = "AndroidKeyStore"
-  private const val KEY_ALIAS = "com.t3tools.nitrotrial.secure-store.v1"
-  private const val PREFS_NAME = "com.t3tools.nitrotrial.secure-store"
+  private const val KEY_ALIAS = "ai.nolu.nitro.secure-store.v1"
+  private const val PREFS_NAME = "ai.nolu.nitro.secure-store"
   private const val AES_GCM = "AES/GCM/NoPadding"
   private const val IV_BYTES = 12
   private const val TAG_BITS = 128

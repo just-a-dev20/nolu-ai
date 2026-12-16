@@ -73,7 +73,7 @@ function isCancelled(error: unknown) {
 }
 
 /**
- * The first step of desktop setup: an optional T3 Connect sign-in before agent setup. It shows
+ * The first step of desktop setup: an optional Nolu Connect sign-in before agent setup. It shows
  * only while a fresh desktop install is signed out of a configured, allowed Connect. In every
  * other case, and after Skip or a sign-in, it renders `children` (agent setup).
  */
@@ -268,7 +268,7 @@ function SignInPage({
         {/* Short windows tighten spacing so Skip stays in view at the minimum window size. */}
         <div className="flex min-h-0 flex-1 overflow-y-auto scrollbar-gutter-both px-5 pt-3 pb-10 [@media(max-height:30rem)]:pt-1 [@media(max-height:30rem)]:pb-3">
           <div className="m-auto w-full max-w-98">
-            <h1 className="text-3xl font-semibold tracking-tight text-foreground">
+            <h1 className="font-display font-extrabold text-3xl tracking-tight text-foreground">
               <T>Welcome to Nolu AI</T>
             </h1>
             <p className="mt-2.5 text-sm text-muted-foreground [@media(max-height:30rem)]:mt-1.5">

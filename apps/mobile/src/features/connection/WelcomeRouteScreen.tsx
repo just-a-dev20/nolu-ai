@@ -23,17 +23,17 @@ import { accountSheetPresentedAtom, openAccount } from "../layout/account-presen
 // Backgrounds match the native splash and the edges of the welcome artwork.
 const palettes = {
   dark: {
-    background: "#000000",
-    foreground: "#ffffff",
-    muted: "#aaa9b2",
-    underline: "#626168",
+    background: "#18151f",
+    foreground: "#f7f1ff",
+    muted: "#c7bcd3",
+    underline: "#978aa6",
     statusBar: "light-content",
   },
   light: {
-    background: "#ffffff",
-    foreground: "#000000",
-    muted: "#6c6b74",
-    underline: "#b4b3ba",
+    background: "#faf8fc",
+    foreground: "#251d30",
+    muted: "#615769",
+    underline: "#81758d",
     statusBar: "dark-content",
   },
 } as const;
@@ -42,7 +42,7 @@ export function WelcomeRouteScreen() {
   const gt = useGT();
   const navigation = useNavigation<NativeStackNavigationProp<ReactNavigation.RootParamList>>();
   const insets = useSafeAreaInsets();
-  const signIn = gt`Sign in to ${{ product: "T3 Connect" }}`;
+  const signIn = gt`Sign in to ${{ product: "Nolu Connect" }}`;
   const pair = gt`Connect locally instead`;
   const focused = useIsFocused();
   const accountPresented = useAtomValue(accountSheetPresentedAtom);
@@ -117,7 +117,7 @@ export function WelcomeRouteScreen() {
             className="text-center font-t3-bold"
             style={{ fontSize: 32, lineHeight: 39, letterSpacing: -1.25, color: colors.foreground }}
           >
-            {gt`Welcome to ${{ product: "T3 Code" }}`}
+            {gt`Welcome to ${{ product: "Nolu AI" }}`}
           </Text>
           <Text
             className="mt-3 max-w-[246px] text-center"

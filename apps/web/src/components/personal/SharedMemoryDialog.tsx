@@ -72,8 +72,8 @@ export function SharedMemoryDialog({
           </DialogTitle>
           <DialogDescription>
             <T>
-              Stored on <Var>{environment.label}</Var> and shared across all Chats, Dots, and paired
-              devices connected to it. Leave out passwords and keys.
+              Stored on <Var>{environment.label}</Var> and shared across all chats, assistants, and
+              paired devices connected to it. Leave out passwords and keys.
             </T>
           </DialogDescription>
         </DialogHeader>
@@ -86,7 +86,7 @@ export function SharedMemoryDialog({
               disabled={!canEdit || saving}
               maxLength={SHARED_MEMORY_MAX_LENGTH}
               rows={6}
-              placeholder={gt`Durable preferences, recurring facts, and context every Chat and Dot on this server should know.`}
+              placeholder={gt`Durable preferences, recurring facts, and context every chat and assistant on this server should know.`}
             />
           </label>
           <label className="flex items-start gap-2 text-sm">

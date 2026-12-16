@@ -1,9 +1,9 @@
-# T3 Code Mobile
+# Nolu AI Mobile
 
-> Nolu AI does not publish this app. It still builds as T3 Code, with upstream's names and bundle identifiers, and has no Chats or Dots views. The Blacksmith builds and store releases below only work in `pingdotgg/t3code`; here, clients build on your machine.
+> Build the app from source with your own signing credentials. The app ID is `ai.nolu.mobile`, with a suffix for development and preview. Use the web app for personal Chats and Assistants.
 
 > [!NOTE]
-> To install the released app from the App Store or Google Play, see [Mobile app](../../docs/user/install.md#mobile-app). This guide covers building it from source.
+> For EAS builds set `NOLU_EXPO_PROJECT_ID` and `NOLU_EXPO_OWNER` to your own project. For passkeys set `NOLU_PASSKEY_DOMAIN` to a domain you control.
 
 ## Quickstart
 
@@ -12,13 +12,13 @@
 
 This app has three variants:
 
-- `development`: Expo dev client, installable side-by-side as `T3 Code Dev`
-- `preview`: persistent internal preview build, installable side-by-side as `T3 Code Preview`
-- `production`: store/release build as `T3 Code`
+- `development`: Expo dev client, installable side-by-side as `Nolu AI Dev`
+- `preview`: persistent internal preview build, installable side-by-side as `Nolu AI Preview`
+- `production`: store/release build as `Nolu AI`
 
 Run commands from `apps/mobile`.
 
-T3 Connect is optional and disabled in a fresh clone. Public configuration belongs in the
+Nolu Connect is optional and disabled in a fresh clone. Public configuration belongs in the
 repository-root `.env` or `.env.local`, not an `apps/mobile/.env` file. See
 [`../../.env.example`](../../.env.example).
 

@@ -1,6 +1,6 @@
-# T3 Connect
+# Nolu Connect
 
-T3 Connect uses Clerk for cloud identity. The relay manages environment links, bootstrap
+Nolu Connect uses Clerk for cloud identity. The relay manages environment links, bootstrap
 credentials, and managed tunnel allocations. Regular HTTP and WebSocket traffic goes directly from
 clients to the environment's tunnel hostname—the relay Worker is not in the data path.
 
@@ -70,7 +70,7 @@ Deployment and Clerk configuration live in the [Connect setup runbook](../operat
 
 ## Host requests
 
-`t3 connect --for <email>` lets a host wait for approval after the CLI exits. The usual device
+`nolu connect --for <email>` lets a host wait for approval after the CLI exits. The usual device
 grant expires too soon for unattended setup and would sign the host into the account.
 
 The relay matches a verified account address and binds approval to the host key the user saw.
@@ -78,12 +78,11 @@ The displayed code helps the user identify the machine. It grants no access. The
 the approval once, before the normal link operation. If that attempt fails, the user must approve
 a new request. This keeps a past approval from restoring a link after the user removes it.
 
-## T3 Chat plan cap link
+## Tunnel cap
 
-T3 Chat uses WorkOS rather than Clerk, so accounts link by user consent via a shared secret. T3 Chat
-owns the link and plan state; the relay stores no copy and queries T3 Chat only when an account hits
-its default cap for a new environment, failing closed to the default cap without disrupting existing
-slots.
+The relay can still raise an account's cap through upstream's T3 Chat plan link, which stays off
+without `T3CHAT_LINK_SECRET`. Nolu clients do not offer the link, because it would imply a
+partnership with T3 Tools. To raise one account's cap, set the manual override.
 
 ## OAuth traps
 

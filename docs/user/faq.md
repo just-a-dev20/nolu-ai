@@ -10,12 +10,12 @@ Bring your own: Claude Code, Codex, Grok Build, OpenCode, Google Antigravity, Ki
 
 - **Bring your own subscription**: Use Claude, Codex, and every other agent you already have installed in one place.
 - **Remote-first**: Run the server on any box and drive it from your other devices.
-- **Chats and Dots**: Keep personal conversations and scheduled assistants next to your coding projects, on your own server.
+- **Chats and Assistants**: Keep personal conversations and scheduled assistants next to your coding projects, on your own server.
 - **Open source (MIT)**: Change the code if you want something different.
 
 ## How is Nolu AI related to T3 Code?
 
-Nolu AI is an unofficial fork of [T3 Code](https://github.com/pingdotgg/t3code). It is not affiliated with T3 Tools, Inc. It keeps the agent backends and adds Chats, Dots, and a self-hosted always-on Server. Parts of the app still show the name T3 Code.
+Nolu AI is an unofficial fork of [T3 Code](https://github.com/pingdotgg/t3code). It is not affiliated with T3 Tools, Inc. It keeps the agent backends and adds Chats, Assistants, and a self-hosted always-on Server. Some internal package names, settings and protocol identifiers still use T3 names.
 
 ## Can I use Nolu AI with my Claude Code subscription?
 
@@ -29,9 +29,9 @@ Nothing. You pay your own model/agent providers. Connecting over your local netw
 
 Yes, for the source code. The [MIT License](https://github.com/NoluHQ/nolu-ai/blob/main/LICENSE) covers source code only. It does not cover the T3 Code name, wordmark, logos, or icons, which belong to T3 Tools, Inc. See [TRADEMARK.md](https://github.com/NoluHQ/nolu-ai/blob/main/TRADEMARK.md).
 
-## Can I connect more than 3 machines with T3 Connect?
+## How many machines can I connect?
 
-Yes. Link a paid T3 Chat account from your account menu → **T3 Chat → Link T3 Chat**: T3 Chat Pro raises the limit to 10 machines, and Premier raises it to 100. See [More machines with T3 Chat](./remote-access.md#more-machines-with-t3-chat).
+Direct pairing works independently of any account. With Nolu Connect, your relay operator sets the [host limit](./remote-access.md#host-limits).
 
 ## Why is my Claude 5-hour limit draining so fast?
 
@@ -39,15 +39,15 @@ Claude in Nolu AI drains your 5-hour limit at the same rate as Claude Code direc
 
 ## How do I use Nolu AI remotely?
 
-Your agents run wherever the Nolu AI server runs (desktop, server, or VPS). Run `t3 serve --lan` on that machine, then `t3 pair`, and connect over your local network, Tailscale, or NetBird. See [Remote access](./remote-access.md).
+Your agents run wherever the Nolu AI server runs (desktop, server, or VPS). Run `nolu serve --lan` on that machine, then `nolu pair`, and connect over your local network, Tailscale, or NetBird. See [Remote access](./remote-access.md).
 
 ## How do I use Nolu AI on my phone?
 
 Open the web app in your phone's browser through a pairing link. The phone is a remote control—your host computer runs the agents and must stay on. Nolu AI does not publish a mobile app. See [Mobile app](./install.md#mobile-app) and [Remote access](./remote-access.md).
 
-## Why does T3 Connect keep disconnecting?
+## Why does Nolu Connect keep disconnecting?
 
-Open **Settings → Environments**, select the machine, and choose **Details**—the first failed check identifies the cause. See [T3 Connect troubleshooting](./t3-connect-troubleshooting.md). Tailscale also works great as a direct fallback.
+Open **Settings → Environments**, select the machine, and choose **Details**—the first failed check identifies the cause. See [Nolu Connect troubleshooting](./t3-connect-troubleshooting.md). Tailscale also works great as a direct fallback.
 
 ## Will I get banned for using my subscription?
 
@@ -65,9 +65,9 @@ Yes. Add another provider instance in **Settings → Providers** with its own en
 
 No. Nolu AI focuses on frontier coding agents.
 
-## Does my code go to Nolu AI or T3 servers?
+## Where does my code go?
 
-No. Code and prompts go directly from your machine to your chosen provider. If your build includes T3 Connect and you use it, traffic travels over a Cloudflare tunnel (`cloudflared` on your machine); T3's relay coordinates the link without proxying your HTTP/WebSocket sessions.
+The agent on your server sends requests to your chosen provider. If you enable Nolu Connect, traffic between your devices also travels through the configured relay. Check the [remote access guide](./remote-access.md) for direct routes.
 
 Product usage events are off unless you turn them on. See [Product usage data](./telemetry.md).
 

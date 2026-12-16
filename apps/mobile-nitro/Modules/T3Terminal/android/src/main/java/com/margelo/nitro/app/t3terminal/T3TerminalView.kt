@@ -490,12 +490,12 @@ class T3TerminalView(context: Context) : LinearLayout(context) {
       return
     }
     val dark = appearanceScheme != "light"
-    val barBg = if (dark) 0xFF18181B.toInt() else 0xFFF4F4F5.toInt()
-    val keyBg = if (dark) 0xFF27272A.toInt() else 0xFFFFFFFF.toInt()
-    val activeBg = if (dark) 0xFF346BF1.toInt() else 0xFF1B4ED8.toInt()
-    val keyText = if (dark) 0xFFF4F4F5.toInt() else 0xFF18181B.toInt()
-    val activeText = 0xFFFFFFFF.toInt()
-    val dividerColor = if (dark) 0xFF3F3F46.toInt() else 0xFFD4D4D8.toInt()
+    val barBg = if (dark) 0xFF100E16.toInt() else 0xFFF1EDF6.toInt()
+    val keyBg = if (dark) 0xFF241E2E.toInt() else 0xFFFFFFFF.toInt()
+    val activeBg = if (dark) 0xFFD6B4FF.toInt() else 0xFF7134B8.toInt()
+    val keyText = if (dark) 0xFFF7F1FF.toInt() else 0xFF251D30.toInt()
+    val activeText = if (dark) 0xFF321451.toInt() else 0xFFFFFFFF.toInt()
+    val dividerColor = if (dark) 0xFF443A51.toInt() else 0xFFE2DAEB.toInt()
     accessoryBar.setBackgroundColor(barBg)
     accessoryDivider.setBackgroundColor(dividerColor)
     val padH = (6 * density).toInt()

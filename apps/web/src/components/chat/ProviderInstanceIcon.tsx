@@ -1,6 +1,7 @@
 import { type CSSProperties, memo } from "react";
 
 import {
+  LUMO_CODE_ID,
   normalizeProviderAccentColor,
   providerAccentForegroundColor,
   providerInstanceGlyphs,
@@ -18,6 +19,7 @@ import {
   OpenRouterIcon,
 } from "../Icons";
 
+import lumoLogo from "../../assets/lumo.svg";
 import { cn } from "~/lib/utils";
 import { providerClients } from "../settings/providerDriverMeta";
 import { ProviderPackageIcon } from "./ProviderPackageIcon";
@@ -134,7 +136,9 @@ export const ProviderInstanceIcon = memo(function ProviderInstanceIcon(props: {
       style={accentStyle}
       data-provider-accent-color={accentColor}
     >
-      {isAcpRegistry ? (
+      {isAcpRegistry && props.acpRegistryAgentId === LUMO_CODE_ID ? (
+        <img src={lumoLogo} alt="" className={cn("size-5 shrink-0", iconClassName)} />
+      ) : isAcpRegistry ? (
         <AcpRegistryAgentIcon
           className={cn("size-5 rounded-none bg-transparent", iconClassName)}
           fallbackClassName="size-full"

@@ -1,3 +1,4 @@
+import { CLOUD_CONFIGURED } from "../../cloud/config.ts";
 import { useAtomValue } from "@effect/atom-react";
 import { msg, type Msg } from "gt-i18n";
 import { useState } from "react";
@@ -176,50 +177,52 @@ function settingsSections(input: {
     ...overflowSection,
     {
       title: m(msg("Connections")),
-      rows: [
-        {
-          id: "account",
-          icon: "person.crop.circle",
-          title: m(msg("T3 Account")),
-          detail: input.accountLabel,
-          disabled: !input.accountLoaded,
-          terms: [
-            msg({ context: "settings search keyword" })`sign in`,
-            msg({ context: "settings search keyword" })`sign out`,
-            msg({ context: "settings search keyword" })`login`,
-            "clerk",
-            msg({ context: "settings search keyword" })`connect`,
-          ],
-          open: () => openAccount(),
-        },
-        {
-          id: "environments",
-          icon: "desktopcomputer",
-          title: m(msg("Environments")),
-          detail: String(input.environmentCount),
-          terms: [
-            msg({ context: "settings search keyword" })`servers`,
-            msg({ context: "settings search keyword" })`connections`,
-            msg({ context: "settings search keyword" })`pair`,
-            msg({ context: "settings search keyword" })`add environment`,
-            msg({ context: "settings search keyword" })`remote`,
-            "tailscale",
-          ],
-          open: openPage("Environments"),
-        },
-        {
-          id: "notifications",
-          icon: "bell.badge",
-          title: m(msg("Notifications")),
-          terms: [
-            msg({ context: "settings search keyword" })`push`,
-            msg({ context: "settings search keyword" })`alerts`,
-            msg({ context: "settings search keyword" })`live activity`,
-            msg({ context: "settings search keyword" })`agent activity`,
-          ],
-          open: openPage("Notifications"),
-        },
-      ],
+      rows: (
+        [
+          {
+            id: "account",
+            icon: "person.crop.circle",
+            title: m(msg("Nolu Account")),
+            detail: input.accountLabel,
+            disabled: !input.accountLoaded,
+            terms: [
+              msg({ context: "settings search keyword" })`sign in`,
+              msg({ context: "settings search keyword" })`sign out`,
+              msg({ context: "settings search keyword" })`login`,
+              "clerk",
+              msg({ context: "settings search keyword" })`connect`,
+            ],
+            open: () => openAccount(),
+          },
+          {
+            id: "environments",
+            icon: "desktopcomputer",
+            title: m(msg("Environments")),
+            detail: String(input.environmentCount),
+            terms: [
+              msg({ context: "settings search keyword" })`servers`,
+              msg({ context: "settings search keyword" })`connections`,
+              msg({ context: "settings search keyword" })`pair`,
+              msg({ context: "settings search keyword" })`add environment`,
+              msg({ context: "settings search keyword" })`remote`,
+              "tailscale",
+            ],
+            open: openPage("Environments"),
+          },
+          {
+            id: "notifications",
+            icon: "bell.badge",
+            title: m(msg("Notifications")),
+            terms: [
+              msg({ context: "settings search keyword" })`push`,
+              msg({ context: "settings search keyword" })`alerts`,
+              msg({ context: "settings search keyword" })`live activity`,
+              msg({ context: "settings search keyword" })`agent activity`,
+            ],
+            open: openPage("Notifications"),
+          },
+        ] satisfies SettingsListRow[]
+      ).filter((row) => CLOUD_CONFIGURED || row.id === "environments"),
     },
     {
       rows: [
@@ -565,7 +568,7 @@ export function SettingsScreen() {
   return (
     <View layout={{ flex: 1 }}>
       <NavigationBar
-        title={showsBrandHeader ? { text: "T3 Code", brand: true } : { text: m(msg("Settings")) }}
+        title={showsBrandHeader ? { text: "Nolu AI", brand: true } : { text: m(msg("Settings")) }}
         railCompose
         search={{ placeholder: m(msg("Search settings")), onChange: setQuery }}
         {...(environmentMenu.filters === null ? {} : { filters: environmentMenu.filters })}

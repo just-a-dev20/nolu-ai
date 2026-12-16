@@ -2,7 +2,7 @@
 
 Let your own coding agent investigate a Nolu AI problem—reading local logs/state, inspecting the source for your installed version, checking known issues, and helping draft a GitHub issue. The agent always asks before applying fixes or posting anything.
 
-> The triage playbook comes from the original project. It inspects the T3 Code source and drafts issues for `pingdotgg/t3code`. Before you post, check whether the problem also happens in T3 Code. Report problems that only happen in Nolu AI in this fork's own [issues](https://github.com/NoluHQ/nolu-ai/issues).
+> Check the issue draft for private details before posting to [Nolu AI issues](https://github.com/NoluHQ/nolu-ai/issues).
 
 ## In the app
 
@@ -13,10 +13,10 @@ Open the command palette (`Cmd/Ctrl+K`) and run **Triage an issue**. A no-projec
 If the app won't start or in-app triage fails, run:
 
 ```sh
-t3 triage
+nolu triage
 # Or choose a specific CLI agent and model:
-t3 triage --agent codex --model <model-id>
-t3 triage --agent antigravity
+nolu triage --agent codex --model <model-id>
+nolu triage --agent antigravity
 ```
 
 Supports Claude Code, Codex, and standalone Antigravity (`agy` on `PATH` with its own sign-in; T3's managed ACP runtime does not include the standalone terminal CLI).

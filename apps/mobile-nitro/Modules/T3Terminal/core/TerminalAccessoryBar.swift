@@ -99,17 +99,23 @@ final class TerminalAccessoryBar: UIView {
 
   private static let primary = UIColor { traits in
     traits.userInterfaceStyle == .dark
-      ? UIColor(red: 0x34 / 255.0, green: 0x6b / 255.0, blue: 0xf1 / 255.0, alpha: 1)
-      : UIColor(red: 0x1b / 255.0, green: 0x4e / 255.0, blue: 0xd8 / 255.0, alpha: 1)
+      ? UIColor(red: 0xd6 / 255.0, green: 0xb4 / 255.0, blue: 0xff / 255.0, alpha: 1)
+      : UIColor(red: 0x71 / 255.0, green: 0x34 / 255.0, blue: 0xb8 / 255.0, alpha: 1)
+  }
+
+  private static let onPrimary = UIColor { traits in
+    traits.userInterfaceStyle == .dark
+      ? UIColor(red: 0x32 / 255.0, green: 0x14 / 255.0, blue: 0x51 / 255.0, alpha: 1)
+      : .white
   }
 
   private func makeButton(_ item: Item) -> UIButton {
     let active = item.active == true
-    // apps/mobile's latched key is a solid bg-primary capsule (#1b4ed8 / #346bf1).
+    // apps/mobile's latched key is a solid bg-primary capsule (#7134b8 / #d6b4ff).
     var configuration: UIButton.Configuration = active ? .filled() : .gray()
     configuration.cornerStyle = .capsule
     if active { configuration.baseBackgroundColor = Self.primary }
-    configuration.baseForegroundColor = active ? .white : .label
+    configuration.baseForegroundColor = active ? Self.onPrimary : .label
     if let systemImage = item.systemImage {
       configuration.image = UIImage(
         systemName: systemImage,

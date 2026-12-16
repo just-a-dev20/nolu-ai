@@ -9,9 +9,15 @@ Nolu AI negotiates ACP v2 preview when supported and falls back to ACP v1 automa
 - **From the ACP Registry**: Open **Settings → Providers → Add provider → Show more**, search for an agent compatible with your server, click **Add**, and complete sign-in. Registry agents are third-party code—review an agent's source and license before adding it.
 - **Local ACP command**: Under **Show more → Local ACP command**, enter the executable path/name, literal arguments (one per row—no shell expansion; e.g., `dsh` with `--profile` and `acp`), and a display name.
 
+## Lumo Code
+
+[Install Lumo Code](https://developer.proton.me/lumo-code/guides/get-started) on the machine running Nolu AI. In web or desktop, choose **Settings → Providers → Add provider → Lumo Code**. Leave the executable as `lumo` if it is on the server’s PATH, or enter its full path. Continue to sign in with Proton. On a headless server, you can also run `lumo login --no-browser` there and refresh the provider.
+
+Nolu runs [Lumo Code over ACP](https://developer.proton.me/lumo-code/guides/editors). Choose from the models the CLI reports. Under **Runtime**, **Keep Lumo sessions local** is on by default for new instances. This skips Proton account sync. Prompts still go to the selected model, and Nolu keeps its own thread history. **Privacy mode** asks Lumo Code to mask personal data before sending prompts. Disable or remove the provider in Settings and use `lumo logout` on the server to sign out of the CLI.
+
 ## Installation and updates
 
-Registry agents run on your Nolu AI server (including when accessed remotely) and install under `<t3-home>/tools/<agent-id>/<version>/` with SHA-256 verification when provided. Nolu AI checks for Registry updates in the background and installs them on the next provider refresh. Set **Executable override** to use your own local binary instead.
+Registry agents run on your Nolu AI server (including when accessed remotely) and install under `<nolu-home>/tools/<agent-id>/<version>/` with SHA-256 verification when provided. Nolu AI checks for Registry updates in the background and installs them on the next provider refresh. Set **Executable override** to use your own local binary instead.
 
 ## Sign in
 

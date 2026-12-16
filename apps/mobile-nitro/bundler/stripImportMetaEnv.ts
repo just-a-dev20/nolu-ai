@@ -1,3 +1,5 @@
+/// <reference types="node" />
+
 interface BuildOptions {
   readonly transform?: { readonly define?: Readonly<Record<string, string>> };
 }
@@ -10,12 +12,16 @@ export default function stripImportMetaEnv(context: { readonly mode: string }) {
   return {
     name: "t3-strip-import-meta-env",
     options(options: BuildOptions) {
-      if (context.mode !== "development") return null;
       return {
         ...options,
         transform: {
           ...options.transform,
-          define: { ...options.transform?.define, "import.meta.env": "undefined" },
+          define: {
+            ...options.transform?.define,
+            ...(context.mode === "development" ? { "import.meta.env": "undefined" } : {}),
+            __NOLU_RELAY_URL__: JSON.stringify(process.env.NOLU_RELAY_URL ?? ""),
+            __NOLU_CLERK_KEY__: JSON.stringify(process.env.NOLU_CLERK_PUBLISHABLE_KEY ?? ""),
+          },
         },
       };
     },
