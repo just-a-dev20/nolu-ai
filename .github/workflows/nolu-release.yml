@@ -217,6 +217,13 @@ jobs:
       - uses: ./.github/actions/setup-release
         with:
           filters: --filter=@t3tools/mobile... --filter=@t3tools/scripts...
+      # The native libraries for two ABIs need more than the runner's free disk space.
+      - name: Free disk space
+        if: matrix.platform == 'android'
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/share/swift /usr/local/.ghcup /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/powershell
+          df -h /
       - if: matrix.platform == 'android'
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:

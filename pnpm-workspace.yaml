@@ -248,6 +248,8 @@ overrides:
   "node-forge@^1": 1.4.5
   "postcss-selector-parser@^6": 6.1.6
   tar: 8.1.8
+  # tar 8 extracts a stream only through its `input` option. 13.2.0 is the first node-gyp that uses it.
+  "@electron/rebuild>node-gyp": 13.2.0
   "terser@^5": 5.51.4
   "ws@^7": 7.5.15
 
