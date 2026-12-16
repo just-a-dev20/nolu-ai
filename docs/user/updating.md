@@ -2,7 +2,7 @@
 
 Nolu AI clients and servers can run on different machines and must share a compatible orchestration protocol. Keep all of them on the same commit.
 
-> Update source builds from the checkout. The built-in updater uses the [Nolu AI release feed](https://github.com/NoluHQ/nolu-ai/releases) and requires a published build for your platform.
+> Update source builds from the checkout. The built-in updater uses the [Nolu AI release feed](https://github.com/just-a-dev20/nolu-ai/releases) and requires a published build for your platform.
 
 ## Update from source
 

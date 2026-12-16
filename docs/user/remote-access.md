@@ -46,7 +46,7 @@ Environments use their machine's name. To rename one on every device, choose **R
 
 ## Nolu Connect
 
-> Nolu Connect is optional. It requires [a configured relay and sign-in service](https://github.com/NoluHQ/nolu-ai/blob/main/docs/operations/02_connect-setup.md). For a local build, use pairing over LAN, Tailscale, or NetBird.
+> Nolu Connect is optional. It requires [a configured relay and sign-in service](https://github.com/just-a-dev20/nolu-ai/blob/main/docs/operations/02_connect-setup.md). For a local build, use pairing over LAN, Tailscale, or NetBird.
 
 Nolu Connect links your host to your other devices without router port-forwarding.
 

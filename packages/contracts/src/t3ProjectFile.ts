@@ -151,7 +151,7 @@ export const T3ProjectFile = Schema.Struct({
 }).annotate({
   title: "Nolu project file",
   description:
-    "Checked-in project configuration for Nolu AI (t3.json at the repository root). See https://github.com/NoluHQ/nolu-ai for documentation.",
+    "Checked-in project configuration for Nolu AI (t3.json at the repository root). See https://github.com/just-a-dev20/nolu-ai for documentation.",
 });
 export type T3ProjectFile = typeof T3ProjectFile.Type;
 

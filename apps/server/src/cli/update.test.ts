@@ -56,7 +56,7 @@ it.effect("authenticates each release page until the requested channel is found"
     const httpClient = HttpClient.make((request) => {
       const url = new URL(request.url);
       assert.equal(url.origin, "https://api.github.com");
-      assert.equal(url.pathname, "/repos/NoluHQ/nolu-ai/releases");
+      assert.equal(url.pathname, "/repos/just-a-dev20/nolu-ai/releases");
       assert.equal(request.headers.accept, "application/vnd.github+json");
       assert.equal(request.headers.authorization, "Bearer gh-token");
       const page = url.searchParams.get("page") ?? "";
@@ -566,34 +566,34 @@ it.layer(NodeServices.layer)("nolu update checks the database before switching",
     stdoutInvalidUtf8: false,
     stderrInvalidUtf8: false,
   });
-  const blockedReason = "This database has migrations that nolu@0.1.8 does not know: 79_example.";
+  const blockedReason = "This database has migrations that nolu@0.0.8 does not know: 79_example.";
 
   it.effect.each([
     {
       name: "installs an older target that accepts this database",
-      targetVersion: "0.1.8",
+      targetVersion: "0.0.8",
       launcherProtocol: 3,
       preflight: preflightOutput(
-        JSON.stringify({ status: "ready", version: "0.1.8", launcherProtocol: 3 }),
+        JSON.stringify({ status: "ready", version: "0.0.8", launcherProtocol: 3 }),
       ),
       failure: undefined,
     },
     {
       name: "refuses an older target the database is too new for",
-      targetVersion: "0.1.8",
+      targetVersion: "0.0.8",
       launcherProtocol: 3,
       preflight: preflightOutput(
-        JSON.stringify({ status: "blocked", version: "0.1.8", reason: blockedReason }),
+        JSON.stringify({ status: "blocked", version: "0.0.8", reason: blockedReason }),
       ),
       failure: blockedReason,
     },
     {
       name: "refuses an older target too old to check the database",
-      targetVersion: "0.1.8",
+      targetVersion: "0.0.8",
       launcherProtocol: 3,
       preflight: preflightOutput("", 1),
       failure:
-        "nolu@0.1.8 could not confirm it supports this database (its check exited with code 1), so nolu did not switch to it.",
+        "nolu@0.0.8 could not confirm it supports this database (its check exited with code 1), so nolu did not switch to it.",
     },
     {
       // Newer builds keep accepting the current launcher protocol, which may drop 3.

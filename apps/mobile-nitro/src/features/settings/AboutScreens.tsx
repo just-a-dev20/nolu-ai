@@ -352,14 +352,14 @@ export function LicenseDetailScreen() {
   );
 }
 
-const LEGAL_URL = "https://github.com/NoluHQ/nolu-ai/blob/main/docs/user/README.md";
+const LEGAL_URL = "https://github.com/just-a-dev20/nolu-ai/blob/main/docs/user/README.md";
 
 // apps/mobile's legal-document-url allow list: the legal index and the pages it links to.
 const LEGAL_DOCUMENT_URLS = [
   LEGAL_URL,
-  "https://github.com/NoluHQ/nolu-ai/blob/main/docs/user/telemetry.md",
-  "https://github.com/NoluHQ/nolu-ai/blob/main/LICENSE",
-  "https://github.com/NoluHQ/nolu-ai/blob/main/.github/SECURITY.md",
+  "https://github.com/just-a-dev20/nolu-ai/blob/main/docs/user/telemetry.md",
+  "https://github.com/just-a-dev20/nolu-ai/blob/main/LICENSE",
+  "https://github.com/just-a-dev20/nolu-ai/blob/main/.github/SECURITY.md",
 ];
 
 function isLegalDocumentUrl(value: string): boolean {

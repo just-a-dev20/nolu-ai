@@ -4183,7 +4183,7 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
     description:
       "Nolu AI is an open-source desktop app for coding agents. Work with your existing agent subscriptions, review code changes, and run commands in your projects. Connect from desktop, web, or mobile to continue working remotely.",
     license: "MIT",
-    homepage: "https://github.com/NoluHQ/nolu-ai",
+    homepage: "https://github.com/just-a-dev20/nolu-ai",
     author: "NoluHQ",
     main: "apps/desktop/dist-electron/boot.cjs",
     build: yield* createBuildConfig(

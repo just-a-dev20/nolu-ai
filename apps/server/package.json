@@ -1,10 +1,10 @@
 {
   "name": "t3",
-  "version": "0.1.16",
+  "version": "0.1.0",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/NoluHQ/nolu-ai",
+    "url": "https://github.com/just-a-dev20/nolu-ai",
     "directory": "apps/server"
   },
   "bin": {

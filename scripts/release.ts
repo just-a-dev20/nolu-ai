@@ -4,13 +4,14 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { compareSemverVersions, parseSemver } from "@t3tools/shared/semver";
 import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
+import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import { Argument, Command, Flag } from "effect/cli";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import desktop from "../apps/desktop/package.json" with { type: "json" };
 
-const repository = "NoluHQ/nolu-ai";
+const repository = "just-a-dev20/nolu-ai";
 const workflow = "nolu-release.yml";
 const workflowUrl = `https://github.com/${repository}/actions/workflows/${workflow}`;
 const stable = /^(0|[1-9]\d{0,4})\.(0|[1-9]\d{0,4})\.(0|[1-9]\d{0,4})$/;
@@ -51,7 +52,7 @@ export const release = Command.make(
   {
     request: Argument.String("version").pipe(
       Argument.withDescription("patch, minor, major or X.Y.Z. Publishing requires X.Y.Z."),
-      Argument.withDefault("patch"),
+      Argument.optional,
     ),
     mode: Flag.Literals("mode", ["plan", "build", "publish"]).pipe(
       Flag.withDefault("plan"),
@@ -67,9 +68,16 @@ export const release = Command.make(
     ),
   },
   Effect.fn("release")(function* ({ request, mode, mobile, json }) {
+    const requested = Option.getOrUndefined(request);
+    if (mode === "publish" && (!requested || !stable.test(requested))) {
+      return yield* new ReleaseError({
+        message: "Expected X.Y.Z without a v prefix. Use an exact version to publish.",
+      });
+    }
     if (
-      !stable.test(request) &&
-      (mode === "publish" || !["patch", "minor", "major"].includes(request))
+      requested !== undefined &&
+      !stable.test(requested) &&
+      !["patch", "minor", "major"].includes(requested)
     ) {
       return yield* new ReleaseError({
         message: "Expected X.Y.Z without a v prefix. Use an exact version to publish.",
@@ -90,7 +98,10 @@ export const release = Command.make(
       .map((tag) => tag.version)
       .sort(compareSemverVersions)
       .at(-1);
-    const version = resolveVersion(request, previous ?? desktop.version);
+    const version =
+      requested === undefined && previous === undefined
+        ? desktop.version
+        : resolveVersion(requested ?? "patch", previous ?? desktop.version);
     if (
       !version ||
       !stable.test(version) ||

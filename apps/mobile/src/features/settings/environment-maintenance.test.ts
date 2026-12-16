@@ -66,7 +66,7 @@ describe("environment release checks", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) =>
-        url === "https://github.com/NoluHQ/nolu-ai/releases.atom"
+        url === "https://github.com/just-a-dev20/nolu-ai/releases.atom"
           ? feed(
               "desktop-preview",
               "v1.0.0-preview.20260924.3",

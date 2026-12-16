@@ -71,7 +71,7 @@ Bring your own CLI and credentials on the host running the Nolu AI server. Switc
 ### Build and run locally
 
 ```sh
-git clone https://github.com/NoluHQ/nolu-ai
+git clone https://github.com/just-a-dev20/nolu-ai
 cd nolu-ai
 pnpm install --frozen-lockfile
 pnpm run build:desktop
@@ -116,8 +116,8 @@ Humans and AI agents use the same release CLI backed by [GitHub Actions](.github
 ```sh
 pnpm release                              # inspect next version and blockers (read-only)
 pnpm release --json                       # machine-readable plan
-pnpm release 0.1.17 --mode build          # test build without publishing
-pnpm release 0.1.17 --mode publish        # build and publish a GitHub Release
+pnpm release 0.1.0 --mode build           # test build without publishing
+pnpm release 0.1.0 --mode publish         # build and publish a GitHub Release
 ```
 
 Add `--mobile android`, `--mobile ios`, or `--mobile both` to include mobile builds. See the [release runbook](docs/operations/03_release.md) for signing setup and verification steps.

@@ -1,4 +1,4 @@
-const DEFAULT_MARKETING_SITE_URL = "https://github.com/NoluHQ/nolu-ai";
+const DEFAULT_MARKETING_SITE_URL = "https://github.com/just-a-dev20/nolu-ai";
 
 function resolveMarketingSiteUrl(override: string | undefined): URL | null {
   if (!override?.trim()) return null;

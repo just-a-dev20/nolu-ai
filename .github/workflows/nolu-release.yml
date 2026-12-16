@@ -46,8 +46,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ "$GITHUB_REPOSITORY" != "NoluHQ/nolu-ai" || "$GITHUB_REF" != refs/heads/main ]]; then
-            echo "::error::Select main in NoluHQ/nolu-ai."
+          if [[ "$GITHUB_REPOSITORY" != "just-a-dev20/nolu-ai" || "$GITHUB_REF" != refs/heads/main ]]; then
+            echo "::error::Select main in just-a-dev20/nolu-ai."
             exit 1
           fi
           number='(0|[1-9][0-9]{0,4})'
@@ -396,7 +396,7 @@ jobs:
   publish:
     needs: assemble
     if: >-
-      !cancelled() && needs.assemble.result == 'success' && inputs.publish && github.repository == 'NoluHQ/nolu-ai' && github.ref == 'refs/heads/main'
+      !cancelled() && needs.assemble.result == 'success' && inputs.publish && github.repository == 'just-a-dev20/nolu-ai' && github.ref == 'refs/heads/main'
     environment: production
     runs-on: ubuntu-24.04
     permissions:

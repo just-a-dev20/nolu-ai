@@ -27,7 +27,7 @@ Nothing. You pay your own model/agent providers. Connecting over your local netw
 
 ## Can I fork or redistribute Nolu AI?
 
-Yes, for the source code. The [MIT License](https://github.com/NoluHQ/nolu-ai/blob/main/LICENSE) covers source code only. It does not cover the T3 Code name, wordmark, logos, or icons, which belong to T3 Tools, Inc. See [TRADEMARK.md](https://github.com/NoluHQ/nolu-ai/blob/main/TRADEMARK.md).
+Yes, for the source code. The [MIT License](https://github.com/just-a-dev20/nolu-ai/blob/main/LICENSE) covers source code only. It does not cover the T3 Code name, wordmark, logos, or icons, which belong to T3 Tools, Inc. See [TRADEMARK.md](https://github.com/just-a-dev20/nolu-ai/blob/main/TRADEMARK.md).
 
 ## How many machines can I connect?
 

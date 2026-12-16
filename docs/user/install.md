@@ -15,7 +15,7 @@ Nolu AI runs coding agents on your computer (or server) and lets you control the
 Build once, then start the server:
 
 ```sh
-git clone https://github.com/NoluHQ/nolu-ai
+git clone https://github.com/just-a-dev20/nolu-ai
 cd nolu-ai
 pnpm install --frozen-lockfile
 pnpm run build:desktop
@@ -44,7 +44,7 @@ Data is stored in `~/.nolu-ai/userdata`. Set `NOLU_HOME` or pass `--base-dir` to
 
 ## Desktop app
 
-After the build above, start the desktop app with `pnpm run start:desktop`. To build an installer for your own machine, see [Desktop artifacts](https://github.com/NoluHQ/nolu-ai/blob/main/docs/operations/00_development.md#desktop-artifacts).
+After the build above, start the desktop app with `pnpm run start:desktop`. To build an installer for your own machine, see [Desktop artifacts](https://github.com/just-a-dev20/nolu-ai/blob/main/docs/operations/00_development.md#desktop-artifacts).
 
 - **Open a folder in the running desktop app**: Run `nolu app` (or `nolu app ../my-project`) from a terminal, or drag folders from your file manager onto the desktop sidebar.
 
@@ -54,7 +54,7 @@ Select a WSL distro in **Settings → Sharing & access** to run agents and proje
 
 ## Mobile app
 
-Open the web app in your phone’s browser over [remote access](./remote-access.md), or build the [React Native app](https://github.com/NoluHQ/nolu-ai/tree/main/apps/mobile) or [Nitro app](https://github.com/NoluHQ/nolu-ai/tree/main/apps/mobile-nitro). Both use Nolu app IDs and require your own signing credentials. Pair a new installation with your server. Chats and Assistants are available in the browser and on desktop.
+Open the web app in your phone’s browser over [remote access](./remote-access.md), or build the [React Native app](https://github.com/just-a-dev20/nolu-ai/tree/main/apps/mobile) or [Nitro app](https://github.com/just-a-dev20/nolu-ai/tree/main/apps/mobile-nitro). Both use Nolu app IDs and require your own signing credentials. Pair a new installation with your server. Chats and Assistants are available in the browser and on desktop.
 
 ## Providers
 

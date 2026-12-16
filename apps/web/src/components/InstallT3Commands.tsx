@@ -12,7 +12,7 @@ export function InstallT3Commands({
 }) {
   return (
     <div className={cn("space-y-2", className)}>
-      <CommandBlock command="git clone https://github.com/NoluHQ/nolu-ai.git" />
+      <CommandBlock command="git clone https://github.com/just-a-dev20/nolu-ai.git" />
       <CommandBlock command="cd nolu-ai" />
       <CommandBlock command="pnpm install --frozen-lockfile" />
       <CommandBlock command="pnpm run build:desktop" />

@@ -78,7 +78,8 @@ async function download(url, file) {
 async function install(dir, key) {
   const archive = `nolu-${version}-${key}.${process.platform === "win32" ? "zip" : "tar.gz"}`;
   const base = (
-    process.env.T3CODE_RELEASE_BASE_URL || "https://github.com/NoluHQ/nolu-ai/releases/download"
+    process.env.T3CODE_RELEASE_BASE_URL ||
+    "https://github.com/just-a-dev20/nolu-ai/releases/download"
   ).replace(/\/+$/, "");
   const sums = await (await get(`${base}/v${version}/SHA256SUMS`)).text();
   const expected = /^([0-9a-f]{64})\s+\*?(.+)$/im;
@@ -179,7 +180,7 @@ async function main() {
   if (!SUPPORTED.includes(key)) {
     throw new Error(
       `no Nolu AI CLI build is available for ${key} (supported: ${SUPPORTED.join(", ")}).\n` +
-        "The desktop app is at https://github.com/NoluHQ/nolu-ai/releases",
+        "The desktop app is at https://github.com/just-a-dev20/nolu-ai/releases",
     );
   }
   const dir = path.join(t3Home(), "runtime", "versions", version);

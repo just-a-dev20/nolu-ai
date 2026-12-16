@@ -31,7 +31,7 @@ Use a checkout compatible with your desktop app and servers. The URL option requ
 
 Start your branch from the commit your desktop app was built from. The installed app supplies the desktop bridge and local server, so a newer frontend can expect features they don’t have yet. When the app updates, [bring your fork up to date](#keep-your-fork-up-to-date).
 
-Follow the [development guide](https://github.com/NoluHQ/nolu-ai/blob/main/docs/operations/00_development.md) to set up Vite+. Start the build from the root of your checkout.
+Follow the [development guide](https://github.com/just-a-dev20/nolu-ai/blob/main/docs/operations/00_development.md) to set up Vite+. Start the build from the root of your checkout.
 
 ```sh
 vp i
@@ -60,7 +60,7 @@ conflicts you resolved before I reload.
 
 **If you’re an agent following this guide**, work in the fork’s checkout.
 
-1. Add `https://github.com/NoluHQ/nolu-ai.git` as the `upstream` remote if it’s missing, then run `git fetch upstream`.
+1. Add `https://github.com/just-a-dev20/nolu-ai.git` as the `upstream` remote if it’s missing, then run `git fetch upstream`.
 2. Check that the commit exists with `git cat-file -t <commit>`. If it doesn’t, stop and tell the user.
 3. Commit or set aside uncommitted work, then rebase the fork’s branch onto it with `git rebase <commit>`. Resolve conflicts by keeping the fork’s intent while adopting upstream’s new APIs. Never push to `upstream`.
 4. Run `vp i`, then `vp run check`, and fix any errors the rebase introduced.

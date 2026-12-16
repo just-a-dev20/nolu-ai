@@ -31,6 +31,6 @@ export const APP_DISPLAY_NAME =
   formatAppDisplayName({ baseName: APP_BASE_NAME, stageLabel: APP_STAGE_LABEL });
 export const APP_VERSION = import.meta.env.APP_VERSION || "0.0.0";
 export const DESKTOP_DOWNLOAD_URL =
-  "https://github.com/NoluHQ/nolu-ai/blob/main/docs/user/install.md";
+  "https://github.com/just-a-dev20/nolu-ai/blob/main/docs/user/install.md";
 // Native mobile builds are distributed as source.
-export const MOBILE_APP_URL = "https://github.com/NoluHQ/nolu-ai/tree/main/apps/mobile";
+export const MOBILE_APP_URL = "https://github.com/just-a-dev20/nolu-ai/tree/main/apps/mobile";

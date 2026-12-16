@@ -8,7 +8,7 @@ const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
 
 export const GET: APIRoute = () => {
   const body = [
-    "Contact: https://github.com/NoluHQ/nolu-ai/blob/main/.github/SECURITY.md",
+    "Contact: https://github.com/just-a-dev20/nolu-ai/blob/main/.github/SECURITY.md",
     `Policy: ${absoluteUrl("/security-policy")}`,
     `Canonical: ${absoluteUrl("/.well-known/security.txt")}`,
     "Preferred-Languages: en",

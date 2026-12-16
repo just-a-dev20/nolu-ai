@@ -164,7 +164,8 @@ const fixtures = [
   })),
   {
     id: "conventional-commits-title",
-    source: "NoluHQ/nolu-ai#40562: Conventional Commits style dropped the prefix from PR titles",
+    source:
+      "just-a-dev20/nolu-ai#40562: Conventional Commits style dropped the prefix from PR titles",
     launchArgs: undefined,
     titlePrefix: undefined,
     producedBy: undefined,
@@ -191,7 +192,7 @@ const fixtures = [
   {
     id: "empty-body-instructions",
     source:
-      "NoluHQ/nolu-ai#48743: custom instructions for an empty description still got Summary and Testing",
+      "just-a-dev20/nolu-ai#48743: custom instructions for an empty description still got Summary and Testing",
     launchArgs: undefined,
     titlePrefix: undefined,
     producedBy: undefined,

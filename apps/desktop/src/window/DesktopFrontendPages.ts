@@ -4,8 +4,9 @@ import type { CustomFrontendSource } from "../app/DesktopCustomFrontend.ts";
 import { m } from "../i18n/messages.ts";
 
 export const PICKER_ORIGIN = "https://frontend-picker.invalid";
-export const GUIDE = "https://github.com/NoluHQ/nolu-ai/blob/main/docs/user/custom-frontends.md";
-export const TERMS = "https://github.com/NoluHQ/nolu-ai/blob/main/LICENSE";
+export const GUIDE =
+  "https://github.com/just-a-dev20/nolu-ai/blob/main/docs/user/custom-frontends.md";
+export const TERMS = "https://github.com/just-a-dev20/nolu-ai/blob/main/LICENSE";
 
 const escapeHtml = (value: string) =>
   value.replace(

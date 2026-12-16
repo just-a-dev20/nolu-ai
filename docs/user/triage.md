@@ -2,7 +2,7 @@
 
 Let your own coding agent investigate a Nolu AI problem—reading local logs/state, inspecting the source for your installed version, checking known issues, and helping draft a GitHub issue. The agent always asks before applying fixes or posting anything.
 
-> Check the issue draft for private details before posting to [Nolu AI issues](https://github.com/NoluHQ/nolu-ai/issues).
+> Check the issue draft for private details before posting to [Nolu AI issues](https://github.com/just-a-dev20/nolu-ai/issues).
 
 ## In the app
 

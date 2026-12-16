@@ -351,7 +351,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
       assert.deepStrictEqual(release.publish, [
         {
           provider: "github",
-          owner: "NoluHQ",
+          owner: "just-a-dev20",
           repo: "nolu-ai",
           releaseType: "release",
         },
@@ -359,7 +359,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
     }).pipe(
       Effect.provide(
         ConfigProvider.layer(
-          ConfigProvider.fromEnv({ env: { GITHUB_REPOSITORY: "NoluHQ/nolu-ai" } }),
+          ConfigProvider.fromEnv({ env: { GITHUB_REPOSITORY: "just-a-dev20/nolu-ai" } }),
         ),
       ),
     ),
@@ -409,7 +409,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
     }).pipe(
       Effect.provide(
         ConfigProvider.layer(
-          ConfigProvider.fromEnv({ env: { GITHUB_REPOSITORY: "NoluHQ/nolu-ai" } }),
+          ConfigProvider.fromEnv({ env: { GITHUB_REPOSITORY: "just-a-dev20/nolu-ai" } }),
         ),
       ),
     ),

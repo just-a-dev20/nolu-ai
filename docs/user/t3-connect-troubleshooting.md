@@ -1,6 +1,6 @@
 # Nolu Connect troubleshooting
 
-> These steps apply to builds [configured for Nolu Connect](https://github.com/NoluHQ/nolu-ai/blob/main/docs/operations/02_connect-setup.md).
+> These steps apply to builds [configured for Nolu Connect](https://github.com/just-a-dev20/nolu-ai/blob/main/docs/operations/02_connect-setup.md).
 
 A Nolu Connect connection passes through four stages:
 
@@ -79,7 +79,7 @@ After fixing a permanent error, restart the host (service or `nolu serve`). If N
 
 ## Report a problem
 
-Open an issue on [GitHub](https://github.com/NoluHQ/nolu-ai/issues) with:
+Open an issue on [GitHub](https://github.com/just-a-dev20/nolu-ai/issues) with:
 
 - **Copy diagnostics** from the environment's **Details**
 - Output of `nolu connect status` on the host

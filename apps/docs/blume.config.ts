@@ -34,7 +34,7 @@ export default defineConfig({
   description:
     "How to install, use, and run Nolu AI, the open-source control plane for coding agents.",
   logo: { image: "/logo.svg", text: "Nolu AI", href: "/" },
-  github: { owner: "NoluHQ", repo: "nolu-ai", dir: "docs/user" },
+  github: { owner: "just-a-dev20", repo: "nolu-ai", dir: "docs/user" },
   theme: {
     mode: "dark",
     toggle: false,
@@ -49,14 +49,14 @@ export default defineConfig({
   footer: {
     copyright: "Nolu AI · MIT licensed",
     links: [
-      { label: "GitHub", href: "https://github.com/NoluHQ/nolu-ai" },
+      { label: "GitHub", href: "https://github.com/just-a-dev20/nolu-ai" },
       { label: "Install", href: "/install" },
-      { label: "Mobile", href: "https://github.com/NoluHQ/nolu-ai/tree/main/apps/mobile" },
-      { label: "License", href: "https://github.com/NoluHQ/nolu-ai/blob/main/LICENSE" },
+      { label: "Mobile", href: "https://github.com/just-a-dev20/nolu-ai/tree/main/apps/mobile" },
+      { label: "License", href: "https://github.com/just-a-dev20/nolu-ai/blob/main/LICENSE" },
       { label: "Privacy", href: "/telemetry" },
       {
         label: "Security",
-        href: "https://github.com/NoluHQ/nolu-ai/blob/main/.github/SECURITY.md",
+        href: "https://github.com/just-a-dev20/nolu-ai/blob/main/.github/SECURITY.md",
       },
     ],
   },

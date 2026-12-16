@@ -206,7 +206,7 @@ function namedProjectReadme(name: string): string {
     "",
     `# ${name}`,
     "",
-    "Created in [Nolu AI](https://github.com/NoluHQ/nolu-ai).",
+    "Created in [Nolu AI](https://github.com/just-a-dev20/nolu-ai).",
     "",
   ].join("\n");
 }

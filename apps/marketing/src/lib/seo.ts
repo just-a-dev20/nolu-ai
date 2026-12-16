@@ -18,7 +18,7 @@ export const organizationJsonLd = (): JsonLd => ({
   name: "NoluHQ",
   url: SITE_ORIGIN,
   logo: absoluteUrl("/apple-touch-icon.png"),
-  sameAs: ["https://github.com/NoluHQ"],
+  sameAs: ["https://github.com/just-a-dev20"],
 });
 
 export const websiteJsonLd = (): JsonLd => ({
