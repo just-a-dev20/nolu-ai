@@ -1,0 +1,23 @@
+name: Setup Nolu release
+description: Use the repository toolchain on GitHub-hosted runners.
+inputs:
+  filters:
+    description: Space-separated pnpm workspace filters
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: package.json
+        package-manager-cache: false
+    - shell: bash
+      env:
+        FILTERS: ${{ inputs.filters }}
+      run: |
+        npm install --prefix "$RUNNER_TEMP/nolu-tools" "$(node -p 'require("./package.json").packageManager')"
+        export PATH="$RUNNER_TEMP/nolu-tools/node_modules/.bin:$PATH"
+        echo "$RUNNER_TEMP/nolu-tools/node_modules/.bin" >> "$GITHUB_PATH"
+        read -ra filters <<< "$FILTERS"
+        pnpm install --frozen-lockfile --filter=@t3tools/monorepo "${filters[@]}"
+        echo "$GITHUB_WORKSPACE/node_modules/.bin" >> "$GITHUB_PATH"

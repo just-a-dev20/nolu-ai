@@ -1,0 +1,418 @@
+name: Nolu Release
+run-name: ${{ inputs.publish && 'Publish' || 'Build only' }} Nolu AI v${{ inputs.version }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Stable version (X.Y.Z, without v)
+        required: true
+        type: string
+      commit:
+        description: Expected main SHA (optional, supplied by pnpm release)
+        type: string
+      mobile:
+        description: Include the Expo app (preview builds or signed releases)
+        type: choice
+        options: [none, android, ios, both]
+        default: none
+      publish:
+        description: Publish to GitHub Releases and mark latest
+        type: boolean
+        default: false
+
+concurrency:
+  group: nolu-release
+  cancel-in-progress: false
+
+permissions:
+  actions: read
+  contents: read
+
+env:
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    outputs:
+      platforms: ${{ steps.mobile.outputs.platforms }}
+    steps:
+      - &guard
+        name: Check version and commit against GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: ${{ inputs.commit }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REPOSITORY" != "NoluHQ/nolu-ai" || "$GITHUB_REF" != refs/heads/main ]]; then
+            echo "::error::Select main in NoluHQ/nolu-ai."
+            exit 1
+          fi
+          number='(0|[1-9][0-9]{0,4})'
+          stable="^$number\\.$number\\.$number$"
+          if ! [[ "$VERSION" =~ $stable ]]; then echo "::error::Expected X.Y.Z"; exit 1; fi
+          for part in ${VERSION//./ }; do
+            if (( part > 65535 )); then echo "::error::Version component exceeds 65535"; exit 1; fi
+          done
+          main=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$GITHUB_SHA" != "$main" || "${EXPECTED:-$main}" != "$main" ]]; then
+            echo "::error::main changed. Review the new commit and start a fresh run."
+            exit 1
+          fi
+          tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/tags?per_page=100" --jq '.[] | [.name,.commit.sha] | @tsv')
+          while read -r tag sha; do
+            [[ "$tag" == v* && "${tag#v}" =~ $stable ]] || continue
+            if [[ "$sha" == "$main" || $(printf '%s\n' "$tag" "v$VERSION" | sort -V | tail -1) == "$tag" ]]; then
+              echo "::error::$tag already covers this commit or version. Check the release plan."
+              exit 1
+            fi
+          done <<< "$tags"
+      - name: Select mobile builds
+        id: mobile
+        env:
+          MOBILE: ${{ inputs.mobile }}
+          PUBLISH: ${{ inputs.publish }}
+          CONFIGURED: ${{ secrets.EXPO_PRODUCTION_TOKEN != '' && vars.NOLU_EXPO_OWNER != '' && vars.NOLU_EXPO_PROJECT_ID != '' }}
+        run: |
+          case "$MOBILE" in
+            none) exit 0 ;;
+            android|ios) echo "platforms=[\"$MOBILE\"]" >> "$GITHUB_OUTPUT" ;;
+            both) echo 'platforms=["android","ios"]' >> "$GITHUB_OUTPUT" ;;
+            *) exit 1 ;;
+          esac
+          if [[ "$PUBLISH" == true && "$CONFIGURED" != true ]]; then
+            echo "::error::Signed mobile releases require EXPO_PRODUCTION_TOKEN, NOLU_EXPO_OWNER and NOLU_EXPO_PROJECT_ID. See docs/operations/03_release.md."
+            exit 1
+          fi
+
+  bundle:
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - &checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-release
+        with:
+          filters: --filter=t3... --filter=@t3tools/web... --filter=@t3tools/desktop... --filter=@t3tools/scripts...
+      - name: Test release packaging
+        run: |
+          vp test run scripts/{build-cli-archive,build-desktop-artifact,build-npm-launcher,merge-release-update-manifests,update-release-package-versions}.test.ts packages/shared/src/cliRelease.test.ts
+      - name: Build server, web client and desktop at the same version
+        env:
+          T3CODE_TELEMETRY_CHANNEL: dev
+          T3CODE_WEB_SOURCEMAP: "false"
+          RAYON_NUM_THREADS: "2"
+        run: |
+          node scripts/update-release-package-versions.ts "$VERSION"
+          vp run build:desktop:bundle
+          cp apps/server/dist/client/{.vite/manifest.json,vite-manifest.release.json}
+          node scripts/build-npm-launcher.ts --version "$VERSION" --output-dir npm-packages
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: js-bundle
+          path: |
+            apps/server/dist
+            apps/desktop/dist-electron
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-launcher
+          path: npm-packages/nolu-ai.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+  packages:
+    needs: bundle
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux
+            arch: x64
+            runner: ubuntu-24.04
+            target: AppImage
+            rust: x86_64-unknown-linux-gnu
+            key: linux-x64
+          - platform: linux
+            arch: arm64
+            runner: ubuntu-24.04-arm
+            target: AppImage
+            rust: aarch64-unknown-linux-gnu
+            key: linux-arm64
+          - platform: mac
+            arch: arm64
+            runner: macos-26
+            target: dmg
+            rust: aarch64-apple-darwin
+            key: darwin-arm64
+          - platform: mac
+            arch: x64
+            runner: macos-26
+            target: dmg
+            rust: x86_64-apple-darwin
+            key: darwin-x64
+          - platform: win
+            arch: x64
+            runner: ubuntu-24.04
+            verify: windows-2025
+            target: nsis
+            rust: x86_64-pc-windows-msvc
+            key: win32-x64
+          - platform: win
+            arch: arm64
+            runner: ubuntu-24.04
+            verify: windows-11-arm
+            target: nsis
+            rust: aarch64-pc-windows-msvc
+            key: win32-arm64
+    uses: ./.github/workflows/release-desktop.yml
+    with:
+      label: ${{ format('{0} {1}', matrix.platform == 'linux' && 'Linux' || matrix.platform, matrix.arch) }}
+      runner: ${{ matrix.runner }}
+      verify_runner: ${{ matrix.verify || '' }}
+      platform: ${{ matrix.platform }}
+      target: ${{ matrix.target }}
+      arch: ${{ matrix.arch }}
+      rust_target: ${{ matrix.rust }}
+      resource_key: ${{ matrix.key }}
+      cli_archive: ${{ matrix.key != 'darwin-x64' }}
+      launch_check: ${{ matrix.key == 'linux-x64' || matrix.key == 'darwin-arm64' }}
+      version: ${{ inputs.version }}
+      ref: ${{ github.sha }}
+      release_channel: stable
+      relay_client_tracing: false
+      clerk_publishable_key: ""
+      clerk_jwt_template: ""
+      clerk_cli_oauth_client_id: ""
+      relay_url: ""
+
+  mobile:
+    needs: preflight
+    if: inputs.mobile != 'none'
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: ${{ fromJSON(needs.preflight.outputs.platforms) }}
+    runs-on: ${{ matrix.platform == 'ios' && 'macos-26' || 'ubuntu-24.04' }}
+    timeout-minutes: 100
+    defaults:
+      run:
+        shell: bash
+        working-directory: apps/mobile
+    env:
+      PLATFORM: ${{ matrix.platform }}
+      APP_VARIANT: ${{ inputs.publish && 'production' || 'preview' }}
+      T3CODE_MOBILE_VERSION: ${{ inputs.version }}
+      T3CODE_MOBILE_UPDATES_ENABLED: "0"
+      EXPECTED_ID: ${{ inputs.publish && 'ai.nolu.mobile' || 'ai.nolu.mobile.preview' }}
+      EXPO_NO_TELEMETRY: "1"
+    steps:
+      - *checkout
+      - uses: ./.github/actions/setup-release
+        with:
+          filters: --filter=@t3tools/mobile... --filter=@t3tools/scripts...
+      - if: matrix.platform == 'android'
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Select Xcode 27.1
+        if: matrix.platform == 'ios'
+        run: |
+          xcode=/Applications/Xcode_27.1.app
+          if [[ ! -d "$xcode" ]]; then
+            ls -d /Applications/Xcode*.app
+            echo "::error::Xcode 27.1 is not on this runner."
+            exit 1
+          fi
+          sudo xcode-select -s "$xcode/Contents/Developer"
+          command -v pod || sudo gem install cocoapods --no-document
+      - name: Prepare output directory
+        run: mkdir "$RUNNER_TEMP/mobile"
+      - name: Build preview APK
+        if: "!inputs.publish && matrix.platform == 'android'"
+        run: |
+          node_modules/.bin/expo prebuild --platform android --no-install
+          cd android
+          ./gradlew :app:assembleRelease -x lintVitalAnalyzeRelease -x lintVitalRelease --no-daemon --max-workers=2 -PreactNativeArchitectures=arm64-v8a,x86_64
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/mobile/nolu-$VERSION-android-preview.apk"
+      - name: Build preview for Apple Silicon simulators
+        if: "!inputs.publish && matrix.platform == 'ios'"
+        run: |
+          node_modules/.bin/expo prebuild --platform ios --no-install
+          cd ios
+          pod install
+          xcrun xcodebuild -workspace NoluAIPreview.xcworkspace -scheme NoluAIPreview \
+            -configuration Release -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/derived" ARCHS=arm64 ONLY_ACTIVE_ARCH=NO build
+          app="$RUNNER_TEMP/derived/Build/Products/Release-iphonesimulator/NoluAIPreview.app"
+          ditto -c -k --keepParent "$app" "$RUNNER_TEMP/mobile/nolu-$VERSION-ios-simulator.zip"
+      - name: Prepare local EAS signing tools
+        if: inputs.publish
+        run: |
+          npm install --prefix "$RUNNER_TEMP/nolu-eas" eas-cli@28.4.1
+          # eas.json enables Corepack, which Node no longer bundles.
+          npm install --global corepack@latest
+          if [[ "$PLATFORM" == ios ]]; then
+            command -v fastlane || brew install fastlane
+            # EAS cannot import the distribution certificate without this intermediate.
+            curl -fsSL -o "$RUNNER_TEMP/AppleWWDRCAG3.cer" https://www.apple.com/certificateauthority/AppleWWDRCAG3.cer
+            sudo security add-certificates -k /Library/Keychains/System.keychain "$RUNNER_TEMP/AppleWWDRCAG3.cer" || true
+            security find-certificate -c "Apple Worldwide Developer Relations" /Library/Keychains/System.keychain > /dev/null
+          fi
+      - name: Build signed APK or App Store IPA
+        if: inputs.publish
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_PRODUCTION_TOKEN }}
+          NOLU_EXPO_OWNER: ${{ vars.NOLU_EXPO_OWNER }}
+          NOLU_EXPO_PROJECT_ID: ${{ vars.NOLU_EXPO_PROJECT_ID }}
+          EAS_LOCAL_BUILD_WORKINGDIR: ${{ runner.temp }}/eas-build
+        run: |
+          ext=apk
+          if [[ "$PLATFORM" == ios ]]; then ext=ipa; fi
+          "$RUNNER_TEMP/nolu-eas/node_modules/.bin/eas" build --local --non-interactive \
+            --platform "$PLATFORM" --profile github-release \
+            --output "$RUNNER_TEMP/mobile/nolu-$VERSION-$PLATFORM.$ext"
+      - name: Verify Android signature, package and version
+        if: matrix.platform == 'android'
+        run: |
+          tools=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          apk=("$RUNNER_TEMP"/mobile/*.apk)
+          "$tools" verify --print-certs "${apk[0]}" > "$RUNNER_TEMP/certificates"
+          if [[ "$APP_VARIANT" == production ]] && grep -qi 'CN=Android Debug' "$RUNNER_TEMP/certificates"; then
+            echo "::error::Refusing a debug-signed production APK."
+            exit 1
+          fi
+          "$(dirname "$tools")/aapt" dump badging "${apk[0]}" > "$RUNNER_TEMP/badging"
+          grep -F "package: name='$EXPECTED_ID'" "$RUNNER_TEMP/badging" | grep -F "versionName='$VERSION'"
+      - name: Verify iOS package and version
+        if: matrix.platform == 'ios'
+        run: |
+          if [[ "$APP_VARIANT" == production ]]; then
+            ditto -x -k "$RUNNER_TEMP/mobile/nolu-$VERSION-ios.ipa" "$RUNNER_TEMP/extracted"
+            apps=("$RUNNER_TEMP"/extracted/Payload/*.app)
+            app="${apps[0]}"
+            codesign --verify --deep --strict "$app"
+          else
+            app="$RUNNER_TEMP/derived/Build/Products/Release-iphonesimulator/NoluAIPreview.app"
+          fi
+          test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = "$EXPECTED_ID"
+          test "$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")" = "$VERSION"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mobile-${{ matrix.platform }}
+          path: ${{ runner.temp }}/mobile/*
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  assemble:
+    needs: [packages, mobile]
+    if: >-
+      !cancelled() && needs.packages.result == 'success' &&
+      (needs.mobile.result == 'success' || (inputs.mobile == 'none' && needs.mobile.result == 'skipped'))
+    runs-on: ubuntu-24.04
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - *checkout
+      - uses: ./.github/actions/setup-release
+        with:
+          filters: --filter=@t3tools/scripts...
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: "{cli-*,desktop-*,npm-launcher,mobile-*}"
+          merge-multiple: true
+          path: assets
+          digest-mismatch: error
+      - name: Check completeness and write SHA256SUMS
+        env:
+          MOBILE: ${{ inputs.mobile }}
+          PUBLISH: ${{ inputs.publish }}
+        shell: bash
+        run: |
+          node scripts/merge-release-update-manifests.ts assets
+          cd assets
+          files=(
+            nolu-"$VERSION"-{linux-x64,linux-arm64,darwin-arm64}.tar.gz
+            nolu-"$VERSION"-win32-{x64,arm64}.zip
+            Nolu-AI-"$VERSION"-{x64,arm64}.{zip,dmg,exe}
+            Nolu-AI-"$VERSION"-{amd64,arm64}.deb
+            Nolu-AI-{x86_64,arm64}.AppImage
+            latest{,-mac,-linux,-linux-arm64}.yml
+            nolu-ai.tgz
+          )
+          if [[ "$MOBILE" == android || "$MOBILE" == both ]]; then
+            if [[ "$PUBLISH" == true ]]; then files+=("nolu-$VERSION-android.apk")
+            else files+=("nolu-$VERSION-android-preview.apk"); fi
+          fi
+          if [[ "$MOBILE" == ios || "$MOBILE" == both ]]; then
+            if [[ "$PUBLISH" == true ]]; then files+=("nolu-$VERSION-ios.ipa")
+            else files+=("nolu-$VERSION-ios-simulator.zip"); fi
+          fi
+          for file in "${files[@]}"; do
+            test -s "$file" || { echo "::error::Missing $file"; exit 1; }
+          done
+          tar -xzOf nolu-ai.tgz package/package.json |
+            jq -e --arg version "$VERSION" '.name == "nolu-ai" and .version == $version'
+          for feed in latest*.yml; do
+            grep -Fxq -e "version: $VERSION" -e "version: '$VERSION'" "$feed" || { echo "::error::Wrong version in $feed"; exit 1; }
+          done
+          mkdir ../ready
+          mv "${files[@]}" ../ready/
+          find . -maxdepth 1 -name 'Nolu-AI-*.blockmap' -exec cp {} ../ready/ \;
+          cd ../ready
+          sha256sum * > SHA256SUMS
+          {
+            echo "## Nolu AI v$VERSION"
+            echo "Built from $GITHUB_SHA"
+            echo
+            echo '```'
+            cat SHA256SUMS
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nolu-${{ inputs.version }}
+          path: ready/*
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  publish:
+    needs: assemble
+    if: >-
+      !cancelled() && needs.assemble.result == 'success' && inputs.publish && github.repository == 'NoluHQ/nolu-ai' && github.ref == 'refs/heads/main'
+    environment: production
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Require this run's assembled artifact
+        env:
+          ARTIFACT: ${{ needs.assemble.outputs.artifact }}
+        run: test -n "$ARTIFACT"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.assemble.outputs.artifact }}
+          merge-multiple: true
+          path: ready
+          digest-mismatch: error
+      - run: cd ready && sha256sum --strict -c SHA256SUMS
+      - *guard
+      - name: Publish complete GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION" ready/* --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --latest --generate-notes --title "Nolu AI v$VERSION" \
+            --notes "Build from $GITHUB_SHA. Unsigned desktop installers. Verify downloads against SHA256SUMS."
+          echo "[Nolu AI v$VERSION]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/v$VERSION)" >> "$GITHUB_STEP_SUMMARY"

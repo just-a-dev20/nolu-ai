@@ -1,10 +1,10 @@
 # Nolu AI
 
-Independent fork of [T3 Code](https://github.com/pingdotgg/t3code): a Node WebSocket server wraps coding agents (Codex, Claude Code, Pi and others) and serves web, desktop and mobile clients. Nolu adds personal Chats, Dots (scheduled assistants) and a self-hosted always-on server. [docs/STATUS.md](docs/STATUS.md) has the current scope, [README.md](README.md) how to run it. Keep the upstream agent backends.
+Independent fork of [T3 Code](https://github.com/pingdotgg/t3code): a Node WebSocket server wraps coding agents (Codex, Claude Code, Pi and others) and serves web, desktop and mobile clients. Nolu adds personal Chats, Assistants (they run on a schedule) and a self-hosted always-on server. [docs/STATUS.md](docs/STATUS.md) has the current scope, [README.md](README.md) how to run it. Keep the upstream agent backends.
 
 Reply to the user in concise German. Prefer the smallest model that makes the correct behavior unsurprising, and do not widen the scope of a request.
 
-Code, package names, the `t3` command and many UI labels still say T3. This fork keeps its data in `~/.nolu-ai` (`NOLU_HOME`), not in `~/.t3` (`T3CODE_HOME`).
+The product is Nolu AI and the CLI is `nolu`. Keep internal `@t3tools` package names, protocol identifiers, and third-party attributions intact. Data belongs in `~/.nolu-ai` (`NOLU_HOME`).
 
 ## Do not break the running app
 
@@ -24,7 +24,7 @@ You are probably running inside the app you are editing, next to other dev serve
 - The database is `statev2.sqlite`, not `state.sqlite`. Copy test data in, never symlink it. Take `secrets` or `settings.json` only if the flow needs them.
 - `vp` does not forward SIGTERM to its child servers. Start dev servers from your own shell, never detached, and stop them with your harness's own stop.
 - `vp run dev --share` prints a one-time `pairingUrl:`. Hand it to the user without opening it. `node apps/server/src/bin.ts pair` makes another. Do not configure `tailscale serve` by hand.
-- `t3 service install`, `t3 up`, `t3 update` and desktop-managed SSH hosts download releases from `pingdotgg/t3code`, so they run the original T3 Code. Do not recommend them for Nolu or run them here.
+- `nolu service install`, `nolu up`, `nolu update` and desktop-managed SSH hosts depend on matching Nolu releases. For a source checkout, use the local build and a separate service as described in the user guide.
 - Put extra worktrees next to the existing ones, not in `/tmp`, and remove them when done.
 
 ## Where a change has to land
@@ -69,6 +69,10 @@ The main CI workflow cannot start in this fork because its runners are missing. 
 - Prove every fix, but commit a test only when it clears the keep bar in [15_testing.md](docs/internals/15_testing.md). Zero new tests is a valid result.
 - Walk user-visible changes once in a real client with the `test-t3-app` or `test-t3-mobile` skill, and fix what feels rough. Use the free `Replay (dev)` provider unless the change depends on a real one. Subagents do not launch dev servers.
 - Say plainly what you could not verify.
+
+## Releases
+
+Start with `pnpm release --json` and the [release runbook](docs/operations/03_release.md). Report the version, commit and blockers. Use `--mode build` for a requested test build. Add `--mobile android`, `ios` or `both` only when the user wants the mobile app included. Only use `pnpm release X.Y.Z --mode publish` when the user requested publication. Never push a tag by hand. Check the workflow result and release assets before reporting success.
 
 ## Pull requests
 
