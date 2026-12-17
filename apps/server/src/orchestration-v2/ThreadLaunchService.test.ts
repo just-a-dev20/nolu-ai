@@ -403,7 +403,15 @@ it.live(
             commandId: CommandId.make("personal:remember:" + suffix),
             appendMemory: "Metric units",
           });
+        const forget = (suffix: string, line: string) =>
+          threads.dispatch({
+            type: "thread.metadata.update",
+            threadId,
+            commandId: CommandId.make("personal:forget:" + suffix),
+            forgetMemory: line,
+          });
         assert.isTrue(yield* Effect.isFailure(remember("disabled")));
+        assert.isTrue(yield* Effect.isFailure(forget("disabled", personal.memory)));
         yield* threads.dispatch({
           type: "thread.metadata.update",
           threadId,
@@ -424,6 +432,7 @@ it.live(
         assert.include(context, "Use local time");
         assert.equal(updated.thread.personal?.memory, "Use local time\nMetric units");
         assert.include(context, "t3_thread_update");
+        assert.isTrue(yield* Effect.isFailure(forget("partial", "Metric")));
         yield* threads.dispatch({
           type: "thread.metadata.update",
           threadId,
@@ -434,6 +443,24 @@ it.live(
         assert.equal(
           (yield* threads.getThreadProjection(threadId)).thread.personal?.memory.length,
           4000,
+        );
+        // A full memory makes room by forgetting a line.
+        yield* threads.dispatch({
+          type: "thread.metadata.update",
+          threadId,
+          commandId: CommandId.make("personal:nearly-full"),
+          personal: {
+            ...personal,
+            memory: "x".repeat(3980) + "\nOld units",
+            allowMemoryUpdates: true,
+          },
+        });
+        assert.isTrue(yield* Effect.isFailure(remember("nearly-full")));
+        yield* forget("outdated", "Old units");
+        yield* remember("consolidated");
+        assert.equal(
+          (yield* threads.getThreadProjection(threadId)).thread.personal?.memory,
+          "x".repeat(3980) + "\nMetric units",
         );
         assert.notInclude(context, personal.memory);
         const code = yield* launches.launch(launchInput({ command: "code:launch" }));

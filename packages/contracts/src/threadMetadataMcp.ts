@@ -40,7 +40,12 @@ const ThreadMetadataClientRequestId = TrimmedNonEmptyString.check(Schema.isMaxLe
   )
   .annotate({ description: "Stable idempotency key to reuse when retrying this mutation." });
 
-export const ThreadMetadataMcpAction = Schema.Literals(["rename", "regenerate_title", "remember"]);
+export const ThreadMetadataMcpAction = Schema.Literals([
+  "rename",
+  "regenerate_title",
+  "remember",
+  "forget",
+]);
 export type ThreadMetadataMcpAction = typeof ThreadMetadataMcpAction.Type;
 
 export const ThreadMetadataMcpUpdateInput = Schema.Struct({
@@ -52,10 +57,10 @@ export const ThreadMetadataMcpUpdateInput = Schema.Struct({
 }).check(
   Schema.makeFilter((input) =>
     (input.action === "rename") === (input.title !== undefined) &&
-    (input.action === "remember") === (input.note !== undefined) &&
-    (input.action !== "remember" || input.threadId === undefined)
+    (input.action === "remember" || input.action === "forget") === (input.note !== undefined) &&
+    (input.note === undefined || input.threadId === undefined)
       ? true
-      : "Use title only for rename. Remember requires a note and only applies to the calling thread.",
+      : "Use title only for rename. Remember and forget require a note and only apply to the calling thread.",
   ),
 );
 export type ThreadMetadataMcpUpdateInput = typeof ThreadMetadataMcpUpdateInput.Type;

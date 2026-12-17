@@ -96,8 +96,8 @@ export function SharedMemoryDialog({
               onCheckedChange={setAllowUpdates}
             />
             <T>
-              Also add notes to shared memory when an assistant saves a note in a conversation with
-              memory enabled.
+              Also update shared memory when an assistant saves or removes a note in a conversation
+              with memory enabled.
             </T>
           </label>
         </DialogPanel>

@@ -75,6 +75,13 @@ function metadataCommand(input: {
         threadId: input.threadId,
         appendMemory: input.update.note!,
       };
+    case "forget":
+      return {
+        type: "thread.metadata.update",
+        commandId: input.commandId,
+        threadId: input.threadId,
+        forgetMemory: input.update.note!,
+      };
     case "rename":
       return {
         type: "thread.metadata.update",
@@ -129,18 +136,27 @@ function appendSharedMemoryNote(current: string, rawNote: string): string | null
   return next.length <= SHARED_MEMORY_MAX_LENGTH ? next : null;
 }
 
+function removeSharedMemoryNote(current: string, rawNote: string): string | null {
+  const note = rawNote.trim();
+  const lines = current.split("\n");
+  const kept = lines.filter((line) => line.trim() !== note);
+  return kept.length === lines.length ? null : kept.join("\n").trim();
+}
+
 const make = Effect.gen(function* () {
   const random = yield* SecureRandom.SecureRandom;
   const threadManagement = yield* ThreadManagementService.ThreadManagementService;
   const serverSettings = yield* ServerSettings.ServerSettingsService;
   // Concurrent remembers read the same memory; serialize so neither append is lost.
   const sharedMemoryLock = yield* Semaphore.make(1);
-  const appendSharedMemory = (note: string) =>
+  const updateSharedMemory = (action: "remember" | "forget", note: string) =>
     sharedMemoryLock.withPermits(1)(
       Effect.gen(function* () {
         const settings = yield* serverSettings.getSettings;
         if (settings.allowSharedMemoryUpdates !== true) return;
-        const nextShared = appendSharedMemoryNote(settings.personalMemory, note);
+        const nextShared = (
+          action === "remember" ? appendSharedMemoryNote : removeSharedMemoryNote
+        )(settings.personalMemory, note);
         if (nextShared === null) return;
         yield* serverSettings.updateSettings({ personalMemory: nextShared });
       }),
@@ -157,11 +173,16 @@ const make = Effect.gen(function* () {
       );
     }
 
+    const memoryAction =
+      input.action === "remember" || input.action === "forget" ? input.action : undefined;
     if (
-      input.action === "remember" &&
+      memoryAction !== undefined &&
       (!scope.thread || input.threadId !== undefined || !input.note?.trim())
     ) {
-      return yield* failure("invalid_request", "Remember requires a note for the calling thread.");
+      return yield* failure(
+        "invalid_request",
+        "Remember and forget require a note for the calling thread.",
+      );
     }
     const threadId = input.threadId ?? scope.thread?.threadId;
     if (threadId === undefined) {
@@ -228,8 +249,8 @@ const make = Effect.gen(function* () {
         `Thread ${threadId} metadata update completed without a resultant state.`,
       );
     }
-    if (input.action === "remember" && input.note !== undefined) {
-      yield* appendSharedMemory(input.note).pipe(Effect.ignoreCause({ log: true }));
+    if (memoryAction !== undefined && input.note !== undefined) {
+      yield* updateSharedMemory(memoryAction, input.note).pipe(Effect.ignoreCause({ log: true }));
     }
     return resultFromThread({
       action: input.action,

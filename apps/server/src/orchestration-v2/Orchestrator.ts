@@ -5185,7 +5185,10 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     }
     // Append inside the serialized command so a concurrent profile edit or opt-out wins.
     let personalUpdate = command.type === "thread.metadata.update" ? command.personal : undefined;
-    if (command.type === "thread.metadata.update" && command.appendMemory !== undefined) {
+    if (
+      command.type === "thread.metadata.update" &&
+      (command.appendMemory !== undefined || command.forgetMemory !== undefined)
+    ) {
       const current = thread.personal;
       if (!current?.allowMemoryUpdates || personalUpdate !== undefined) {
         return yield* new OrchestratorDispatchError({
@@ -5194,15 +5197,32 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           cause: "Assistant memory updates are disabled in this conversation.",
         });
       }
-      const note = command.appendMemory.trim();
-      const memory = ("\n" + current.memory + "\n").includes("\n" + note + "\n")
-        ? current.memory
-        : [current.memory.trim(), note].filter(Boolean).join("\n");
+      let memory = current.memory;
+      if (command.forgetMemory !== undefined) {
+        const forget = command.forgetMemory.trim();
+        const lines = memory.split("\n");
+        const kept = lines.filter((line) => line.trim() !== forget);
+        if (kept.length === lines.length) {
+          return yield* new OrchestratorDispatchError({
+            commandId: command.commandId,
+            commandType: command.type,
+            cause: "No memory line matches this note exactly.",
+          });
+        }
+        memory = kept.join("\n").trim();
+      }
+      if (command.appendMemory !== undefined) {
+        const note = command.appendMemory.trim();
+        memory = ("\n" + memory + "\n").includes("\n" + note + "\n")
+          ? memory
+          : [memory.trim(), note].filter(Boolean).join("\n");
+      }
       if (memory.length > 4000) {
         return yield* new OrchestratorDispatchError({
           commandId: command.commandId,
           commandType: command.type,
-          cause: "Memory is full. Ask the user to edit the notes in the conversation profile.",
+          cause:
+            "Memory is full. Forget outdated or duplicate lines, or merge them into one note, then try again.",
         });
       }
       personalUpdate = { ...current, memory };

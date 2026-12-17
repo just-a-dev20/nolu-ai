@@ -89,7 +89,7 @@ export function ProfileDialog(props: {
           </label>
           <label className="flex items-start gap-2 text-sm">
             <Checkbox checked={allowMemoryUpdates} onCheckedChange={setAllowMemoryUpdates} />
-            <T>Allow the assistant to add notes to this conversation’s memory.</T>
+            <T>Let the assistant keep this conversation’s memory up to date on its own.</T>
           </label>
         </DialogPanel>
         <DialogFooter>

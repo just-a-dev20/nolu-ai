@@ -205,7 +205,8 @@ function PersonalList({ environment, kind }: { environment: EnvironmentPresentat
     }
   };
   const Icon = assistant ? BotIcon : MessagesSquareIcon;
-  const initial = { kind, instructions: "", memory: "" };
+  // New assistants keep their own memory; chats stay opt-in.
+  const initial = { kind, instructions: "", memory: "", allowMemoryUpdates: assistant };
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4 pt-4">

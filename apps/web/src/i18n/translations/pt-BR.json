@@ -13801,7 +13801,7 @@
   "6efa80fdac06d302": "Criar assistente",
   "ec2f96b036cf4c1b": "These notes go to the selected model with each new turn in this conversation. Leave out passwords and keys.",
   "09cc0b4b5cb9b64b": "Memória",
-  "5e46e76fdbe60f07": "Allow the assistant to add notes to this conversation’s memory.",
+  "1079b06bf7d58c0f": "Let the assistant keep this conversation’s memory up to date on its own.",
   "6cbc2fea271561c9": "Durable preferences, recurring facts, and context every chat and assistant on this server should know.",
   "cb05619f8cce69a7": "Shared memory",
   "47717bc52e922fcf": [
@@ -13813,7 +13813,7 @@
     " and shared across all chats, assistants, and paired devices connected to it. Leave out passwords and keys."
   ],
   "4c1949765745159d": "Notes across conversations",
-  "a59ee3d4fbf2dbf7": "Also add notes to shared memory when an assistant saves a note in a conversation with memory enabled.",
+  "604e9edddae2e72a": "Also update shared memory when an assistant saves or removes a note in a conversation with memory enabled.",
   "4f113bb0bc732b3d": "Clear",
   "7bf72c5da65c0021": "Não foi possível atualizar a entrada de voz da anotação",
   "78c2fb198de6b9b1": "Navegação",

@@ -3747,6 +3747,8 @@ export const OrchestrationV2Command = Schema.Union([
   Schema.Struct({
     type: Schema.Literal("thread.metadata.update"),
     appendMemory: Schema.optionalKey(TrimmedNonEmptyString.check(Schema.isMaxLength(500))),
+    /** Removes every memory line equal to this one, before any `appendMemory`. */
+    forgetMemory: Schema.optionalKey(TrimmedNonEmptyString.check(Schema.isMaxLength(500))),
     personal: Schema.optionalKey(PersonalThreadProfile),
     commandId: CommandId,
     threadId: ThreadId,

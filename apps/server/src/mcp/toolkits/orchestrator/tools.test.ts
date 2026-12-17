@@ -13,6 +13,8 @@ it("refuses a t3_thread_update whose fields do not fit its action", () => {
   expect(Exit.isFailure(decode({ action: "remember" }))).toBe(true);
   expect(Exit.isFailure(decode({ action: "remember", note: "x".repeat(501) }))).toBe(true);
   expect(Exit.isSuccess(decode({ action: "remember", note: "Metric units" }))).toBe(true);
+  expect(Exit.isFailure(decode({ action: "forget", threadId: "other", note: "x" }))).toBe(true);
+  expect(Exit.isSuccess(decode({ action: "forget", note: "Metric units" }))).toBe(true);
   expect(Exit.isFailure(decode({ action: "regenerate_title", note: "x" }))).toBe(true);
   expect(Exit.isFailure(decode({ action: "regenerate_title", title: "New" }))).toBe(true);
   expect(Exit.isSuccess(decode({ action: "rename", title: "New", environmentId: undefined }))).toBe(

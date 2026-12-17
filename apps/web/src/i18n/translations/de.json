@@ -13906,7 +13906,7 @@
   "6efa80fdac06d302": "Assistent erstellen",
   "ec2f96b036cf4c1b": "Diese Notizen werden bei jeder neuen Anfrage in diesem Gespräch an das ausgewählte Modell gesendet. Lass Passwörter und Schlüssel weg.",
   "09cc0b4b5cb9b64b": "Arbeitsspeicher",
-  "5e46e76fdbe60f07": "Der Assistent darf dem Gedächtnis dieses Gesprächs Notizen hinzufügen.",
+  "1079b06bf7d58c0f": "Der Assistent darf das Gedächtnis dieses Gesprächs selbst aktuell halten.",
   "6cbc2fea271561c9": "Dauerhafte Vorlieben, wiederkehrende Fakten und Kontext, den alle Chats und Assistenten auf diesem Server kennen sollen.",
   "cb05619f8cce69a7": "Gemeinsames Gedächtnis",
   "47717bc52e922fcf": [
@@ -13918,7 +13918,7 @@
     " gespeichert und über alle Chats, Assistenten und gekoppelten Geräte hinweg geteilt. Lass Passwörter und Schlüssel weg."
   ],
   "4c1949765745159d": "Notizen über Gespräche hinweg",
-  "a59ee3d4fbf2dbf7": "Notizen zusätzlich im gemeinsamen Server-Gedächtnis speichern, wenn ein Assistent in einem Gespräch mit aktiviertem Gedächtnis etwas merkt.",
+  "604e9edddae2e72a": "Gemeinsames Gedächtnis ebenfalls aktualisieren, wenn ein Assistent in einem Gespräch mit aktiviertem Gedächtnis eine Notiz speichert oder entfernt.",
   "4f113bb0bc732b3d": "Leeren",
   "7bf72c5da65c0021": "Spracheingabe für Anmerkungen konnte nicht aktualisiert werden",
   "78c2fb198de6b9b1": "Navigation",
