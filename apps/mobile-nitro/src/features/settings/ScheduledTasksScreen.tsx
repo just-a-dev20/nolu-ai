@@ -10,7 +10,11 @@ import {
   type WebhookFilterDraft,
   cannotInheritWebhookSettings,
 } from "@t3tools/client-runtime/scheduled-task-webhook";
-import { nextLocalHour } from "@t3tools/client-runtime/scheduled-task-time-zone";
+import {
+  nextLocalHour,
+  scheduleOwnTimeZone,
+  scheduleTimeZoneLabel,
+} from "@t3tools/client-runtime/scheduled-task-time-zone";
 import { weekdayShortLabel } from "@t3tools/client-runtime/weekday-label";
 import { scheduledTaskWorktreeBaseRef } from "@t3tools/client-runtime/scheduled-task-worktree";
 import {
@@ -727,12 +731,16 @@ function ScheduledTaskEditor(props: {
           },
         ]
       : []),
+    ...(draft.schedule.mode === "cron" || task?.schedule.type === "cron"
+      ? [{ value: "cron" as const, label: m(msg({ context: "schedule option" })`Cron`) }]
+      : []),
     { value: "interval" as const, label: m(msg("Interval")) },
     ...(webhookDenial === undefined || draft.schedule.mode === "webhook"
       ? [{ value: "webhook" as const, label: m(msg("On webhook")) }]
       : []),
   ];
   const runAt = new Date(draft.schedule.runAt);
+  const cronZone = scheduleTimeZoneLabel(scheduleOwnTimeZone(task?.schedule));
   const intervalValid = parseIntervalMinutes(draft.schedule.intervalMinutes) >= 1;
   const destinationFooter =
     draft.threadMode === "new_thread"
@@ -1144,6 +1152,19 @@ function ScheduledTaskEditor(props: {
                 );
               })}
             </View>
+          </>
+        ) : draft.schedule.mode === "cron" ? (
+          <>
+            <Caption key="cron">
+              {cronZone === undefined
+                ? m(msg`Cron ${{ expression: draft.schedule.cronExpression }}`)
+                : m(
+                    msg`Cron ${{ expression: draft.schedule.cronExpression }} ${{ zone: cronZone }}`,
+                  )}
+            </Caption>
+            <Caption key="cron-hint">
+              {m(msg("Edit the cron expression on the web or desktop app."))}
+            </Caption>
           </>
         ) : draft.schedule.mode === "once" ? (
           <ValueRow

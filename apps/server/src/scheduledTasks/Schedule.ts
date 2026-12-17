@@ -1,6 +1,8 @@
 import { MIN_SCHEDULED_TASK_INTERVAL_MS, type ScheduledTaskSchedule } from "@t3tools/contracts";
+import * as Cron from "effect/Cron";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
+import * as Result from "effect/Result";
 
 const MINUTE_MS = 60_000;
 
@@ -38,21 +40,38 @@ export function nextScheduledRunAt(
     return DateTime.addDuration(from, interval - (elapsed % interval));
   }
 
+  // A schedule with its own zone reads its wall clock there; the rest use the zone of `from`.
+  const zone =
+    schedule.timeZone === undefined ? Option.none() : DateTime.zoneMakeNamed(schedule.timeZone);
+  const at = Option.isSome(zone) ? DateTime.setZone(from, zone.value) : from;
+  if (schedule.type === "cron") {
+    const cron = Cron.parse(
+      schedule.expression,
+      DateTime.isZoned(at) ? at.zone : DateTime.zoneMakeNamedUnsafe("UTC"),
+    );
+    if (Result.isFailure(cron)) return null;
+    // Cron.next throws when no date matches, such as February 30.
+    try {
+      return DateTime.makeUnsafe(Cron.next(cron.success, DateTime.toDateUtc(at)));
+    } catch {
+      return null;
+    }
+  }
   const time = parseTimeOfDay(schedule.timeOfDay);
   if (time === null) return null;
   const weekdays =
     schedule.weekdays && schedule.weekdays.length > 0 ? new Set(schedule.weekdays) : null;
-  const fromWeekday = DateTime.toParts(from).weekDay;
+  const fromWeekday = DateTime.toParts(at).weekDay;
   for (let offset = -1; offset <= 7; offset += 1) {
     if (weekdays !== null && !weekdays.has((fromWeekday + offset + 7) % 7)) continue;
     // Set day and time together so the zone resolves once, for the final wall time: an
     // intermediate time in a DST gap could shift the weekday, and keeping the offset of
     // `from` would pick the repeated fall-back hour twice.
-    const candidate = DateTime.mutate(from, (date) => {
+    const candidate = DateTime.mutate(at, (date) => {
       date.setUTCDate(date.getUTCDate() + offset);
       date.setUTCHours(time.hour, time.minute, 0, 0);
     });
-    if (DateTime.toEpochMillis(candidate) <= DateTime.toEpochMillis(from)) continue;
+    if (DateTime.toEpochMillis(candidate) <= DateTime.toEpochMillis(at)) continue;
     return candidate;
   }
   return null;
@@ -72,6 +91,15 @@ export function isSameSchedule(a: ScheduledTaskSchedule, b: ScheduledTaskSchedul
   }
   if (a.type === "webhook") return b.type === "webhook";
   if (a.type === "once") return b.type === "once" && Date.parse(a.runAt) === Date.parse(b.runAt);
+  if (a.timeZone !== (b.type === "fixed_time" || b.type === "cron" ? b.timeZone : undefined)) {
+    return false;
+  }
+  if (a.type === "cron") {
+    return (
+      b.type === "cron" &&
+      a.expression.trim().split(/\s+/).join(" ") === b.expression.trim().split(/\s+/).join(" ")
+    );
+  }
   if (b.type !== "fixed_time") return false;
   // Compare parsed times so padded-hour edits do not reschedule pending runs.
   const aTime = parseTimeOfDay(a.timeOfDay);
@@ -85,30 +113,53 @@ export function isSameSchedule(a: ScheduledTaskSchedule, b: ScheduledTaskSchedul
   );
 }
 
-const MISSED_FIXED_TIME_GRACE_MS = 10 * MINUTE_MS;
+const MISSED_WALL_CLOCK_GRACE_MS = 10 * MINUTE_MS;
 
-export function isMissedFixedTimeRun(
+/** Fixed-time and cron schedules name wall-clock times, so a run far past its time is missed. */
+function isWallClockSchedule(schedule: ScheduledTaskSchedule): boolean {
+  return schedule.type === "fixed_time" || schedule.type === "cron";
+}
+
+export function isMissedWallClockRun(
   schedule: ScheduledTaskSchedule,
   dueAt: DateTime.DateTime,
   now: DateTime.DateTime,
 ): boolean {
-  if (schedule.type !== "fixed_time") return false;
-  return DateTime.toEpochMillis(now) - DateTime.toEpochMillis(dueAt) > MISSED_FIXED_TIME_GRACE_MS;
+  if (!isWallClockSchedule(schedule)) return false;
+  return DateTime.toEpochMillis(now) - DateTime.toEpochMillis(dueAt) > MISSED_WALL_CLOCK_GRACE_MS;
 }
 
 /**
- * The fixed-time slot that `now` is no more than the grace period past, if any. A server
+ * The wall-clock slot that `now` is no more than the grace period past, if any. A server
  * back after missing one slot can still be on time for a later one.
  */
-export function currentFixedTimeSlot(
+export function currentWallClockSlot(
   schedule: ScheduledTaskSchedule,
   now: DateTime.DateTime,
 ): DateTime.DateTime | null {
-  if (schedule.type !== "fixed_time") return null;
+  if (!isWallClockSchedule(schedule)) return null;
   // The search starts after `from`, so start just before the earliest slot still on time.
   const slot = nextScheduledRunAt(
     schedule,
-    DateTime.subtract(now, { milliseconds: MISSED_FIXED_TIME_GRACE_MS + 1 }),
+    DateTime.subtract(now, { milliseconds: MISSED_WALL_CLOCK_GRACE_MS + 1 }),
   );
   return slot !== null && DateTime.toEpochMillis(slot) <= DateTime.toEpochMillis(now) ? slot : null;
+}
+
+/**
+ * The slot to run for a due task, or null when it was missed. A task that catches up runs
+ * once, at startup, for the slots it missed while the server was off.
+ */
+export function dueWallClockSlot(
+  schedule: ScheduledTaskSchedule,
+  dueAt: DateTime.DateTime,
+  now: DateTime.DateTime,
+): DateTime.DateTime | null {
+  if (!isMissedWallClockRun(schedule, dueAt, now)) return dueAt;
+  // A missed slot does not skip a later one the server is back in time for.
+  const current = currentWallClockSlot(schedule, now);
+  if (current !== null) return current;
+  return (schedule.type === "fixed_time" || schedule.type === "cron") && schedule.catchUp === true
+    ? dueAt
+    : null;
 }

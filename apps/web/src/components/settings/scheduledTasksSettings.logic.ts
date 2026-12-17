@@ -1,6 +1,10 @@
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { isWebhookDedupeTemplate } from "@t3tools/contracts";
+import {
+  isScheduleCronExpression,
+  isScheduleTimeZone,
+  isWebhookDedupeTemplate,
+} from "@t3tools/contracts";
 import {
   EnvironmentId,
   MAX_WEBHOOK_DELIVERY_AGE_MINUTES,
@@ -71,11 +75,17 @@ export function scheduleLabel(
       ? resolve(msg`Every ${{ minutes }} min`)
       : resolve(msg`Every ${{ seconds: Math.round(schedule.everyMs / 1000) }} sec`);
   }
+  const zone = scheduleTimeZoneLabel(schedule.timeZone ?? timeZone, runAt);
+  if (schedule.type === "cron") {
+    const expression = schedule.expression;
+    return zone === undefined
+      ? resolve(msg`Cron ${{ expression }}`)
+      : resolve(msg`Cron ${{ expression }} ${{ zone }}`);
+  }
   const weekdays = [...new Set(schedule.weekdays ?? [])]
     .filter((day) => day >= 0 && day <= 6)
     .toSorted((a, b) => a - b);
   const time = formatTimeOfDay(schedule.timeOfDay, timestampFormat);
-  const zone = scheduleTimeZoneLabel(timeZone, runAt);
   if (weekdays.length === 0 || weekdays.length === 7) {
     return zone === undefined
       ? resolve(msg`Daily at ${{ time }}`)
@@ -125,7 +135,7 @@ export function validateScheduledTasksSearch(raw: Record<string, unknown>): {
   };
 }
 
-export type ScheduleMode = "fixed" | "once" | "interval" | "webhook";
+export type ScheduleMode = "fixed" | "cron" | "once" | "interval" | "webhook";
 export type WorkspaceMode = "root" | "worktree" | "existing_worktree";
 
 export interface DraftState extends WebhookDedupeDraft {
@@ -141,6 +151,10 @@ export interface DraftState extends WebhookDedupeDraft {
   /** The stored ISO run time, sent back unchanged when the field was not edited. */
   readonly savedRunAt: string;
   readonly weekdays: ReadonlySet<number>;
+  readonly cronExpression: string;
+  /** IANA zone for a time or cron schedule; empty runs it in the server's zone. */
+  readonly timeZone: string;
+  readonly catchUp: boolean;
   readonly projectId: string;
   readonly threadId: string;
   /** The thread the form opened with, so a save can tell a cleared destination from an unbound one. */
@@ -193,6 +207,21 @@ export function scheduleDraftErrors(draft: DraftState, resolve: MessageResolver 
   }
   if (draft.scheduleMode === "fixed" && !draft.timeOfDay)
     return invalidRunTime(resolve(msg("Pick a time.")));
+  if (draft.scheduleMode === "cron" && !isScheduleCronExpression(draft.cronExpression.trim()))
+    return invalidRunTime(
+      resolve(msg("Enter a cron expression with five fields, such as 0 9 * * 1-5.")),
+    );
+  if (
+    (draft.scheduleMode === "fixed" || draft.scheduleMode === "cron") &&
+    draft.timeZone.trim() &&
+    !isScheduleTimeZone(draft.timeZone.trim())
+  )
+    return [
+      {
+        title: resolve(msg("Invalid time zone")),
+        description: resolve(msg("Enter an IANA time zone, such as Europe/Berlin.")),
+      },
+    ];
   if (draft.scheduleMode !== "webhook") return [];
   if (parseMaxDeliveryAge(draft.maxDeliveryAgeMinutes) === undefined)
     return [
@@ -315,11 +344,16 @@ export function scheduleFromDraft(
     const everyMs = Math.round(Number(draft.intervalMinutes) * 60_000);
     return { type: "interval", everyMs };
   }
+  const wallClock = { timeZone: draft.timeZone.trim() || null, catchUp: draft.catchUp };
+  if (draft.scheduleMode === "cron") {
+    return { type: "cron", expression: draft.cronExpression.trim(), ...wallClock };
+  }
   const selectedEveryDay = draft.weekdays.size === 0 || draft.weekdays.size === 7;
   return {
     type: "fixed_time",
     timeOfDay: draft.timeOfDay,
     ...(selectedEveryDay ? {} : { weekdays: [...draft.weekdays].toSorted() }),
+    ...wallClock,
   };
 }
 
@@ -352,6 +386,11 @@ export function taskToDraft(task: ScheduledTask): DraftState {
     runAt: schedule.type === "once" ? toDateTimeLocalValue(new Date(schedule.runAt)) : "",
     savedRunAt: schedule.type === "once" ? schedule.runAt : "",
     weekdays,
+    cronExpression: schedule.type === "cron" ? schedule.expression : "0 9 * * 1-5",
+    timeZone:
+      schedule.type === "fixed_time" || schedule.type === "cron" ? (schedule.timeZone ?? "") : "",
+    catchUp:
+      (schedule.type === "fixed_time" || schedule.type === "cron") && schedule.catchUp === true,
     projectId: task.projectId,
     threadId: task.threadId ?? "",
     savedThreadId: task.threadId ?? "",

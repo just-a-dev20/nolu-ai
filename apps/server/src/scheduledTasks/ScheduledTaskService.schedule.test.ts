@@ -486,6 +486,88 @@ it.effect("a fixed-time slot missed while the server was off shows on the task",
   }).pipe(Effect.provide(SqlitePersistence.layerMemory)),
 );
 
+it.effect("a task that catches up runs once for slots missed while the server was off", () =>
+  Effect.gen(function* () {
+    // 08:00 in New York, on a server in another zone.
+    yield* TestClock.setTime(Date.parse("2026-07-01T12:00:00.000Z"));
+    const launches = yield* Ref.make(0);
+    const sql = yield* SqlClient.SqlClient;
+    const withServer = <A, E>(
+      effect: Effect.Effect<A, E, ScheduledTaskService.ScheduledTaskService>,
+    ) =>
+      effect.pipe(
+        Effect.provide(
+          Layer.fresh(
+            makeScheduledTaskServiceLayer({
+              sql,
+              decorateLaunch: (real) => ({
+                ...real,
+                isNonGitProject: () => Effect.succeed(false),
+                launch: (input) =>
+                  Ref.update(launches, (count) => count + 1).pipe(
+                    Effect.as(makeStubLaunchResult(ThreadId.make("thread-catch-up"), input)),
+                  ),
+              }),
+            }),
+          ),
+        ),
+      );
+    const save = (schedule: unknown, id?: ScheduledTaskId) =>
+      Effect.gen(function* () {
+        const service = yield* ScheduledTaskService.ScheduledTaskService;
+        return (yield* service.upsert(
+          yield* decodeUpsertInput({
+            ...(id === undefined ? {} : { id }),
+            title: "Morning brief",
+            prompt: "Summarize the inbox.",
+            enabled: true,
+            schedule,
+            projectId: "project-catch-up",
+            workspaceStrategy: { type: "root" },
+            modelSelection: { instanceId: "codex", model: "gpt-5.4" },
+            runtimeMode: "full-access",
+            interactionMode: "default",
+          }),
+        )).task;
+      });
+
+    const saved = yield* withServer(
+      Effect.gen(function* () {
+        const created = yield* save({
+          type: "cron",
+          expression: "0 9 * * *",
+          timeZone: "America/New_York",
+          catchUp: true,
+        });
+        // A client that predates the zone and catch-up fields re-saves the task.
+        return yield* save({ type: "cron", expression: "0 9 * * *" }, created.id);
+      }),
+    );
+    expect(saved.schedule).toEqual({
+      type: "cron",
+      expression: "0 9 * * *",
+      timeZone: "America/New_York",
+      catchUp: true,
+    });
+    expect(saved.nextRunAt).toBe("2026-07-01T13:00:00.000Z");
+
+    // The server is off across two 09:00 slots and comes back at 11:00 on the third day.
+    yield* TestClock.setTime(Date.parse("2026-07-03T15:00:00.000Z"));
+    const [listed] = yield* withServer(
+      Effect.gen(function* () {
+        const service = yield* ScheduledTaskService.ScheduledTaskService;
+        yield* TestClock.adjust("6 seconds");
+        yield* TestClock.adjust("60 seconds");
+        return (yield* service.list()).tasks;
+      }),
+    );
+
+    expect(yield* Ref.get(launches)).toBe(1);
+    expect(listed?.lastRunError).toBeNull();
+    expect(listed?.nextRunAt).toBe("2026-07-04T13:00:00.000Z");
+  }).pipe(Effect.provide(SqlitePersistence.layerMemory)),
+);
+
 it.effect(
   "holds a fresh-session occurrence while the previous one awaits its background work",
   () =>

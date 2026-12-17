@@ -1,4 +1,14 @@
+import type { ScheduledTaskSchedule } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
+
+/** The zone a time or cron schedule names for itself; the rest run in the server's zone. */
+export function scheduleOwnTimeZone(
+  schedule: ScheduledTaskSchedule | undefined,
+): string | undefined {
+  return schedule?.type === "fixed_time" || schedule?.type === "cron"
+    ? schedule.timeZone
+    : undefined;
+}
 
 export function nextLocalHour(now: number): Date {
   const next = DateTime.toDate(DateTime.makeUnsafe(now));

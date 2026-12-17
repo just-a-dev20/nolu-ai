@@ -143,7 +143,13 @@ describe("fixed-time scheduled tasks", () => {
       ...legacyTask,
       schedule: { type: "fixed_time", timeOfDay: "14:30" },
     });
-    expect(scheduleFromDraft(draft)).toEqual({ type: "fixed_time", timeOfDay: "14:30" });
+    // The form sends the server's zone and no catch-up explicitly, since it shows both.
+    expect(scheduleFromDraft(draft)).toEqual({
+      type: "fixed_time",
+      timeOfDay: "14:30",
+      timeZone: null,
+      catchUp: false,
+    });
     // A native time input reports "" when it is cleared or only partly filled.
     expect(scheduleFromDraft({ ...draft, timeOfDay: "" })).toBeNull();
   });

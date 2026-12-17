@@ -72,8 +72,8 @@ import * as Scheduler from "../scheduling/Scheduler.ts";
 import { backgroundWorkHoldsCompletion } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
 import { latestRootProviderFailure } from "@t3tools/shared/orchestrationV2ThreadError";
 import {
-  currentFixedTimeSlot,
-  isMissedFixedTimeRun,
+  currentWallClockSlot,
+  dueWallClockSlot,
   isSameSchedule,
   nextScheduledRunAt,
 } from "./Schedule.ts";
@@ -406,14 +406,42 @@ function nextRunAfterRun(
   );
 }
 
-/** An enabled one-time task with a past time would never run, so saving it is an error. */
-function requireFutureOnce(
+type UpsertWallClockSchedule = Extract<
+  ScheduledTaskUpsertInput["schedule"],
+  { type: "fixed_time" | "cron" }
+>;
+
+/**
+ * Fills a zone or catch-up setting the save omitted from the stored schedule, so a client that
+ * predates them keeps them on re-save. A null zone means the server's.
+ */
+function withWallClockSettings(
+  schedule: UpsertWallClockSchedule,
+  stored: ScheduledTask["schedule"] | undefined,
+): ScheduledTask["schedule"] {
+  const kept = stored?.type === "fixed_time" || stored?.type === "cron" ? stored : undefined;
+  const { timeZone: inputZone, catchUp: inputCatchUp, ...rest } = schedule;
+  const timeZone = inputZone === undefined ? kept?.timeZone : (inputZone ?? undefined);
+  const catchUp = inputCatchUp ?? kept?.catchUp;
+  return {
+    ...rest,
+    ...(timeZone === undefined ? {} : { timeZone }),
+    ...(catchUp === true ? { catchUp } : {}),
+  };
+}
+
+/** An enabled one-time task with a past time, or a cron that never matches, would never run. */
+function requireNextRun(
   task: Pick<ScheduledTask, "enabled" | "schedule">,
   now: DateTime.DateTime,
   taskId: ScheduledTaskId,
 ) {
-  return task.enabled && task.schedule.type === "once" && nextRunAt(task, now) === null
-    ? taskError("The run time has passed. Pick a time in the future.", { taskId })
+  if (!task.enabled || nextRunAt(task, now) !== null) return Effect.void;
+  if (task.schedule.type === "once") {
+    return taskError("The run time has passed. Pick a time in the future.", { taskId });
+  }
+  return task.schedule.type === "cron"
+    ? taskError("The cron expression never matches a date.", { taskId })
     : Effect.void;
 }
 
@@ -1811,10 +1839,7 @@ export const layer = Layer.effect(
           due,
           ({ task, dueAt }) =>
             Effect.suspend(() => {
-              // A missed slot does not skip a later one the server is back in time for.
-              const slot = isMissedFixedTimeRun(task.schedule, dueAt, now)
-                ? currentFixedTimeSlot(task.schedule, now)
-                : dueAt;
+              const slot = dueWallClockSlot(task.schedule, dueAt, now);
               return slot === null
                 ? rescheduleMissedRun(
                     task,
@@ -1855,7 +1880,7 @@ export const layer = Layer.effect(
               const recoveryTime = Option.isSome(startedAt)
                 ? DateTime.max(DateTime.setZone(startedAt.value, now.zone), now)
                 : now;
-              const slot = task.enabled ? currentFixedTimeSlot(task.schedule, recoveryTime) : null;
+              const slot = task.enabled ? currentWallClockSlot(task.schedule, recoveryTime) : null;
               const scheduledNext =
                 task.nextRunAt === null ? Option.none() : DateTime.make(task.nextRunAt);
               // A slot still on time that came after the interrupted run started was never sent,
@@ -2117,7 +2142,9 @@ export const layer = Layer.effect(
             }
           : input.schedule.type === "once"
             ? { type: "once", runAt: iso(DateTime.makeUnsafe(input.schedule.runAt)) }
-            : input.schedule;
+            : input.schedule.type === "interval"
+              ? input.schedule
+              : withWallClockSettings(input.schedule, existingTask?.schedule);
       let webhook;
       if (input.schedule.type === "webhook") {
         const existing = existingTask === null ? null : yield* findWebhookCredentials(id);
@@ -2159,8 +2186,7 @@ export const layer = Layer.effect(
         existingTask !== null &&
         existingTask.enabled === input.enabled &&
         isSameSchedule(existingTask.schedule, schedule);
-      if (!scheduleUnchanged)
-        yield* requireFutureOnce({ enabled: input.enabled, schedule }, now, id);
+      if (!scheduleUnchanged) yield* requireNextRun({ enabled: input.enabled, schedule }, now, id);
       const gateScript =
         input.gateScript === undefined ? existingTask?.gateScript : input.gateScript;
       const task: ScheduledTask = {
@@ -2225,11 +2251,7 @@ export const layer = Layer.effect(
         return yield* taskError(modeDenial, { taskId: input.id });
       }
       const now = yield* localNow;
-      yield* requireFutureOnce(
-        { enabled: input.enabled, schedule: existing.schedule },
-        now,
-        input.id,
-      );
+      yield* requireNextRun({ enabled: input.enabled, schedule: existing.schedule }, now, input.id);
       const next = nextRunAt({ enabled: input.enabled, schedule: existing.schedule }, now);
       // RETURNING so a task deleted between the load and this UPDATE is a
       // visible not-found error, not a false success.

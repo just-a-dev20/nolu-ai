@@ -55,6 +55,7 @@ import {
   SCHEDULED_TASK_SEND_MODES,
 } from "@t3tools/client-runtime/scheduled-task-send-mode";
 import {
+  isScheduleTimeZone,
   MAX_WEBHOOK_DELIVERY_AGE_MINUTES,
   MAX_WEBHOOK_FILTERS,
   MIN_SCHEDULED_TASK_INTERVAL_MS,
@@ -79,6 +80,7 @@ import { webhookAddress } from "@t3tools/client-runtime/webhook-address";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
 import { ScheduledRelativeLabel } from "./ScheduledRelativeLabel";
+import { ScheduleTimeZoneInput } from "../ScheduleTimeZoneInput";
 import {
   useEnvironment,
   useEnvironmentHttpBaseUrl,
@@ -212,6 +214,9 @@ const EMPTY_DRAFT: DraftState = {
   runAt: "",
   savedRunAt: "",
   weekdays: new Set([1, 2, 3, 4, 5]),
+  cronExpression: "0 9 * * 1-5",
+  timeZone: "",
+  catchUp: false,
   projectId: "",
   threadId: "",
   savedThreadId: "",
@@ -1660,6 +1665,10 @@ function ScheduledTaskEditorForm({
   const offersOnce =
     environment?.serverConfig?.environment.capabilities.oneTimeSchedules === true ||
     task?.schedule.type === "once";
+  // Older servers reject cron and ignore a schedule's own zone and catch-up.
+  const offersCron =
+    environment?.serverConfig?.environment.capabilities.scheduledTaskCron === true ||
+    task?.schedule.type === "cron";
   const offersThreadModes =
     environment?.serverConfig?.environment.capabilities.scheduledTaskThreadModes === true;
   const offersGateScripts =
@@ -1713,7 +1722,11 @@ function ScheduledTaskEditorForm({
     draft.editingId !== null &&
     tasksQuery.data !== null &&
     !tasksQuery.data.tasks.some((entry) => entry.id === draft.editingId);
-  const runAtZone = scheduleTimeZoneLabel(tasksQuery.data?.timeZone);
+  const serverTimeZone = tasksQuery.data?.timeZone;
+  const runAtZone = scheduleTimeZoneLabel(
+    (offersCron && isScheduleTimeZone(draft.timeZone.trim()) ? draft.timeZone.trim() : "") ||
+      serverTimeZone,
+  );
   const liveTask = tasksQuery.data
     ? (tasksQuery.data.tasks.find((entry) => entry.id === draft.editingId) ?? null)
     : task;
@@ -2229,6 +2242,7 @@ function ScheduledTaskEditorForm({
                   const mode = values[0] as ScheduleMode | undefined;
                   if (
                     mode === "fixed" ||
+                    mode === "cron" ||
                     mode === "once" ||
                     mode === "interval" ||
                     mode === "webhook"
@@ -2257,6 +2271,11 @@ function ScheduledTaskEditorForm({
                 <Toggle value="fixed">
                   <T>At a time</T>
                 </Toggle>
+                {offersCron ? (
+                  <Toggle value="cron">
+                    <T>Cron</T>
+                  </Toggle>
+                ) : null}
                 {offersOnce || draft.scheduleMode === "once" ? (
                   <Toggle value="once">
                     <T>Once</T>
@@ -2474,6 +2493,34 @@ function ScheduledTaskEditorForm({
                   }
                 />
               </div>
+            ) : draft.scheduleMode === "cron" ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <Label htmlFor="scheduled-task-cron">
+                  <T>Cron expression</T>
+                </Label>
+                <Input
+                  id="scheduled-task-cron"
+                  nativeInput
+                  font="mono"
+                  className="w-44"
+                  spellCheck={false}
+                  aria-describedby={
+                    runAtZone === undefined ? undefined : "scheduled-task-time-zone"
+                  }
+                  value={draft.cronExpression}
+                  onChange={(event) =>
+                    setDraft((current) => ({ ...current, cronExpression: event.target.value }))
+                  }
+                />
+                {runAtZone === undefined ? null : (
+                  <span id="scheduled-task-time-zone" className="text-xs text-muted-foreground">
+                    {runAtZone}
+                  </span>
+                )}
+                <span className="text-xs text-muted-foreground">
+                  <T>Minute, hour, day of month, month, weekday.</T>
+                </span>
+              </div>
             ) : draft.scheduleMode === "fixed" ? (
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex items-center gap-2">
@@ -2557,6 +2604,39 @@ function ScheduledTaskEditorForm({
                 </span>
               </div>
             )}
+            {offersCron && (draft.scheduleMode === "fixed" || draft.scheduleMode === "cron") ? (
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Label htmlFor="scheduled-task-zone">
+                    <T>Time zone</T>
+                  </Label>
+                  <ScheduleTimeZoneInput
+                    id="scheduled-task-zone"
+                    value={draft.timeZone}
+                    placeholder={serverTimeZone ?? gt`Server time`}
+                    onChange={(timeZone) => setDraft((current) => ({ ...current, timeZone }))}
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                  <div className="min-w-0 space-y-1">
+                    <Label htmlFor="scheduled-task-catch-up">
+                      <T>Catch up missed runs</T>
+                    </Label>
+                    <p className="text-sm text-muted-foreground">
+                      <T>
+                        If the server was off at a run time, run once when it starts again instead
+                        of skipping it.
+                      </T>
+                    </p>
+                  </div>
+                  <Switch
+                    id="scheduled-task-catch-up"
+                    checked={draft.catchUp}
+                    onCheckedChange={(catchUp) => setDraft((current) => ({ ...current, catchUp }))}
+                  />
+                </div>
+              </div>
+            ) : null}
           </div>
 
           {offersGateScripts && draft.scheduleMode !== "webhook" ? (

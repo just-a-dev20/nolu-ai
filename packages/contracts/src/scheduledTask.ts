@@ -1,4 +1,8 @@
+import * as Cron from "effect/Cron";
+import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
+import * as Option from "effect/Option";
+import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 
 import {
@@ -32,18 +36,67 @@ const ScheduledTaskIntervalSchedule = Schema.Struct({
   everyMs: ScheduledTaskIntervalMs,
 });
 
+/** An IANA zone name such as Europe/Berlin; offsets like +02:00 do not follow DST. */
+export function isScheduleTimeZone(value: string): boolean {
+  return (
+    /^[A-Za-z][\w+-]*(\/[\w+-]+)*$/.test(value) && Option.isSome(DateTime.zoneMakeNamed(value))
+  );
+}
+
+const ScheduleTimeZone = TrimmedNonEmptyString.check(
+  Schema.makeFilter(
+    (value) => isScheduleTimeZone(value) || "Expected an IANA time zone, such as Europe/Berlin.",
+  ),
+);
+
+/** A standard five-field cron expression: minute, hour, day of month, month, weekday. */
+export function isScheduleCronExpression(value: string): boolean {
+  return value.trim().split(/\s+/).length === 5 && Result.isSuccess(Cron.parse(value));
+}
+
+const CronExpression = TrimmedNonEmptyString.check(
+  Schema.makeFilter(
+    (value) =>
+      isScheduleCronExpression(value) ||
+      "Expected a five-field cron expression, such as 0 9 * * 1-5.",
+  ),
+);
+
+const Weekdays = Schema.Array(
+  Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 6 })).annotate({
+    description: "0 is Sunday.",
+  }),
+).annotate({
+  description: "Default: every day.",
+});
+
+/** Stored fields of the schedules that follow a wall clock. Absent zone: the server's. */
+const WallClockFields = {
+  timeZone: Schema.optional(ScheduleTimeZone),
+  catchUp: Schema.optional(Schema.Boolean),
+};
+
+// Omitted keeps the stored value, so clients that predate these fields can re-save a task.
+const UpsertWallClockFields = {
+  timeZone: Schema.optional(Schema.NullOr(ScheduleTimeZone)).annotate({
+    description: "IANA, e.g. Europe/Berlin. Default: server's.",
+  }),
+  catchUp: Schema.optional(Schema.Boolean).annotate({
+    description: "Run once on restart for a missed time.",
+  }),
+};
+
 const ScheduledTaskFixedTimeSchedule = Schema.Struct({
   type: Schema.Literal("fixed_time"),
   timeOfDay: TimeOfDay,
-  weekdays: Schema.optional(
-    Schema.Array(
-      Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 6 })).annotate({
-        description: "0 is Sunday.",
-      }),
-    ).annotate({
-      description: "Default: every day.",
-    }),
-  ),
+  weekdays: Schema.optional(Weekdays),
+  ...WallClockFields,
+});
+
+const ScheduledTaskCronSchedule = Schema.Struct({
+  type: Schema.Literal("cron"),
+  expression: CronExpression,
+  ...WallClockFields,
 });
 
 const ISO_WITH_OFFSET =
@@ -208,6 +261,7 @@ const ScheduledTaskUpsertWebhookSchedule = Schema.Struct({
 export const ScheduledTaskSchedule = Schema.Union([
   ScheduledTaskIntervalSchedule,
   ScheduledTaskFixedTimeSchedule,
+  ScheduledTaskCronSchedule,
   ScheduledTaskOnceSchedule,
   ScheduledTaskWebhookSchedule,
 ]);
@@ -222,7 +276,17 @@ export const ScheduledTaskUpsertSchedule = Schema.Union([
       description: "Min 60000.",
     }),
   }),
-  ScheduledTaskFixedTimeSchedule,
+  Schema.Struct({
+    type: Schema.Literal("fixed_time"),
+    timeOfDay: TimeOfDay,
+    weekdays: Schema.optional(Weekdays),
+    ...UpsertWallClockFields,
+  }),
+  Schema.Struct({
+    type: Schema.Literal("cron"),
+    expression: CronExpression.annotate({ description: "5 fields, e.g. 0 9 * * 1-5." }),
+    ...UpsertWallClockFields,
+  }),
   ScheduledTaskOnceSchedule,
   ScheduledTaskUpsertWebhookSchedule,
 ]);
@@ -317,7 +381,7 @@ export type ScheduledTaskListInput = typeof ScheduledTaskListInput.Type;
 
 export const ScheduledTaskListResult = Schema.Struct({
   tasks: ForwardCompatibleArray(ScheduledTask),
-  /** The server's IANA zone for fixed-time schedules. Absent from older servers. */
+  /** The server's IANA zone for fixed-time and cron schedules without their own. Absent from older servers. */
   timeZone: Schema.optional(TrimmedNonEmptyString),
 });
 export type ScheduledTaskListResult = typeof ScheduledTaskListResult.Type;

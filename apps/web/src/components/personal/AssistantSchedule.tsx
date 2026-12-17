@@ -4,10 +4,14 @@ import { useState } from "react";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { CalendarPlusIcon } from "lucide-react";
 
+import { isScheduleCronExpression, isScheduleTimeZone } from "@t3tools/contracts";
+
+import { useEnvironment } from "~/state/environments";
 import { useEnvironmentQuery } from "~/state/query";
 import { serverEnvironment } from "~/state/server";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { ThreadAutomationsPanel } from "../chat/ThreadAutomationsPanel";
+import { browserTimeZone, ScheduleTimeZoneInput } from "../ScheduleTimeZoneInput";
 import { Button } from "../ui/button";
 import {
   Dialog,
@@ -50,25 +54,40 @@ function ScheduleDialog({
     serverEnvironment.scheduledTasksLive({ environmentId, input: {} }),
     useMessages(),
   );
+  // Older servers reject cron and ignore a schedule's own zone, so they keep server time.
+  const offersCron =
+    useEnvironment(environmentId)?.serverConfig?.environment.capabilities.scheduledTaskCron ===
+    true;
   const create = useAtomCommand(serverEnvironment.upsertScheduledTask);
   const [prompt, setPrompt] = useState("");
   const [time, setTime] = useState("09:00");
   const [frequency, setFrequency] = useState("daily");
+  const [expression, setExpression] = useState("0 9 * * 1-5");
+  const [timeZone, setTimeZone] = useState(browserTimeZone);
   const [saving, setSaving] = useState(false);
+  const custom = offersCron && frequency === "custom";
+  const scheduleValid = custom ? isScheduleCronExpression(expression.trim()) : time !== "";
+  const valid =
+    prompt.trim() !== "" && scheduleValid && (!offersCron || isScheduleTimeZone(timeZone.trim()));
   const submit = async () => {
-    if (saving || !prompt.trim() || !time) return;
+    if (saving || !valid) return;
     setSaving(true);
+    // Assistants catch up a check-in the server missed while it was off.
+    const wallClock = offersCron ? { timeZone: timeZone.trim(), catchUp: true } : {};
     const result = await create({
       environmentId,
       input: {
         title: prompt.trim().split("\n")[0]!.slice(0, 80).trim(),
         prompt: prompt.trim(),
         enabled: true,
-        schedule: {
-          type: "fixed_time",
-          timeOfDay: time,
-          ...(frequency === "weekdays" ? { weekdays: [1, 2, 3, 4, 5] } : {}),
-        },
+        schedule: custom
+          ? { type: "cron", expression: expression.trim(), ...wallClock }
+          : {
+              type: "fixed_time",
+              timeOfDay: time,
+              ...(frequency === "weekdays" ? { weekdays: [1, 2, 3, 4, 5] } : {}),
+              ...wallClock,
+            },
         projectId: thread.projectId,
         threadId: thread.id,
         threadMode: "continue",
@@ -120,7 +139,13 @@ function ScheduleDialog({
               }}
             >
               <SelectTrigger aria-label={gt`Repeat`}>
-                <SelectValue>{frequency === "daily" ? gt`Daily` : gt`Weekdays`}</SelectValue>
+                <SelectValue>
+                  {frequency === "daily"
+                    ? gt`Daily`
+                    : frequency === "weekdays"
+                      ? gt`Weekdays`
+                      : gt`Custom (cron)`}
+                </SelectValue>
               </SelectTrigger>
               <SelectPopup>
                 <SelectItem value="daily">
@@ -129,27 +154,58 @@ function ScheduleDialog({
                 <SelectItem value="weekdays">
                   <T>Weekdays</T>
                 </SelectItem>
+                {offersCron ? (
+                  <SelectItem value="custom">
+                    <T>Custom (cron)</T>
+                  </SelectItem>
+                ) : null}
               </SelectPopup>
             </Select>
-            <div className="w-32">
-              <Input
-                nativeInput
-                type="time"
-                aria-label={gt`Time`}
-                value={time}
-                onChange={(e) => setTime(e.target.value)}
+            {custom ? (
+              <div className="w-44">
+                <Input
+                  nativeInput
+                  font="mono"
+                  spellCheck={false}
+                  aria-label={gt`Cron expression`}
+                  value={expression}
+                  onChange={(e) => setExpression(e.target.value)}
+                />
+              </div>
+            ) : (
+              <div className="w-32">
+                <Input
+                  nativeInput
+                  type="time"
+                  aria-label={gt`Time`}
+                  value={time}
+                  onChange={(e) => setTime(e.target.value)}
+                />
+              </div>
+            )}
+            {offersCron ? (
+              <ScheduleTimeZoneInput
+                value={timeZone}
+                ariaLabel={gt`Time zone`}
+                onChange={setTimeZone}
               />
-            </div>
-            <span className="text-sm text-muted-foreground">
-              {tasks.data?.timeZone ?? gt`Server time`}
-            </span>
+            ) : (
+              <span className="text-sm text-muted-foreground">
+                {tasks.data?.timeZone ?? gt`Server time`}
+              </span>
+            )}
           </div>
+          {custom ? (
+            <p className="text-xs text-muted-foreground">
+              <T>Minute, hour, day of month, month, weekday. For example, 0 9 * * 1-5.</T>
+            </p>
+          ) : null}
         </DialogPanel>
         <DialogFooter>
           <Button variant="outline" disabled={saving} onClick={onClose}>
             <T>Cancel</T>
           </Button>
-          <Button disabled={saving || !prompt.trim() || !time} onClick={() => void submit()}>
+          <Button disabled={saving || !valid} onClick={() => void submit()}>
             <T>Schedule</T>
           </Button>
         </DialogFooter>

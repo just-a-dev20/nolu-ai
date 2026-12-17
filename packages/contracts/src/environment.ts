@@ -235,6 +235,11 @@ export const ExecutionEnvironmentCapabilities = Schema.Struct({
   triage: Schema.optionalKey(Schema.Boolean),
   /** Server accepts `{ type: "once" }` scheduled tasks; older servers reject them on save. */
   oneTimeSchedules: Schema.optionalKey(Schema.Boolean),
+  /**
+   * Server accepts `{ type: "cron" }` schedules and a schedule's `timeZone` and `catchUp`; older
+   * servers reject cron on save and ignore the other two.
+   */
+  scheduledTaskCron: Schema.optionalKey(Schema.Boolean),
   personalThreads: Schema.optionalKey(Schema.Boolean),
   /** Server supports marking itself as an always-on Nolu server (`alwaysOnServer` setting). */
   alwaysOnServer: Schema.optionalKey(Schema.Boolean),

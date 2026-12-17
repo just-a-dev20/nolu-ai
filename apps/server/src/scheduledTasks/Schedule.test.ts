@@ -47,6 +47,18 @@ describe("scheduled task schedule calculation", () => {
     expect(next ? DateTime.formatIso(next) : null).toBe(expected);
   });
 
+  it.each([
+    { type: "cron", expression: "0 9 * * 1-5", timeZone: "Europe/Berlin" },
+    { type: "fixed_time", timeOfDay: "09:00", weekdays: [1], timeZone: "Europe/Berlin" },
+  ] as const)("reads a $type schedule in its own zone across a clock change", (schedule) => {
+    // Friday 10:00 in Berlin, read on a Los Angeles server. Berlin moves to summer time on Sunday.
+    const next = nextScheduledRunAt(
+      schedule,
+      DateTime.makeZonedUnsafe("2026-03-27T09:00:00.000Z", { timeZone: "America/Los_Angeles" }),
+    );
+    expect(next ? DateTime.formatIso(DateTime.toUtc(next)) : null).toBe("2026-03-30T07:00:00.000Z");
+  });
+
   it("keeps an interval on the cadence of the slot that was due", () => {
     const hourly = { type: "interval", everyMs: 3_600_000 } as const;
     const dueAt = DateTime.makeUnsafe("2026-07-01T09:00:00.000Z");

@@ -46,6 +46,7 @@ import {
 import { scheduledTaskWorktreeBaseRef } from "@t3tools/client-runtime/scheduled-task-worktree";
 import {
   nextLocalHour,
+  scheduleOwnTimeZone,
   scheduleTimeZoneLabel,
 } from "@t3tools/client-runtime/scheduled-task-time-zone";
 import type { MessageResolver } from "../../i18n/messages";
@@ -143,10 +144,16 @@ function describeSchedule(
   }
   if (task.schedule.type === "interval")
     return formatScheduledTaskInterval(task.schedule.everyMs, resolve);
+  const zone = scheduleTimeZoneLabel(task.schedule.timeZone ?? timeZone, task.nextRunAt);
+  if (task.schedule.type === "cron") {
+    const expression = task.schedule.expression;
+    return zone === undefined
+      ? resolve(msg`Cron ${{ expression }}`)
+      : resolve(msg`Cron ${{ expression }} ${{ zone }}`);
+  }
   const days = task.schedule.weekdays?.length
     ? repeatLabel(task.schedule.weekdays, resolve, locale)
     : resolve(msg("Every day"));
-  const zone = scheduleTimeZoneLabel(timeZone, task.nextRunAt);
   const time = formatTime(task.schedule.timeOfDay);
   return zone === undefined
     ? resolve(msg`${{ days }} at ${{ time }}`)
@@ -794,7 +801,10 @@ function TaskForm({
     draft.task !== null &&
     tasks.data !== null &&
     !tasks.data.tasks.some((task) => task.id === draft.task?.id);
-  const runAtZone = scheduleTimeZoneLabel(tasks.data?.timeZone);
+  // Saving a time keeps the task's own zone, so show that one.
+  const runAtZone = scheduleTimeZoneLabel(
+    scheduleOwnTimeZone(draft.task?.schedule) ?? tasks.data?.timeZone,
+  );
   const environmentUnavailable = !availableTargets.some(
     (target) => target.environmentId === environmentId,
   );
@@ -1202,6 +1212,9 @@ function TaskForm({
                       },
                     ]
                   : []),
+                ...(draft.schedule.mode === "cron" || draft.task?.schedule.type === "cron"
+                  ? [{ value: "cron" as const, label: gt({ context: "schedule option" })`Cron` }]
+                  : []),
                 { value: "interval", label: gt`Interval` },
                 ...(webhookDenial === undefined || draft.schedule.mode === "webhook"
                   ? [{ value: "webhook" as const, label: gt`On webhook` }]
@@ -1321,6 +1334,17 @@ function TaskForm({
             <Text className="border-t border-border-subtle px-4 py-3 text-sm text-foreground-muted">
               {gt`${{ reason: webhookDenial }} Switch the task to a timer, or turn it off, to save it.`}
             </Text>
+          ) : draft.schedule.mode === "cron" ? (
+            <View className="gap-1 border-t border-border-subtle px-4 py-3">
+              <Text textRole="body" className="text-foreground">
+                {runAtZone
+                  ? gt`Cron ${{ expression: draft.schedule.cronExpression }} ${{ zone: runAtZone }}`
+                  : gt`Cron ${{ expression: draft.schedule.cronExpression }}`}
+              </Text>
+              <Text className="text-sm text-foreground-muted">
+                <T>Edit the cron expression on the web or desktop app.</T>
+              </Text>
+            </View>
           ) : draft.schedule.mode === "once" ? (
             (["date", "time"] as const).map((field) => {
               const runAt = new Date(draft.schedule.runAt);
