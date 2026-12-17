@@ -25,18 +25,6 @@
   "0d4569fb5cff90e0": "Sprawdzanie, czy jest nowsza wersja…",
   "be924a534cb8ecc5": ["Wersja ", ["version"], " jest dostępna. Może zawierać poprawkę."],
   "72dea87608e4858d": ["Zaktualizuj do wersji ", ["version"]],
-  "c0f33d914891af07": [
-    "Pobieranie wersji ",
-    ["version"],
-    ". Nolu AI uruchomi się ponownie po zakończeniu pobierania."
-  ],
-  "6e7d0d0c5f7bd8bf": [
-    "Pobieranie wersji ",
-    ["version"],
-    " (",
-    ["percent"],
-    "%). Nolu AI uruchomi się ponownie po zakończeniu pobierania."
-  ],
   "542df728e6d87def": "Sprawdź dostępne aktualizacje na stronie wydań.",
   "c53bda742e62e95f": "Otwórz stronę wydań",
   "d0fc56cab02b4202": "Zarządzana zasada Twojej organizacji zablokowała uruchomienie Nolu AI. Przekaż poniższe szczegóły administratorowi IT.",
@@ -57,21 +45,30 @@
   "1d2cdba7f33a334f": "Nie udało się uruchomić backendu WSL",
   "3761c767886fe10b": "Przechodzimy na backend Windows, aby Nolu AI mógł się otworzyć. Po naprawieniu dystrybucji WSL włącz ponownie backend WSL w Ustawienia > Udostępnianie i dostęp.",
   "6d8b3eafb65735e7": "Inny serwer Nolu AI, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `nolu update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `nolu service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `nolu service install` z aktualnego interfejsu CLI. Użyj `node apps/server/dist/bin.mjs`, jeśli polecenie `nolu` nie istnieje lub jest nieaktualne, i do każdego polecenia przekaż `--base-dir` z katalogiem domowym Nolu usługi. Następnie otwórz Nolu AI ponownie. Możesz też ustawić oddzielne NOLU_HOME i sparować się z uruchomionym serwerem.",
-  "1e5a0777880fdd65": [
+  "1b30ccc29f54e396": [
+    "Another Nolu AI server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `nolu update`. If the older launcher cannot update, run `nolu service uninstall` and optionally reinstall with `nolu service install` from a current CLI. Use `node apps/server/dist/bin.mjs` if `nolu` is missing or outdated, and pass `",
+    ["flag"],
+    "` to each command. Then reopen Nolu AI. You can also set a separate NOLU_HOME and pair with the running server."
+  ],
+  "579aeb248dc10d69": [
     "Usługa w tle Nolu AI korzysta z tego katalogu domowego Nolu (PID ",
     ["pid"],
     ", port ",
     ["port"],
     ", wersja ",
     ["version"],
-    "). Zatrzymaj ją poleceniem `nolu service uninstall`, przekazując `--base-dir` z tym katalogiem domowym Nolu, a następnie otwórz Nolu AI ponownie. Możesz też ustawić oddzielne NOLU_HOME i sparować się z uruchomionym serwerem."
+    "). Zatrzymaj ją poleceniem `",
+    ["command"],
+    "`, a następnie otwórz Nolu AI ponownie. Możesz też ustawić oddzielne NOLU_HOME i sparować się z uruchomionym serwerem."
   ],
-  "fabd230578a2d081": [
+  "171eb5de1539ac30": [
     "Usługa w tle Nolu AI korzysta z tego katalogu domowego Nolu (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). Zatrzymaj ją poleceniem `nolu service uninstall`, przekazując `--base-dir` z tym katalogiem domowym Nolu, a następnie otwórz Nolu AI ponownie. Możesz też ustawić oddzielne NOLU_HOME i sparować się z uruchomionym serwerem."
+    "). Zatrzymaj ją poleceniem `",
+    ["command"],
+    "`, a następnie otwórz Nolu AI ponownie. Możesz też ustawić oddzielne NOLU_HOME i sparować się z uruchomionym serwerem."
   ],
   "90e21e1f52c718c9": [
     "Inny serwer Nolu AI (na przykład `nolu serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego Nolu (PID ",
@@ -231,5 +228,7 @@
   "699e785bd8e7ccee": "Kopiuj adres e-mail",
   "7b82ecc522028dbb": "Kopiuj obraz",
   "a99041bf11de0677": "Konfiguracja pulpitu",
-  "4188ef53a7b02ef1": "Obrazy"
+  "4188ef53a7b02ef1": "Obrazy",
+  "6c20f0e321c37953": ["Pobieranie wersji ", ["version"], "."],
+  "c94fd55a1205c79a": ["Pobieranie wersji ", ["version"], " (", ["percent"], "%)."]
 }

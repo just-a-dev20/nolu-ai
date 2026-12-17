@@ -119,6 +119,7 @@ describe("DesktopPreReadyPlatform", () => {
               DesktopConfig.layerTest({
                 XDG_DATA_HOME: "/xdg",
                 APPIMAGE: "/Applications/current.AppImage",
+                NOLU_HOME: " /home/alice/.t3-desktop ",
               }),
             ),
           ),
@@ -127,6 +128,7 @@ describe("DesktopPreReadyPlatform", () => {
         assert.equal(identity.desktopName, "ai.nolu.desktop.desktop");
         assert.include(identity.desktopEntry ?? "", "Exec=/xdg/ai.nolu.desktop/open-url %U");
         assert.include(identity.handler ?? "", "app='/Applications/current.AppImage'");
+        assert.include(identity.handler ?? "", "NOLU_HOME='/home/alice/.t3-desktop'");
         assert.include(identity.desktopEntry ?? "", "Name=Nolu AI (Beta)");
         assert.include(identity.desktopEntry ?? "", "MimeType=x-scheme-handler/t3code;");
         assert.include(identity.desktopEntry ?? "", "Icon=/xdg/icons/ai.nolu.desktop.desktop.png");

@@ -1991,4 +1991,38 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
         )}`,
     },
   ],
+  [
+    "Write\nWriting\nWrote\nT3 feedback",
+    {
+      detail: ({ status }: { status: string }) =>
+        msg`${select(
+          { status },
+          {
+            inProgress: "Writing Nolu feedback",
+            completed: "Wrote Nolu feedback",
+            failed: "Failed to write Nolu feedback",
+            declined: "Declined to write Nolu feedback",
+            stopped: "Stopped writing Nolu feedback",
+            other: "Writing Nolu feedback",
+          },
+        )}`,
+    },
+  ],
+  [
+    "Search\nSearching\nSearched\nT3 tools",
+    {
+      detail: ({ status }: { status: string }) =>
+        msg`${select(
+          { status },
+          {
+            inProgress: "Searching Nolu tools",
+            completed: "Searched Nolu tools",
+            failed: "Failed to search Nolu tools",
+            declined: "Declined to search Nolu tools",
+            stopped: "Stopped searching Nolu tools",
+            other: "Searching Nolu tools",
+          },
+        )}`,
+    },
+  ],
 ]);

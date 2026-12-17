@@ -18,7 +18,7 @@ const APP_BUNDLE_ID = isDevelopment
   ? `ai.nolu.desktop.dev.${devBundleIdSuffix || "local"}`
   : "ai.nolu.desktop";
 const APP_PROTOCOL_SCHEMES = isDevelopment ? ["t3code-dev"] : ["t3code"];
-const LAUNCHER_VERSION = 20;
+const LAUNCHER_VERSION = 22;
 const developmentMacIconPngPath = NodePath.join(
   repoRoot,
   "assets",

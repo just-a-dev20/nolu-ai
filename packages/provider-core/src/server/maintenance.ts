@@ -27,6 +27,8 @@ export interface ProviderMaintenanceCapabilities {
   readonly compareVersions?: (current: string, latest: string) => number;
   /** Resolved executable path for advisories when no update command is proven. */
   readonly installPath?: string;
+  /** Names the installation the launched command runs, alike across Nolu servers and versions. */
+  readonly commandPath?: string;
   /** Displayed for manual updates; never executed by Nolu AI. */
   readonly manualCommand?: string;
   /** Updates a runtime Nolu AI installed itself, used when there is no `update` command. */

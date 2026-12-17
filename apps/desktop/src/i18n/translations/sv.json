@@ -29,18 +29,6 @@
     " är tillgänglig. Den kan innehålla en korrigering."
   ],
   "72dea87608e4858d": ["Uppdatera till ", ["version"]],
-  "c0f33d914891af07": [
-    "Laddar ner ",
-    ["version"],
-    ". Nolu AI startar om när nedladdningen är klar."
-  ],
-  "6e7d0d0c5f7bd8bf": [
-    "Laddar ner ",
-    ["version"],
-    " (",
-    ["percent"],
-    " %). Nolu AI startar om när nedladdningen är klar."
-  ],
   "542df728e6d87def": "Sök efter uppdateringar på versionssidan.",
   "c53bda742e62e95f": "Öppna versioner",
   "d0fc56cab02b4202": "Din organisations hanterade policy hindrade Nolu AI från att starta. Skicka informationen nedan till din IT-administratör.",
@@ -61,21 +49,30 @@
   "1d2cdba7f33a334f": "WSL-backend kunde inte starta",
   "3761c767886fe10b": "Faller tillbaka på Windows-backend så att Nolu AI kan öppnas. Aktivera WSL-backend igen i Inställningar > Delning och åtkomst när WSL-distributionen är åtgärdad.",
   "6d8b3eafb65735e7": "En annan Nolu AI-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `nolu update`. Om den äldre startaren inte kan uppdatera kör du `nolu service uninstall` och installerar eventuellt om med `nolu service install` från ett aktuellt CLI. Använd `node apps/server/dist/bin.mjs` om `nolu` saknas eller är inaktuellt, och skicka med `--base-dir` med tjänstens Nolu-hemkatalog till varje kommando. Öppna sedan Nolu AI igen. Du kan också ange en separat NOLU_HOME och parkoppla med servern som körs.",
-  "1e5a0777880fdd65": [
-    "Nolu AIs bakgrundstjänst använder den här Nolu-hemkatalogen (PID ",
+  "1b30ccc29f54e396": [
+    "Another Nolu AI server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `nolu update`. If the older launcher cannot update, run `nolu service uninstall` and optionally reinstall with `nolu service install` from a current CLI. Use `node apps/server/dist/bin.mjs` if `nolu` is missing or outdated, and pass `",
+    ["flag"],
+    "` to each command. Then reopen Nolu AI. You can also set a separate NOLU_HOME and pair with the running server."
+  ],
+  "579aeb248dc10d69": [
+    "Nolu Codes bakgrundstjänst använder den här T3-hemkatalogen (PID ",
     ["pid"],
     ", port ",
     ["port"],
     ", version ",
     ["version"],
-    "). Stoppa den med `nolu service uninstall`, med `--base-dir` satt till den här Nolu-hemkatalogen, och öppna Nolu AI igen. Du kan också ange en separat NOLU_HOME och parkoppla med servern som körs."
+    "). Stoppa den med `",
+    ["command"],
+    "` och öppna Nolu AI igen. Du kan också ange en separat NOLU_HOME och parkoppla med servern som körs."
   ],
-  "fabd230578a2d081": [
-    "Nolu AIs bakgrundstjänst använder den här Nolu-hemkatalogen (PID ",
+  "171eb5de1539ac30": [
+    "Nolu Codes bakgrundstjänst använder den här T3-hemkatalogen (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). Stoppa den med `nolu service uninstall`, med `--base-dir` satt till den här Nolu-hemkatalogen, och öppna Nolu AI igen. Du kan också ange en separat NOLU_HOME och parkoppla med servern som körs."
+    "). Stoppa den med `",
+    ["command"],
+    "` och öppna Nolu AI igen. Du kan också ange en separat NOLU_HOME och parkoppla med servern som körs."
   ],
   "90e21e1f52c718c9": [
     "En annan Nolu AI-server (till exempel `nolu serve` eller en som startats över SSH) använder den här Nolu-hemkatalogen (PID ",
@@ -235,5 +232,7 @@
   "699e785bd8e7ccee": "Kopiera e-postadress",
   "7b82ecc522028dbb": "Kopiera bild",
   "a99041bf11de0677": "Skrivbordskonfiguration",
-  "4188ef53a7b02ef1": "Bilder"
+  "4188ef53a7b02ef1": "Bilder",
+  "6c20f0e321c37953": ["Laddar ner ", ["version"], "."],
+  "c94fd55a1205c79a": ["Laddar ner ", ["version"], " (", ["percent"], " %)."]
 }

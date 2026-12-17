@@ -29,16 +29,6 @@
     "을(를) 사용할 수 있습니다. 문제가 수정되었을 수 있습니다."
   ],
   "72dea87608e4858d": [["version"], "(으)로 업데이트"],
-  "c0f33d914891af07": [
-    ["version"],
-    "을(를) 다운로드하는 중입니다. 다운로드가 끝나면 Nolu AI가 다시 시작됩니다."
-  ],
-  "6e7d0d0c5f7bd8bf": [
-    ["version"],
-    "을(를) 다운로드하는 중입니다(",
-    ["percent"],
-    "%). 다운로드가 끝나면 Nolu AI가 다시 시작됩니다."
-  ],
   "542df728e6d87def": "릴리스 페이지에서 업데이트를 확인하세요.",
   "c53bda742e62e95f": "릴리스 열기",
   "d0fc56cab02b4202": "조직의 관리 정책 때문에 Nolu AI를 시작하지 못했습니다. 아래 세부 정보를 IT 관리자에게 보내세요.",
@@ -59,21 +49,30 @@
   "1d2cdba7f33a334f": "WSL 백엔드를 시작할 수 없습니다",
   "3761c767886fe10b": "Nolu AI를 열 수 있도록 Windows 백엔드로 전환합니다. WSL 배포판을 고친 후 설정 > 공유 및 액세스에서 WSL 백엔드를 다시 켜세요.",
   "6d8b3eafb65735e7": "백그라운드 서비스 같은 다른 Nolu AI 서버가 이 데이터 디렉터리를 사용 중이거나, 이 디렉터리에 이전 백그라운드 서비스가 설정되어 있습니다. 해당 서버를 중지하거나 `nolu update`를 실행해 보세요. 이전 실행기를 업데이트할 수 없으면 `nolu service uninstall`을 실행하고, 필요하면 최신 CLI에서 `nolu service install`로 다시 설치하세요. `nolu`이 없거나 오래되었으면 `node apps/server/dist/bin.mjs`를 사용하고, 각 명령에 서비스의 Nolu 홈과 함께 `--base-dir`을 전달하세요. 그런 다음 Nolu AI를 다시 여세요. 별도의 NOLU_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다.",
-  "1e5a0777880fdd65": [
+  "1b30ccc29f54e396": [
+    "Another Nolu AI server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `nolu update`. If the older launcher cannot update, run `nolu service uninstall` and optionally reinstall with `nolu service install` from a current CLI. Use `node apps/server/dist/bin.mjs` if `nolu` is missing or outdated, and pass `",
+    ["flag"],
+    "` to each command. Then reopen Nolu AI. You can also set a separate NOLU_HOME and pair with the running server."
+  ],
+  "579aeb248dc10d69": [
     "Nolu AI 백그라운드 서비스가 이 Nolu 홈을 사용 중입니다(PID ",
     ["pid"],
     ", 포트 ",
     ["port"],
     ", 버전 ",
     ["version"],
-    "). 이 Nolu 홈과 함께 `--base-dir`을 전달해 `nolu service uninstall`로 중지한 후 Nolu AI를 다시 여세요. 별도의 NOLU_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다."
+    "). `",
+    ["command"],
+    "`로 중지한 후 Nolu Code를 다시 여세요. 별도의 T3CODE_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다."
   ],
-  "fabd230578a2d081": [
+  "171eb5de1539ac30": [
     "Nolu AI 백그라운드 서비스가 이 Nolu 홈을 사용 중입니다(PID ",
     ["pid"],
     ", 포트 ",
     ["port"],
-    "). 이 Nolu 홈과 함께 `--base-dir`을 전달해 `nolu service uninstall`로 중지한 후 Nolu AI를 다시 여세요. 별도의 NOLU_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다."
+    "). `",
+    ["command"],
+    "`로 중지한 후 Nolu Code를 다시 여세요. 별도의 T3CODE_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다."
   ],
   "90e21e1f52c718c9": [
     "다른 Nolu AI 서버(예: `nolu serve` 또는 SSH로 시작한 서버)가 이 Nolu 홈을 사용 중입니다(PID ",
@@ -233,5 +232,7 @@
   "699e785bd8e7ccee": "이메일 주소 복사",
   "7b82ecc522028dbb": "이미지 복사",
   "a99041bf11de0677": "데스크톱 구성",
-  "4188ef53a7b02ef1": "이미지"
+  "4188ef53a7b02ef1": "이미지",
+  "6c20f0e321c37953": [["version"], "을(를) 다운로드하는 중입니다."],
+  "c94fd55a1205c79a": [["version"], "을(를) 다운로드하는 중입니다(", ["percent"], "%)."]
 }

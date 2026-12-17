@@ -25,18 +25,6 @@
   "0d4569fb5cff90e0": "Verificando se há uma versão mais recente…",
   "be924a534cb8ecc5": ["A versão ", ["version"], " está disponível. Ela pode conter uma correção."],
   "72dea87608e4858d": ["Atualizar para ", ["version"]],
-  "c0f33d914891af07": [
-    "Baixando ",
-    ["version"],
-    ". O Nolu AI reinicia quando o download terminar."
-  ],
-  "6e7d0d0c5f7bd8bf": [
-    "Baixando ",
-    ["version"],
-    " (",
-    ["percent"],
-    "%). O Nolu AI reinicia quando o download terminar."
-  ],
   "542df728e6d87def": "Confira se há atualizações na página de versões.",
   "c53bda742e62e95f": "Abrir versões",
   "d0fc56cab02b4202": "A política gerenciada da sua organização impediu o Nolu AI de iniciar. Envie os detalhes abaixo para o administrador de TI.",
@@ -57,21 +45,30 @@
   "1d2cdba7f33a334f": "O backend do WSL não pôde iniciar",
   "3761c767886fe10b": "Usando o backend do Windows para que o Nolu AI possa abrir. Reative o backend do WSL em Configurações > Compartilhamento e acesso quando a distro do WSL for corrigida.",
   "6d8b3eafb65735e7": "Outro servidor do Nolu AI, como o serviço em segundo plano, está usando este diretório de dados, ou um serviço em segundo plano mais antigo está configurado para ele. Pare esse servidor ou tente `nolu update`. Se o inicializador mais antigo não conseguir atualizar, execute `nolu service uninstall` e, se quiser, reinstale com `nolu service install` a partir de uma CLI atual. Use `node apps/server/dist/bin.mjs` se o `nolu` estiver ausente ou desatualizado e passe `--base-dir` com o Nolu home do serviço em cada comando. Depois, reabra o Nolu AI. Você também pode definir um NOLU_HOME separado e parear com o servidor em execução.",
-  "1e5a0777880fdd65": [
+  "1b30ccc29f54e396": [
+    "Another Nolu AI server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `nolu update`. If the older launcher cannot update, run `nolu service uninstall` and optionally reinstall with `nolu service install` from a current CLI. Use `node apps/server/dist/bin.mjs` if `nolu` is missing or outdated, and pass `",
+    ["flag"],
+    "` to each command. Then reopen Nolu AI. You can also set a separate NOLU_HOME and pair with the running server."
+  ],
+  "579aeb248dc10d69": [
     "O serviço em segundo plano do Nolu AI está usando este Nolu home (PID ",
     ["pid"],
     ", porta ",
     ["port"],
     ", versão ",
     ["version"],
-    "). Pare-o com `nolu service uninstall`, passando `--base-dir` com este Nolu home, e reabra o Nolu AI. Você também pode definir um NOLU_HOME separado e parear com o servidor em execução."
+    "). Pare-o com `",
+    ["command"],
+    "` e reabra o Nolu AI. Você também pode definir um NOLU_HOME separado e parear com o servidor em execução."
   ],
-  "fabd230578a2d081": [
+  "171eb5de1539ac30": [
     "O serviço em segundo plano do Nolu AI está usando este Nolu home (PID ",
     ["pid"],
     ", porta ",
     ["port"],
-    "). Pare-o com `nolu service uninstall`, passando `--base-dir` com este Nolu home, e reabra o Nolu AI. Você também pode definir um NOLU_HOME separado e parear com o servidor em execução."
+    "). Pare-o com `",
+    ["command"],
+    "` e reabra o Nolu AI. Você também pode definir um NOLU_HOME separado e parear com o servidor em execução."
   ],
   "90e21e1f52c718c9": [
     "Outro servidor do Nolu AI (por exemplo, `nolu serve` ou um iniciado por SSH) está usando este Nolu home (PID ",
@@ -234,5 +231,7 @@
   "699e785bd8e7ccee": "Copiar endereço de e-mail",
   "7b82ecc522028dbb": "Copiar imagem",
   "a99041bf11de0677": "Configuração do desktop",
-  "4188ef53a7b02ef1": "Imagens"
+  "4188ef53a7b02ef1": "Imagens",
+  "6c20f0e321c37953": ["Baixando ", ["version"], "."],
+  "c94fd55a1205c79a": ["Baixando ", ["version"], " (", ["percent"], "%)."]
 }
