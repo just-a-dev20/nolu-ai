@@ -25,14 +25,6 @@
   "0d4569fb5cff90e0": "正在检查新版本…",
   "be924a534cb8ecc5": ["版本 ", ["version"], " 可用。它可能包含修复。"],
   "72dea87608e4858d": ["更新到 ", ["version"]],
-  "c0f33d914891af07": ["正在下载 ", ["version"], "。下载完成后 Nolu AI 将重启。"],
-  "6e7d0d0c5f7bd8bf": [
-    "正在下载 ",
-    ["version"],
-    "（",
-    ["percent"],
-    "%）。下载完成后 Nolu AI 将重启。"
-  ],
   "542df728e6d87def": "请前往发布页面查看更新。",
   "c53bda742e62e95f": "打开发布页面",
   "d0fc56cab02b4202": "你的组织托管策略阻止了 Nolu AI 启动。请将以下详细信息发送给你的 IT 管理员。",
@@ -48,21 +40,30 @@
   "1d2cdba7f33a334f": "WSL 后端无法启动",
   "3761c767886fe10b": "正在回退到 Windows 后端，以便打开 Nolu AI。修复 WSL 发行版后，请在“设置 > 共享与访问”中重新启用 WSL 后端。",
   "6d8b3eafb65735e7": "另一个 Nolu AI 服务器（例如后台服务）正在使用此数据目录，或此目录已配置旧版后台服务。请停止该服务器，或尝试 `nolu update`。如果旧版启动器无法更新，请运行 `nolu service uninstall`，并可使用当前 CLI 运行 `nolu service install` 重新安装。如果 `nolu` 缺失或过旧，请使用 `node apps/server/dist/bin.mjs`，并在每条命令中通过 `--base-dir` 指定该服务的 Nolu 主目录。然后重新打开 Nolu AI。你也可以设置单独的 NOLU_HOME，并与正在运行的服务器配对。",
-  "1e5a0777880fdd65": [
+  "56c79c6dc3fc3842": [
+    "Another Nolu AI server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `nolu update`. If the older launcher cannot update, run `nolu service uninstall` and optionally reinstall with `nolu service install` from a current CLI. Use `npx t3@latest` if `t3` is missing or outdated, and pass `",
+    ["flag"],
+    "` to each command. Then reopen Nolu AI. You can also set a separate NOLU_HOME and pair with the running server."
+  ],
+  "579aeb248dc10d69": [
     "Nolu AI 后台服务正在使用此 Nolu 主目录（PID ",
     ["pid"],
     "，端口 ",
     ["port"],
     "，版本 ",
     ["version"],
-    "）。请使用 `nolu service uninstall` 停止它，并通过 `--base-dir` 传入此 Nolu 主目录，然后重新打开 Nolu AI。你也可以设置单独的 NOLU_HOME 并与正在运行的服务器配对。"
+    "）。请使用 `",
+    ["command"],
+    "` 停止它，然后重新打开 Nolu AI。你也可以设置单独的 NOLU_HOME 并与正在运行的服务器配对。"
   ],
-  "fabd230578a2d081": [
+  "171eb5de1539ac30": [
     "Nolu AI 后台服务正在使用此 Nolu 主目录（PID ",
     ["pid"],
     "，端口 ",
     ["port"],
-    "）。请使用 `nolu service uninstall` 停止它，并通过 `--base-dir` 传入此 Nolu 主目录，然后重新打开 Nolu AI。你也可以设置单独的 NOLU_HOME 并与正在运行的服务器配对。"
+    "）。请使用 `",
+    ["command"],
+    "` 停止它，然后重新打开 Nolu AI。你也可以设置单独的 NOLU_HOME 并与正在运行的服务器配对。"
   ],
   "90e21e1f52c718c9": [
     "另一个 Nolu AI 服务器（例如 `nolu serve`，或通过 SSH 启动的服务器）正在使用此 Nolu 主目录（PID ",
@@ -222,5 +223,7 @@
   "699e785bd8e7ccee": "复制邮箱地址",
   "7b82ecc522028dbb": "复制图片",
   "a99041bf11de0677": "桌面配置",
-  "4188ef53a7b02ef1": "图片"
+  "4188ef53a7b02ef1": "图片",
+  "6c20f0e321c37953": ["正在下载 ", ["version"], "。"],
+  "c94fd55a1205c79a": ["正在下载 ", ["version"], "（", ["percent"], "%）。"]
 }

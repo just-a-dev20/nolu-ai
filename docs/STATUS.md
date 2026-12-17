@@ -1,6 +1,6 @@
 # Nolu AI – Stand des Forks
 
-Die Codebasis stammt aus [pingdotgg/t3code, Stand a036caa3ed](https://github.com/pingdotgg/t3code/commit/a036caa3edd82a040c625e855a6c210fd249a0b9). Pi ist einer der unterstützten Anbieter.
+Die Codebasis stammt aus [pingdotgg/t3code, Stand 00e74cfb1e](https://github.com/pingdotgg/t3code/commit/00e74cfb1e1a157f7119d7c9c05e3d310ea0002b). Pi ist einer der unterstützten Anbieter.
 
 ## Verfügbar in Web und Desktop
 

@@ -220,14 +220,26 @@ export const awaitHomeAvailable = Effect.fn("DesktopHomeOwner.awaitHomeAvailable
   return true;
 });
 
-export const homeOwnedMessage = (owner: Option.Option<HomeOwner>): string =>
-  Option.match(owner, {
-    onNone: () =>
-      m(
+/**
+ * For a home whose owner is unknown. `baseDir` is the Nolu home itself (not its `userdata`), or null
+ * when the backend's home is not known here, as for a WSL distro without an absolute NOLU_HOME.
+ */
+export const unknownHomeOwnerMessage = (baseDir: string | null): string =>
+  baseDir === null
+    ? m(
         msg(
           "Another Nolu AI server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `nolu update`. If the older launcher cannot update, run `nolu service uninstall` and optionally reinstall with `nolu service install` from a current CLI. Use `node apps/server/dist/bin.mjs` if `nolu` is missing or outdated, and pass `--base-dir` with the service's Nolu home to each command. Then reopen Nolu AI. You can also set a separate NOLU_HOME and pair with the running server.",
         ),
-      ),
+      )
+    : m(
+        msg`Another Nolu AI server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try \`nolu update\`. If the older launcher cannot update, run \`nolu service uninstall\` and optionally reinstall with \`nolu service install\` from a current CLI. Use \`npx t3@latest\` if \`t3\` is missing or outdated, and pass \`${{ flag: `--base-dir "${baseDir}"` }}\` to each command. Then reopen Nolu AI. You can also set a separate NOLU_HOME and pair with the running server.`,
+      );
+
+/** `baseDir` is the Nolu home itself, not its `userdata` state directory. */
+export const homeOwnedMessage = (owner: Option.Option<HomeOwner>, baseDir: string): string => {
+  const uninstallCommand = `nolu service uninstall --base-dir "${baseDir}"`;
+  return Option.match(owner, {
+    onNone: () => unknownHomeOwnerMessage(baseDir),
     onSome: (owner) => {
       const variables = {
         pid: String(owner.pid),
@@ -237,10 +249,10 @@ export const homeOwnedMessage = (owner: Option.Option<HomeOwner>): string =>
       if (owner.serviceManaged) {
         return owner.serverVersion
           ? m(
-              msg`The Nolu AI background service is using this Nolu home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}, version ${{ version: variables.version }}). Stop it with \`nolu service uninstall\`, passing \`--base-dir\` with this Nolu home, and reopen Nolu AI. You can also set a separate NOLU_HOME and pair with the running server.`,
+              msg`The Nolu AI background service is using this Nolu home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}, version ${{ version: variables.version }}). Stop it with \`${{ command: uninstallCommand }}\` and reopen Nolu AI. You can also set a separate NOLU_HOME and pair with the running server.`,
             )
           : m(
-              msg`The Nolu AI background service is using this Nolu home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}). Stop it with \`nolu service uninstall\`, passing \`--base-dir\` with this Nolu home, and reopen Nolu AI. You can also set a separate NOLU_HOME and pair with the running server.`,
+              msg`The Nolu AI background service is using this Nolu home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}). Stop it with \`${{ command: uninstallCommand }}\` and reopen Nolu AI. You can also set a separate NOLU_HOME and pair with the running server.`,
             );
       }
       return owner.serverVersion
@@ -252,3 +264,4 @@ export const homeOwnedMessage = (owner: Option.Option<HomeOwner>): string =>
           );
     },
   });
+};

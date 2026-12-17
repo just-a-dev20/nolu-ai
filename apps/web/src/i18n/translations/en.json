@@ -1347,6 +1347,46 @@
       }
     ]
   ],
+  "d5df0865a303c612": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Wrote ", ["count"], " Nolu feedback report"],
+        "other": ["Wrote ", ["count"], " Nolu feedback reports"]
+      }
+    ]
+  ],
+  "b186eba20d3599ad": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to write ", ["count"], " Nolu feedback report"],
+        "other": ["Tried to write ", ["count"], " Nolu feedback reports"]
+      }
+    ]
+  ],
+  "fc6ed8afef1ee5ee": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Searched Nolu tools ", ["count"], " time"],
+        "other": ["Searched Nolu tools ", ["count"], " times"]
+      }
+    ]
+  ],
+  "2c82fcd3e9567d3d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to search Nolu tools ", ["count"], " time"],
+        "other": ["Tried to search Nolu tools ", ["count"], " times"]
+      }
+    ]
+  ],
   "8c1d2bab52241228": [
     [
       "count",
@@ -2677,7 +2717,6 @@
   "fa8574804caba656": ["Sleeping at ", ["step"]],
   "2f83677044ff3a39": ["Queued for ", ["pool"]],
   "9857884318f5d36c": ["Runs ", ["run"]],
-  "b587ba15d20394a8": [["count"], " runs under way"],
   "6826ad7049c1da32": "Waiting",
   "3f4c4394275ba960": ["Waiting for ", ["step"]],
   "96e261ec462ae465": "Finished",
@@ -3502,6 +3541,7 @@
     "."
   ],
   "bea831d808c58a30": "Server update failed:",
+  "9cbb2d0b5f5674c4": "Nolu AI tools",
   "7d58eea9b7b3617b": "Could not synchronize environment data.",
   "1f18ce565b54190e": [
     [
@@ -4012,7 +4052,6 @@
     ]
   ],
   "55be5bf2ac6ed38e": [["first"], " and ", ["second"]],
-  "b3b574a4fc90cc14": [["items"], ", and ", ["last"]],
   "645318050ff9cf71": "Thought",
   "fa44b4c161a9e427": ["Thought (×", ["count"], ")"],
   "db156f54150910d9": [
@@ -5615,6 +5654,34 @@
         "inProgress": "Sending a message",
         "other": "Sending a message",
         "stopped": "Stopped sending a message"
+      }
+    ]
+  ],
+  "dcb3072733e91cda": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Wrote Nolu feedback",
+        "declined": "Declined to write Nolu feedback",
+        "failed": "Failed to write Nolu feedback",
+        "inProgress": "Writing Nolu feedback",
+        "other": "Writing Nolu feedback",
+        "stopped": "Stopped writing Nolu feedback"
+      }
+    ]
+  ],
+  "4fba3162a1e08b34": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Searched Nolu tools",
+        "declined": "Declined to search Nolu tools",
+        "failed": "Failed to search Nolu tools",
+        "inProgress": "Searching Nolu tools",
+        "other": "Searching Nolu tools",
+        "stopped": "Stopped searching Nolu tools"
       }
     ]
   ],
@@ -8909,7 +8976,6 @@
   "8df2dbefb38f01e9": "Setting not saved",
   "98fbae839ccbf26f": ["Could not save on ", ["label"], ": ", ["error"]],
   "b17960a16cc445b4": "The save failed. Try reconnecting and saving again.",
-  "917a4fde1c0f4874": "Update older servers to save this setting.",
   "80d6f348b2263cd0": "Setting saved on some environments",
   "e75521c17d51ef09": ["Saved on ", ["environments"], "."],
   "5ddd22b70b76ed3e": "Open in side panel",
@@ -9542,7 +9608,6 @@
   "c186a804cc67f057": "Open approval",
   "f7a70ef48552c98f": "Open question",
   "b90e87f4b7125237": "Details",
-  "16dc67f5429d8bae": "Background work",
   "cd4d7b3556bc9fdf": "The pasted image has not finished copying. Paste again in a moment.",
   "3a630343c380cc91": "Terminal output can't be added to a question answer.",
   "f18898795b277134": "Answer or dismiss the question first, then add it to chat.",
@@ -10699,7 +10764,6 @@
       }
     ]
   ],
-  "84abaaf04253aea5": "Work waits for a free CPU or for the disk, so agents run slowly.",
   "74e11fa4858279e7": "Memory",
   "1c528b5b00db717f": [["available"], " available"],
   "2a38ecc77815d9a8": "Agents keep waiting while the system frees up memory.",
@@ -18361,7 +18425,11 @@
   "42275d1a61821af9": [
     "Install Lumo Code on this environment. You can also sign in with",
     " ",
-    { "t": "code", "i": 1, "c": "lumo login" },
+    {
+      "t": "code",
+      "i": 1,
+      "c": "lumo login"
+    },
     "."
   ],
   "663df6ba60de573b": "Open docs",
@@ -21089,7 +21157,6 @@
   "c8d5543577ecec87": "Reset thread title instructions to default",
   "4a1a459e284d0d3e": "Keep titles to a few words. Lead with the main subject.",
   "66029954dc3532cb": "MCP servers",
-  "c5f83d20a9dc96d6": "MCP servers apply to the whole environment. Select All projects to change them.",
   "969c6dfdfacd5f51": "Needs attention",
   "7acaee18e3a7470e": [["provider"], " needs a sign-in"],
   "30a9a76e5bc07697": ["Failed to start in ", ["provider"]],
@@ -21800,8 +21867,6 @@
     ["free"],
     " left where Nolu AI keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need."
   ],
-  "79c1175191d93fb9": "Work waits for a free CPU most of the time, so agents and builds run slowly.",
-  "a6932d527b6e3772": "Work waits on disk reads and writes most of the time, so agents run slowly.",
   "3bcac46e6636e88c": [
     [
       "count",
@@ -23288,5 +23353,139 @@
   "8a7fde7c3ead39fc": "Review guide ready",
   "6d7f7e9d1c304fbf": "Review guide failed",
   "3c0251c48f1b09b1": "Open guide",
-  "f105ebba00bd4f07": "Could not start a review guide"
+  "f105ebba00bd4f07": "Could not start a review guide",
+  "9be4e622660e62f6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " run under way"],
+        "other": [["count"], " runs under way"]
+      }
+    ]
+  ],
+  "4794fd5ae2302a97": [["count"], " always allowed"],
+  "c28f422543af48ca": "Always allow in this project",
+  "5ef0f0c490befdec": ["Declined · ", ["label"]],
+  "dd7a0e610bf902ea": ["Stopped · ", ["label"]],
+  "9853fc48123a72bc": ["Failed · ", ["label"]],
+  "07376fb60aafbb40": ["Declined · ", ["path"]],
+  "fab434b13ad60559": ["Stopped · ", ["path"]],
+  "ab679a5ba95bf9b2": ["Failed to create ", ["label"]],
+  "ff98175d9ea0ed3b": ["Failed to edit ", ["label"]],
+  "2c35be7a859941f0": ["Creating ", ["label"]],
+  "f438fadd0a448d3c": ["Hide Terminal (", ["shortcut"], ")"],
+  "e78f574e0e98f656": "Hide Terminal",
+  "d95c0ec500affcbd": "Hide",
+  "a3a757da09429992": "Background work",
+  "0f8f5455c3cd666f": ["Created ", ["label"]],
+  "e33b2780c2056117": ["Edited ", ["label"]],
+  "fa7de5b27d4622aa": "Open in new tab",
+  "414c9ade40857df8": "Number",
+  "b81f5fc9003057ee": "Thread: Previous Turn",
+  "173fd40dfa216f55": "Thread: Next Turn",
+  "30d79ff11cedf981": "Thread: Toggle Read/Unread",
+  "43ce31475247915b": "Automatically update provider CLIs",
+  "f1dda22dd1fee9bf": "Install newer provider CLIs when no agent is working. Needs provider update checks; pinned or manually installed CLIs are left alone.",
+  "1ed037385c0ab77b": "This project's servers",
+  "c05d6d0dace18dc4": "Only agents working in this project get these.",
+  "a9a28873cfcc18bd": "These servers apply to the whole environment. Select All projects to change them.",
+  "87fb3f6be3f8e816": ["Revoke approval for ", ["tool"]],
+  "2c61b7165fa9c4bb": "Uses the headers set here. Every agent in this project gets it.",
+  "c81395b5770debd2": "Needs no sign-in. Every agent in this project gets it.",
+  "929573e3cfc82ae9": "Only one model can be downloaded or changed at a time. Wait for the current one to finish, then try again.",
+  "5941295d99a5750d": [["count"], " machines have disk I/O waits"],
+  "761dcc4ab9495a43": "Disk I/O waits",
+  "7a223883fd320bba": ["Disk I/O waits on ", ["name"]],
+  "a2ef71d438eccb33": "Some tasks are waiting for a free CPU.",
+  "17fa2f20e4ca5c3f": "Some tasks are waiting for disk reads or writes.",
+  "1e8399e4f616e26d": "Disk I/O",
+  "e8b1eff0331c7115": "High wait time",
+  "4c87b38125336ea7": "Elevated wait time",
+  "b4ed5e8267765416": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Set a Home Screen widget ", ["count"], " time"],
+        "other": ["Set Home Screen widgets ", ["count"], " times"]
+      }
+    ]
+  ],
+  "47aa325158f38dbc": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to set a Home Screen widget ", ["count"], " time"],
+        "other": ["Tried to set Home Screen widgets ", ["count"], " times"]
+      }
+    ]
+  ],
+  "b987a78de71290c0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Listed Home Screen widgets ", ["count"], " time"],
+        "other": ["Listed Home Screen widgets ", ["count"], " times"]
+      }
+    ]
+  ],
+  "a08fea400d088350": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to list Home Screen widgets ", ["count"], " time"],
+        "other": ["Tried to list Home Screen widgets ", ["count"], " times"]
+      }
+    ]
+  ],
+  "08021c171417a26b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Deleted a Home Screen widget ", ["count"], " time"],
+        "other": ["Deleted Home Screen widgets ", ["count"], " times"]
+      }
+    ]
+  ],
+  "e80093ecda79faa5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to delete a Home Screen widget ", ["count"], " time"],
+        "other": ["Tried to delete Home Screen widgets ", ["count"], " times"]
+      }
+    ]
+  ],
+  "c9dfe145a351c5d0": "Home Screen widget",
+  "b583cf5dd20b2abc": "Home Screen widgets aren't supported on this platform. The next version of the Nolu AI phone app can add this widget.",
+  "a0a40e4f3b7652dd": [["label"], " entries"],
+  "6bfbb7478e35f0f6": "dictionary",
+  "08af79b31299d04c": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " ",
+        "via",
+        " ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
+  ],
+  "1d39176684bf17b3": "Couldn't insert skill instructions. Choose a complete, readable local skill file.",
+  "215ec8bfe5df602c": "Still inserting skill instructions into this message.",
+  "3f03e263cdc77407": "Send again once they appear in the draft."
 }

@@ -29,16 +29,6 @@
     " を利用できます。修正が含まれている可能性があります。"
   ],
   "72dea87608e4858d": [["version"], " に更新"],
-  "c0f33d914891af07": [
-    ["version"],
-    " をダウンロードしています。ダウンロードが完了すると Nolu AI が再起動します。"
-  ],
-  "6e7d0d0c5f7bd8bf": [
-    ["version"],
-    " をダウンロードしています (",
-    ["percent"],
-    "%)。ダウンロードが完了すると Nolu AI が再起動します。"
-  ],
   "542df728e6d87def": "リリースページで更新を確認してください。",
   "c53bda742e62e95f": "リリースを開く",
   "d0fc56cab02b4202": "組織の管理ポリシーにより Nolu AI の起動が停止されました。以下の詳細を IT 管理者に送ってください。",
@@ -59,21 +49,30 @@
   "1d2cdba7f33a334f": "WSL バックエンドを起動できませんでした",
   "3761c767886fe10b": "Nolu AI を開けるように Windows バックエンドに切り替えます。WSL ディストリビューションを修正したら、設定 > 共有とアクセスで WSL バックエンドを再度有効にしてください。",
   "6d8b3eafb65735e7": "バックグラウンドサービスなどの別の Nolu AI サーバーがこのデータディレクトリを使用しているか、古いバックグラウンドサービスがこのディレクトリ用に設定されています。そのサーバーを停止するか、`nolu update` を試してください。古いランチャーが更新できない場合は、`nolu service uninstall` を実行し、必要に応じて最新の CLI から `nolu service install` で再インストールしてください。`nolu` がない、または古い場合は `node apps/server/dist/bin.mjs` を使い、各コマンドにサービスの Nolu ホームを指定した `--base-dir` を渡してください。その後、Nolu AI を開き直してください。別の NOLU_HOME を設定して、実行中のサーバーとペアリングすることもできます。",
-  "1e5a0777880fdd65": [
+  "56c79c6dc3fc3842": [
+    "Another Nolu AI server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `nolu update`. If the older launcher cannot update, run `nolu service uninstall` and optionally reinstall with `nolu service install` from a current CLI. Use `npx t3@latest` if `t3` is missing or outdated, and pass `",
+    ["flag"],
+    "` to each command. Then reopen Nolu AI. You can also set a separate NOLU_HOME and pair with the running server."
+  ],
+  "579aeb248dc10d69": [
     "Nolu AI のバックグラウンドサービスがこの Nolu ホームを使用しています (PID ",
     ["pid"],
     "、ポート ",
     ["port"],
     "、バージョン ",
     ["version"],
-    ")。この Nolu ホームを指定した `--base-dir` を付けて `nolu service uninstall` で停止し、Nolu AI を開き直してください。別の NOLU_HOME を設定して、実行中のサーバーとペアリングすることもできます。"
+    ")。`",
+    ["command"],
+    "` で停止し、Nolu AI を開き直してください。別の NOLU_HOME を設定して、実行中のサーバーとペアリングすることもできます。"
   ],
-  "fabd230578a2d081": [
+  "171eb5de1539ac30": [
     "Nolu AI のバックグラウンドサービスがこの Nolu ホームを使用しています (PID ",
     ["pid"],
     "、ポート ",
     ["port"],
-    ")。この Nolu ホームを指定した `--base-dir` を付けて `nolu service uninstall` で停止し、Nolu AI を開き直してください。別の NOLU_HOME を設定して、実行中のサーバーとペアリングすることもできます。"
+    ")。`",
+    ["command"],
+    "` で停止し、Nolu AI を開き直してください。別の NOLU_HOME を設定して、実行中のサーバーとペアリングすることもできます。"
   ],
   "90e21e1f52c718c9": [
     "別の Nolu AI サーバー (`nolu serve` や SSH 経由で起動したものなど) がこの Nolu ホームを使用しています (PID ",
@@ -239,5 +238,7 @@
   "699e785bd8e7ccee": "メールアドレスをコピー",
   "7b82ecc522028dbb": "画像をコピー",
   "a99041bf11de0677": "デスクトップの構成",
-  "4188ef53a7b02ef1": "画像"
+  "4188ef53a7b02ef1": "画像",
+  "6c20f0e321c37953": [["version"], " をダウンロードしています。"],
+  "c94fd55a1205c79a": [["version"], " をダウンロードしています (", ["percent"], "%)。"]
 }
