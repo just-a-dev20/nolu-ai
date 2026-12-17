@@ -37,7 +37,7 @@
   "devDependencies": {
     "@effect/vitest": "catalog:",
     "@types/node": "catalog:",
-    "acorn": "8.16.0",
+    "acorn": "8.19.2",
     "cross-env": "^10.1.0",
     "electron-builder": "26.16.1",
     "gt": "12.0.0-samsara.21",
