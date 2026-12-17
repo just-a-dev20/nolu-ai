@@ -8,7 +8,9 @@ import {
   type OrchestrationV2ThreadProjection,
   type RunId,
   OrchestratorMcpFailure,
+  type OrchestrationV2AppThread,
   type OrchestrationV2Command,
+  type PersonalThreadProfile,
 } from "@t3tools/contracts";
 import { INDEFINITE_SNOOZE_UNTIL } from "@t3tools/contracts/settings";
 import * as Effect from "effect/Effect";
@@ -176,6 +178,46 @@ const required = <A>(value: A | undefined, name: string) =>
         }),
       )
     : Effect.succeed(value);
+/** A personal thread's profile with the given fields changed, under the rules the app's profile form keeps. */
+const editedProfile = Effect.fn("mcp.editedProfile")(function* (
+  thread: OrchestrationV2AppThread,
+  edit:
+    | {
+        readonly instructions?: string | undefined;
+        readonly memory?: string | undefined;
+        readonly allowMemoryUpdates?: boolean | undefined;
+      }
+    | undefined,
+) {
+  if (edit === undefined) return undefined;
+  if (thread.personal === undefined)
+    return yield* new OrchestratorMcpFailure({
+      code: "invalid_request",
+      message: "Only a personal chat or assistant has a profile.",
+    });
+  // Its own agent only adds notes, with t3_thread_update 'remember', and only when the user allows it.
+  const scope = yield* McpInvocationContext.McpInvocationContext;
+  if (scope.thread?.threadId === thread.id)
+    return yield* new OrchestratorMcpFailure({
+      code: "capability_denied",
+      message:
+        "A conversation cannot edit its own profile. Save a note with t3_thread_update action 'remember' if memory updates are on.",
+    });
+  const personal: PersonalThreadProfile = {
+    ...thread.personal,
+    ...(edit.instructions === undefined ? {} : { instructions: edit.instructions.trim() }),
+    ...(edit.memory === undefined ? {} : { memory: edit.memory.trim() }),
+    ...(edit.allowMemoryUpdates === undefined
+      ? {}
+      : { allowMemoryUpdates: edit.allowMemoryUpdates }),
+  };
+  if (personal.kind === "dot" && personal.instructions === "")
+    return yield* new OrchestratorMcpFailure({
+      code: "invalid_request",
+      message: "An assistant needs instructions.",
+    });
+  return personal;
+});
 const writesThread = <P extends { readonly threadId?: ThreadId | undefined }, A, E, R>(
   handle: (params: P) => Effect.Effect<A, E, R>,
 ) => McpToolAccess.writesThreads((params: P) => [params.threadId], handle);
@@ -309,7 +351,7 @@ export const layer = McpToolAccess.toLayer(ThreadToolkit, {
     ),
   ),
   t3_thread_configure: McpToolAccess.either(
-    (input) => input.modelSelection === undefined,
+    (input) => input.modelSelection === undefined && input.personal === undefined,
     McpToolAccess.reads((input) =>
       Effect.gen(function* () {
         const {
@@ -320,33 +362,52 @@ export const layer = McpToolAccess.toLayer(ThreadToolkit, {
           modelSelection: thread.modelSelection,
           runtimeMode: thread.runtimeMode,
           interactionMode: thread.interactionMode,
+          ...(thread.personal === undefined ? {} : { personal: thread.personal }),
         };
       }),
     ),
     writesThread((input) =>
       Effect.gen(function* () {
-        const modelSelection = yield* required(input.modelSelection, "modelSelection");
         const {
           threads,
           projection: { thread },
         } = yield* readThread(input.threadId);
-        const providers = yield* (yield* ProviderRegistry.ProviderRegistry).getProviders;
-        yield* refuseAgentModePick({
-          callerRuntimeMode: (yield* readCaller()).limits.runtimeMode,
-          picked: modelSelection.options,
-          descriptors: providerOptionDescriptors(
-            providers.find((provider) => provider.instanceId === modelSelection.instanceId),
-          ),
-          held:
-            thread.modelSelection.instanceId === modelSelection.instanceId
-              ? thread.modelSelection.options
-              : undefined,
-        });
-        const type = modelSelectionCommandType(thread.providerInstanceId, modelSelection);
-        const result = yield* threads
-          .dispatch({ type, threadId: thread.id, commandId: yield* newCommandId(), modelSelection })
-          .pipe(Effect.mapError(dispatchFailure));
-        return { sequence: result.sequence };
+        const { modelSelection, personal: profile } = input;
+        if (modelSelection !== undefined) {
+          const providers = yield* (yield* ProviderRegistry.ProviderRegistry).getProviders;
+          yield* refuseAgentModePick({
+            callerRuntimeMode: (yield* readCaller()).limits.runtimeMode,
+            picked: modelSelection.options,
+            descriptors: providerOptionDescriptors(
+              providers.find((provider) => provider.instanceId === modelSelection.instanceId),
+            ),
+            held:
+              thread.modelSelection.instanceId === modelSelection.instanceId
+                ? thread.modelSelection.options
+                : undefined,
+          });
+        }
+        const personal = yield* editedProfile(thread, profile);
+        let sequence = 0;
+        if (personal !== undefined)
+          sequence = (yield* threads
+            .dispatch({
+              type: "thread.metadata.update",
+              threadId: thread.id,
+              commandId: yield* newCommandId(),
+              personal,
+            })
+            .pipe(Effect.mapError(dispatchFailure))).sequence;
+        if (modelSelection !== undefined)
+          sequence = (yield* threads
+            .dispatch({
+              type: modelSelectionCommandType(thread.providerInstanceId, modelSelection),
+              threadId: thread.id,
+              commandId: yield* newCommandId(),
+              modelSelection,
+            })
+            .pipe(Effect.mapError(dispatchFailure))).sequence;
+        return { sequence };
       }),
     ),
   ),

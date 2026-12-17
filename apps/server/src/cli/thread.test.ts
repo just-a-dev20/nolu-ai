@@ -834,6 +834,78 @@ it.effect("configure sets the model, then prints what the thread now uses", () =
   ),
 );
 
+it.effect("assistant and chat send a profile, and configure edits only the fields given", () =>
+  Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-thread-personal-" });
+    yield* persistServerRuntimeState({
+      path: path.join(baseDir, "userdata", "server-runtime.json"),
+      state: yield* makePersistedServerRuntimeState({
+        config: { host: "127.0.0.1", devUrl: undefined },
+        port: 3_773,
+      }),
+    });
+    const calls: Array<readonly [string, unknown]> = [];
+    const session = provideToolSession((tool, args) => {
+      calls.push([tool, args]);
+      if (tool === "t3_thread_launch")
+        return Effect.succeed({
+          structuredContent: { threadId, projectId: "scratch", runId: null },
+        });
+      if (tool !== "t3_thread_configure") return Effect.die(`unexpected ${tool} call`);
+      return Effect.succeed({
+        structuredContent:
+          "personal" in (args as object)
+            ? { sequence: 4 }
+            : {
+                threadId,
+                modelSelection: { instanceId: "codex", model: "gpt-5.5" },
+                runtimeMode: "approval-required",
+                interactionMode: "default",
+              },
+      });
+    });
+    const run = (args: ReadonlyArray<string>) =>
+      Command.runWith(threadCommand, { version: "0.0.0" })([...args, "--base-dir", baseDir]).pipe(
+        session,
+      );
+
+    yield* run(["assistant", "Inbox", "--instructions", "Triage my inbox.", "--memory-updates"]);
+    yield* run(["chat", "What is due today?"]);
+    yield* run(["configure", threadId, "--memory", "Likes tea.", "--no-memory-updates"]);
+
+    assert.deepStrictEqual(calls, [
+      [
+        "t3_thread_launch",
+        {
+          personal: { kind: "dot", instructions: "Triage my inbox.", allowMemoryUpdates: true },
+          title: "Inbox",
+        },
+      ],
+      [
+        "t3_thread_launch",
+        { personal: { kind: "chat" }, title: "What is due today?", message: "What is due today?" },
+      ],
+      [
+        "t3_thread_configure",
+        { threadId, personal: { memory: "Likes tea.", allowMemoryUpdates: false } },
+      ],
+      ["t3_thread_configure", { threadId }],
+    ]);
+  }).pipe(
+    Effect.scoped,
+    Effect.provide(
+      Layer.mergeAll(
+        NodeServices.layer,
+        NodeCrypto.layer,
+        NetService.layer,
+        ConfigProvider.layer(ConfigProvider.fromEnv({ env: { T3CODE_PORT: "3773" } })),
+      ),
+    ),
+  ),
+);
+
 it.effect("show counts the replacement reply even when a withdrawn draft sorts last", () =>
   Effect.gen(function* () {
     const message = { type: "assistant_message", status: "completed", text: "" };

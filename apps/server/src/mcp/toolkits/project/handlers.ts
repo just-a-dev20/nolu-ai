@@ -332,7 +332,11 @@ const notifyWhenLaunchEnds = Effect.fn("mcp.notifyWhenLaunchEnds")(
 );
 
 const launchesThread = McpToolAccess.startsThreads(
-  (input: Tool.Parameters<typeof ProjectToolkit.tools.t3_thread_launch>) => input,
+  // A personal thread starts asking for approval, as one the app makes does.
+  (input: Tool.Parameters<typeof ProjectToolkit.tools.t3_thread_launch>) =>
+    input.personal === undefined
+      ? input
+      : { ...input, runtimeMode: input.runtimeMode ?? "approval-required" },
   (input, { runtimeMode, interactionMode, linkOrigin }) =>
     Effect.gen(function* () {
       const scope = yield* McpInvocationContext.McpInvocationContext;
@@ -370,28 +374,39 @@ const launchesThread = McpToolAccess.startsThreads(
           code: "invalid_request",
           message: "A new thread accepts only pending attachment uploads.",
         });
-      if (
-        input.scratch === true &&
-        (input.projectId !== undefined || input.workspaceStrategy !== undefined)
-      )
+      // A personal chat or assistant lives in its own Scratch folder, as the app makes it.
+      const scratch = input.scratch === true || input.personal !== undefined;
+      if (scratch && (input.projectId !== undefined || input.workspaceStrategy !== undefined))
         return yield* new OrchestratorMcpFailure({
           code: "invalid_request",
-          message:
-            "scratch:true picks its own project and folder; omit projectId and workspaceStrategy.",
+          message: `${input.personal === undefined ? "scratch:true" : "A personal thread"} picks its own project and folder; omit projectId and workspaceStrategy.`,
         });
-      const projectId =
-        input.scratch === true
-          ? (yield* ManagedProjectFolders.ManagedProjectFolders.pipe(
-              Effect.flatMap((folders) => folders.ensureScratchProject),
-              Effect.mapError(
-                (error) =>
-                  new OrchestratorMcpFailure({
-                    code: "orchestration_error",
-                    message: error.message,
-                  }),
-              ),
-            )).projectId
-          : yield* resolveProjectId(context, input.projectId);
+      const personal =
+        input.personal === undefined
+          ? undefined
+          : {
+              kind: input.personal.kind,
+              instructions: input.personal.instructions?.trim() ?? "",
+              memory: input.personal.memory?.trim() ?? "",
+              allowMemoryUpdates: input.personal.allowMemoryUpdates === true,
+            };
+      if (personal?.kind === "dot" && personal.instructions === "")
+        return yield* new OrchestratorMcpFailure({
+          code: "invalid_request",
+          message: "An assistant needs instructions. No thread was created.",
+        });
+      const projectId = scratch
+        ? (yield* ManagedProjectFolders.ManagedProjectFolders.pipe(
+            Effect.flatMap((folders) => folders.ensureScratchProject),
+            Effect.mapError(
+              (error) =>
+                new OrchestratorMcpFailure({
+                  code: "orchestration_error",
+                  message: error.message,
+                }),
+            ),
+          )).projectId
+        : yield* resolveProjectId(context, input.projectId);
       // A retry of an accepted launch replays it: it keeps the model it started
       // with and skips the checks only a new launch needs, which the project
       // may no longer pass, such as a base branch deleted since.
@@ -552,6 +567,7 @@ const launchesThread = McpToolAccess.startsThreads(
       const requestedStrategy =
         workspaceStrategy === undefined &&
         caller === undefined &&
+        personal === undefined &&
         project !== undefined &&
         projectSettings !== undefined &&
         (projectSettings.defaultThreadEnvMode ??
@@ -585,12 +601,14 @@ const launchesThread = McpToolAccess.startsThreads(
         );
       // A caller outside a thread has nothing to inherit, so it starts with the
       // project's effective defaults, as the composer does. Its mode stays
-      // within the ceiling it was approved with.
-      const projectDefaults = caller === undefined ? projectSettings : undefined;
+      // within the ceiling it was approved with. A personal thread takes
+      // Scratch's default model, as the app's does, and its own mode.
+      const projectDefaults =
+        caller === undefined || personal !== undefined ? projectSettings : undefined;
       const modelSelection =
         launchedModel ??
         validatedModelSelection ??
-        caller?.modelSelection ??
+        (personal === undefined ? caller?.modelSelection : undefined) ??
         (projectDefaults
           ? resolveNewThreadModelSelection({
               defaultSelection: projectDefaults.defaultModelSelection,
@@ -603,6 +621,7 @@ const launchesThread = McpToolAccess.startsThreads(
               now: DateTime.toEpochMillis(yield* DateTime.now),
             }).selection
           : null) ??
+        caller?.modelSelection ??
         undefined;
       if (modelSelection === undefined)
         return yield* new OrchestratorMcpFailure({
@@ -611,7 +630,7 @@ const launchesThread = McpToolAccess.startsThreads(
             "Pass modelSelection: the project has no default model. orchestrator_capabilities lists providers and models.",
         });
       let startedRuntimeMode =
-        projectDefaults !== undefined && input.runtimeMode === undefined
+        projectDefaults !== undefined && input.runtimeMode === undefined && personal === undefined
           ? yield* resolveRuntimeMode(runtimeMode, projectDefaults.defaultRuntimeMode).pipe(
               Effect.orElseSucceed(() => runtimeMode),
             )
@@ -630,6 +649,7 @@ const launchesThread = McpToolAccess.startsThreads(
         threadId,
         projectId,
         title: firstLineTitle(input.title) ?? input.title,
+        ...(personal === undefined ? {} : { personal }),
         ...(input.generateTitle === undefined ? {} : { generateTitle: input.generateTitle }),
         ...(input.generateTitle === true ? {} : { titleRenamed: true }),
         modelSelection,
@@ -691,7 +711,8 @@ const launchesThread = McpToolAccess.startsThreads(
       const run = result.projection.runs.find((run) => run.userMessageId === messageId);
       // A retry leaves the thread's group to the user. One that raced the first call only
       // shows as resumed.
-      if (caller !== undefined && !replaying && !result.resumed)
+      // A personal thread belongs on its own page, like one the app makes, not in the caller's group.
+      if (caller !== undefined && !replaying && !result.resumed && personal === undefined)
         yield* SpawnGroup.groupSpawnedThread(scope, context.threads, caller.id, (group) =>
           SpawnGroup.joinSpawnGroup(context.threads, thread.id, group),
         );
@@ -739,6 +760,7 @@ export const layer = McpToolAccess.toLayer(ProjectToolkit, {
         if (
           caller === undefined ||
           Option.isNone(forwarding) ||
+          input.personal !== undefined ||
           input.delegatedFrom !== undefined ||
           input.workflowRun !== undefined
         )

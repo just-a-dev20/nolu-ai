@@ -22,6 +22,7 @@ import {
   NonNegativeInt,
   PositiveInt,
   ProjectId,
+  PersonalThreadProfile,
   clampedPositiveInt,
 } from "@t3tools/contracts";
 import * as SecureRandom from "effect/crypto/SecureRandom";
@@ -173,15 +174,25 @@ const threadConfiguration = Schema.Struct({
   modelSelection: ModelSelection,
   runtimeMode: RuntimeMode,
   interactionMode: ProviderInteractionMode,
+  personal: Schema.optional(PersonalThreadProfile),
 });
 const ThreadConfigureTool = Tool.make("t3_thread_configure", {
   ...commandTool,
   description:
-    "Read a thread's provider, model, and modes, or set its provider, model, and options with `modelSelection`. Omit `threadId` for this thread. Permission modes stay. Values from `orchestrator_capabilities`.",
+    "Read a thread's provider, model, modes, and personal profile, or set its provider, model, and options with `modelSelection`. Omit `threadId` for this thread. Permission modes stay. Values from `orchestrator_capabilities`.",
   parameters: Schema.Struct({
     environmentId: OrchestratorMcpEnvironmentTarget,
     threadId: Schema.optional(ThreadId),
     modelSelection: Schema.optional(OrchestratorMcpModelSelection),
+    personal: Schema.optional(
+      Schema.Struct({
+        instructions: Schema.optional(PersonalThreadProfile.fields.instructions),
+        memory: Schema.optional(PersonalThreadProfile.fields.memory),
+        allowMemoryUpdates: Schema.optional(Schema.Boolean),
+      }).annotate({
+        description: "Another chat's or assistant's profile. Omitted fields stay.",
+      }),
+    ),
   }),
   success: Schema.Union([threadConfiguration, OrchestrationV2DispatchCommandResult]),
   dependencies: [...commandTool.dependencies, ProviderRegistry.ProviderRegistry],

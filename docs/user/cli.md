@@ -27,11 +27,11 @@ See [Install Nolu AI](./install.md#command-line) for a source build and shell al
 
 ## Threads, projects, and workflows
 
-| Command         | Description                                                                                                                                                                                                                |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `nolu thread`   | Script threads on the host (`start`, `send`, `show`, `configure`, `list`; supports `--wait`, `--json`, `--worktree`, `--provider`, `--model`, `--option`). See [Host scripts](./outside-agents.md#host-scripts-t3-thread). |
-| `nolu project`  | Manage projects on the host (e.g. `nolu project add <path> --track <folder>`).                                                                                                                                             |
-| `nolu workflow` | Start and steer durable workflows (`start`, `list`, `show`, `resume`, `cancel`, `questions`, `signal`, `withdraw`, `hooks`, `store`). See [Workflows](./workflows.md).                                                     |
+| Command         | Description                                                                                                                                                                                                                                                            |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `nolu thread`   | Script threads, chats, and assistants on the host (`start`, `chat`, `assistant`, `send`, `show`, `configure`, `list`; supports `--wait`, `--json`, `--worktree`, `--provider`, `--model`, `--option`). See [Host scripts](./outside-agents.md#host-scripts-t3-thread). |
+| `nolu project`  | Manage projects on the host (e.g. `nolu project add <path> --track <folder>`).                                                                                                                                                                                         |
+| `nolu workflow` | Start and steer durable workflows (`start`, `list`, `show`, `resume`, `cancel`, `questions`, `signal`, `withdraw`, `hooks`, `store`). See [Workflows](./workflows.md).                                                                                                 |
 
 ## Environments, auth, themes, and policy
 

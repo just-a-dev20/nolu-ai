@@ -9,6 +9,7 @@ import {
   OrchestratorMcpThreadReadResult,
   OrchestratorMcpThreadSendResult,
   OrchestratorMcpThreadWaitResult,
+  PersonalThreadProfile,
   ProjectId,
   RunId,
   RuntimeRequestId,
@@ -1146,18 +1147,161 @@ const threadStartCommand = Command.make("start", {
             },
             ThreadLaunchResult,
           );
-          if (flags.wait && launched.runId !== null) {
-            if (!flags.json) yield* Console.error(`Thread ${launched.threadId}`);
-            return yield* finishRun(tools, {
-              threadId: launched.threadId,
-              runId: launched.runId,
-              json: flags.json,
-              followWakes: true,
-            });
-          }
-          yield* flags.json ? printJson(launched) : Console.log(launched.threadId);
+          return yield* reportLaunch(tools, launched, flags);
         }),
       );
+    }).pipe(reportThreadErrors),
+  ),
+);
+
+/** Prints a new thread's id, or with --wait, its first run's reply. */
+const reportLaunch = Effect.fn("cli.thread.reportLaunch")(function* (
+  tools: ThreadTools,
+  launched: typeof ThreadLaunchResult.Type,
+  flags: { readonly wait: boolean; readonly json: boolean },
+) {
+  if (flags.wait && launched.runId !== null) {
+    if (!flags.json) yield* Console.error(`Thread ${launched.threadId}`);
+    return yield* finishRun(tools, {
+      threadId: launched.threadId,
+      runId: launched.runId,
+      json: flags.json,
+      followWakes: true,
+    });
+  }
+  yield* flags.json ? printJson(launched) : Console.log(launched.threadId);
+});
+
+const instructionsFlag = Flag.String("instructions").pipe(
+  Flag.withDescription("What it should always know or do, up to 4000 characters."),
+  Flag.optional,
+);
+const memoryFlag = Flag.String("memory").pipe(
+  Flag.withDescription("What it remembers about you, up to 4000 characters."),
+  Flag.optional,
+);
+const memoryUpdatesFlag = Flag.Boolean("memory-updates").pipe(
+  Flag.withDescription(
+    "Let it save notes about you to its memory. --no-memory-updates turns that off.",
+  ),
+  Flag.optional,
+);
+const personalModelFlag = Flag.String("model").pipe(
+  Flag.withDescription("Model slug. Pass with --provider. Defaults to the default model."),
+  Flag.optional,
+);
+const optionalMessageArgument = messageArgument.pipe(Argument.optional);
+
+/** The profile fields given on the command line. */
+const profileFlags = (flags: {
+  readonly instructions: Option.Option<string>;
+  readonly memory: Option.Option<string>;
+  readonly memoryUpdates: Option.Option<boolean>;
+}) => ({
+  ...Option.match(flags.instructions, {
+    onNone: () => ({}),
+    onSome: (instructions) => ({ instructions }),
+  }),
+  ...Option.match(flags.memory, { onNone: () => ({}), onSome: (memory) => ({ memory }) }),
+  ...Option.match(flags.memoryUpdates, {
+    onNone: () => ({}),
+    onSome: (allowMemoryUpdates) => ({ allowMemoryUpdates }),
+  }),
+});
+
+/** Starts a chat or assistant the way the app does, in its own folder without a project. */
+const startPersonal = Effect.fn("cli.thread.startPersonal")(function* (
+  kind: PersonalThreadProfile["kind"],
+  title: Option.Option<string>,
+  flags: {
+    readonly baseDir: Option.Option<string>;
+    readonly message: Option.Option<string>;
+    readonly instructions: Option.Option<string>;
+    readonly memory: Option.Option<string>;
+    readonly memoryUpdates: Option.Option<boolean>;
+    readonly provider: Option.Option<string>;
+    readonly model: Option.Option<string>;
+    readonly option: ReadonlyArray<string>;
+    readonly wait: boolean;
+    readonly json: boolean;
+  },
+) {
+  const message = Option.isSome(flags.message)
+    ? yield* readMessageArgument(flags.message.value)
+    : undefined;
+  const modelSelection = yield* launchModelSelection(flags);
+  const launch =
+    message === undefined
+      ? { title: Option.getOrElse(title, () => "New chat"), generateTitle: false }
+      : launchTitle(title, message);
+  const decodedTitle = yield* decodeTitle(launch.title).pipe(
+    Effect.mapError((cause) => new ThreadUsageError({ detail: "The title is empty.", cause })),
+  );
+  yield* withThreadTools(
+    flags,
+    Effect.fn("cli.thread.startPersonal.launch")(function* (tools) {
+      const launched = yield* tools.call(
+        "t3_thread_launch",
+        {
+          personal: { kind, ...profileFlags(flags) },
+          title: decodedTitle,
+          ...(launch.generateTitle ? { generateTitle: true } : {}),
+          ...(message === undefined ? {} : { message }),
+          ...(modelSelection === undefined ? {} : { modelSelection }),
+        },
+        ThreadLaunchResult,
+      );
+      return yield* reportLaunch(tools, launched, flags);
+    }),
+  );
+});
+
+const threadChatCommand = Command.make("chat", {
+  ...projectLocationFlags,
+  message: optionalMessageArgument,
+  title: Flag.String("title").pipe(
+    Flag.withDescription("Chat title. Defaults to the message's first line, or New chat."),
+    Flag.optional,
+  ),
+  instructions: instructionsFlag,
+  memory: memoryFlag,
+  memoryUpdates: memoryUpdatesFlag,
+  provider: providerFlag,
+  model: personalModelFlag,
+  option: modelOptionFlag,
+  wait: waitFlag,
+  json: jsonFlag,
+}).pipe(
+  Command.withDescription(
+    "Start a personal chat, as Chats in the app does, and print its id. Without a message it waits for one.",
+  ),
+  Command.withHandler((flags) =>
+    startPersonal("chat", flags.title, flags).pipe(reportThreadErrors),
+  ),
+);
+
+const threadAssistantCommand = Command.make("assistant", {
+  ...projectLocationFlags,
+  name: Argument.String("name").pipe(Argument.withDescription("The assistant's name.")),
+  message: optionalMessageArgument,
+  instructions: Flag.String("instructions").pipe(
+    Flag.withDescription("The assistant's responsibility and how to work, up to 4000 characters."),
+  ),
+  memory: memoryFlag,
+  memoryUpdates: memoryUpdatesFlag,
+  provider: providerFlag,
+  model: personalModelFlag,
+  option: modelOptionFlag,
+  wait: waitFlag,
+  json: jsonFlag,
+}).pipe(
+  Command.withDescription(
+    "Create a personal assistant, as Assistants in the app does, and print its id. Schedule its check-ins in the app.",
+  ),
+  Command.withHandler((flags) =>
+    startPersonal("dot", Option.some(flags.name), {
+      ...flags,
+      instructions: Option.some(flags.instructions),
     }).pipe(reportThreadErrors),
   ),
 );
@@ -1381,7 +1525,11 @@ const threadShowCommand = Command.make("show", {
   ),
 );
 
-const ThreadConfiguration = Schema.Struct({ threadId: ThreadId, modelSelection: ModelSelection });
+const ThreadConfiguration = Schema.Struct({
+  threadId: ThreadId,
+  modelSelection: ModelSelection,
+  personal: Schema.optional(PersonalThreadProfile),
+});
 const ThreadConfigured = Schema.Struct({ sequence: NonNegativeInt });
 
 const threadConfigureCommand = Command.make("configure", {
@@ -1393,22 +1541,31 @@ const threadConfigureCommand = Command.make("configure", {
     Flag.optional,
   ),
   option: modelOptionFlag,
+  instructions: instructionsFlag,
+  memory: memoryFlag,
+  memoryUpdates: memoryUpdatesFlag,
   json: jsonFlag,
 }).pipe(
   Command.withDescription(
-    "Show a thread's provider, model, and options, or change them with --provider and --model.",
+    "Show a thread's provider, model, and options, and a chat's or assistant's profile. Change the model with --provider and --model, and the profile with --instructions, --memory, and --memory-updates.",
   ),
   Command.withHandler((flags) =>
     Effect.gen(function* () {
       const threadId = yield* decodeThreadId(flags.thread);
       const modelSelection = yield* launchModelSelection(flags);
+      const profile = profileFlags(flags);
+      const personal = Object.keys(profile).length === 0 ? undefined : profile;
       yield* withThreadTools(
         flags,
         Effect.fn("cli.thread.configure")(function* (tools) {
-          if (modelSelection !== undefined) {
+          if (modelSelection !== undefined || personal !== undefined) {
             yield* tools.call(
               "t3_thread_configure",
-              { threadId, modelSelection },
+              {
+                threadId,
+                ...(modelSelection === undefined ? {} : { modelSelection }),
+                ...(personal === undefined ? {} : { personal }),
+              },
               ThreadConfigured,
             );
           }
@@ -1427,6 +1584,15 @@ const threadConfigureCommand = Command.make("configure", {
               ...options.map((option) => `${option.id}=${option.value}`),
             ].join("  "),
           );
+          const shown = configuration.personal;
+          if (shown !== undefined) {
+            yield* Console.log(
+              `${shown.kind === "dot" ? "Assistant" : "Chat"}, memory updates ${shown.allowMemoryUpdates === true ? "on" : "off"}`,
+            );
+            if (shown.instructions !== "")
+              yield* Console.log(`\n[instructions]\n${shown.instructions}`);
+            if (shown.memory !== "") yield* Console.log(`\n[memory]\n${shown.memory}`);
+          }
         }),
       );
     }).pipe(reportThreadErrors),
@@ -1434,10 +1600,14 @@ const threadConfigureCommand = Command.make("configure", {
 );
 
 export const threadCommand = Command.make("thread").pipe(
-  Command.withDescription("Start, message, and read threads on the running server."),
+  Command.withDescription(
+    "Start, message, and read threads, chats, and assistants on the running server.",
+  ),
   Command.withSubcommands([
     threadListCommand,
     threadStartCommand,
+    threadChatCommand,
+    threadAssistantCommand,
     threadSendCommand,
     threadShowCommand,
     threadConfigureCommand,

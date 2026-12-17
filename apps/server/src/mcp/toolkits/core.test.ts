@@ -15,6 +15,7 @@ import {
   RunId,
   ScheduledTaskId,
   ThreadId,
+  type PersonalThreadProfile,
   TurnItemId,
   type OrchestrationV2DomainEvent,
   type OrchestrationV2ProjectedTurnItem,
@@ -113,6 +114,8 @@ interface CoreSupportOptions {
   readonly adapterRegistry?: Layer.Layer<ProviderAdapterRegistry.ProviderAdapterRegistryV2>;
   readonly prefix?: string;
   readonly seedThreads?: ReadonlyArray<OrchestrationV2ThreadShell>;
+  /** Seeded threads that are personal chats or assistants, by id. */
+  readonly seedPersonal?: Readonly<Record<string, PersonalThreadProfile>>;
   readonly wrapThreads?: (
     real: ThreadManagement.ThreadManagementService["Service"],
   ) => Partial<ThreadManagement.ThreadManagementService["Service"]>;
@@ -121,7 +124,10 @@ interface CoreSupportOptions {
   ) => Partial<ScheduledTaskService.ScheduledTaskService["Service"]>;
 }
 
-const seedThreadsLayer = (shells: ReadonlyArray<OrchestrationV2ThreadShell>) =>
+const seedThreadsLayer = (
+  shells: ReadonlyArray<OrchestrationV2ThreadShell>,
+  personal: Readonly<Record<string, PersonalThreadProfile>> = {},
+) =>
   Layer.effectDiscard(
     Effect.gen(function* () {
       if (shells.length === 0) return;
@@ -132,7 +138,10 @@ const seedThreadsLayer = (shells: ReadonlyArray<OrchestrationV2ThreadShell>) =>
           type: "thread.created",
           threadId: shell.id,
           occurredAt: shell.createdAt,
-          payload: McpToolAccessTestkit.idleThreadProjection(shell).thread,
+          payload: {
+            ...McpToolAccessTestkit.idleThreadProjection(shell).thread,
+            ...(personal[shell.id] === undefined ? {} : { personal: personal[shell.id] }),
+          },
         };
         if (shell.activeRunId === null) return [threadEvent];
         const runEvent: OrchestrationV2DomainEvent = {
@@ -178,7 +187,7 @@ const layerCoreSupport = (options: CoreSupportOptions = {}) => {
       capabilities: { repositoryIdentity: false },
     },
   });
-  const layerSupport = seedThreadsLayer(options.seedThreads ?? []).pipe(
+  const layerSupport = seedThreadsLayer(options.seedThreads ?? [], options.seedPersonal).pipe(
     Layer.provideMerge(layerBase),
   );
   const layerThreads =
@@ -686,6 +695,54 @@ it.effect("a read-only client reads threads and is refused every write before it
               dispatched.push(command.type);
             }).pipe(Effect.andThen(real.dispatch(command))),
         }),
+      }),
+    ),
+  );
+});
+
+it.effect("a client edits an assistant's profile, which its own agent cannot", () => {
+  const otherThreadId = ThreadId.make("plain-thread");
+  return Effect.gen(function* () {
+    const server = yield* McpServer.McpServer;
+    const call = (args: Record<string, unknown>, caller = clientScope("approval-required")) =>
+      server
+        .callTool({ name: "t3_thread_configure", arguments: args })
+        .pipe(
+          Effect.provideService(McpInvocationContext.McpInvocationContext, caller),
+          Effect.provideService(McpSchema.McpServerClient, client),
+        );
+
+    const edited = yield* call({ threadId, personal: { memory: " Likes tea. " } });
+    expect(edited.isError).toBe(false);
+    expect((yield* call({ threadId })).structuredContent).toMatchObject({
+      personal: { kind: "dot", instructions: "Triage my inbox.", memory: "Likes tea." },
+    });
+
+    // Its own agent only adds notes with 'remember', and only when the user allows it.
+    expect(
+      declaredFailure(yield* call({ threadId, personal: { allowMemoryUpdates: true } }, scope)),
+    ).toMatchObject({ code: "capability_denied" });
+    expect(
+      declaredFailure(yield* call({ threadId, personal: { instructions: " " } })),
+    ).toMatchObject({ code: "invalid_request" });
+    expect(
+      declaredFailure(yield* call({ threadId: otherThreadId, personal: { memory: "x" } })),
+    ).toMatchObject({ code: "invalid_request" });
+    expect((yield* call({ threadId })).structuredContent).toMatchObject({
+      personal: { instructions: "Triage my inbox.", memory: "Likes tea." },
+    });
+  }).pipe(
+    Effect.provide(
+      layerThreadServer({
+        seedThreads: [
+          // A run makes it the agent calling below.
+          McpToolAccessTestkit.liveThreadShell(threadId, { runtimeMode: "approval-required" }),
+          McpToolAccessTestkit.liveThreadShell(otherThreadId, {
+            runtimeMode: "approval-required",
+            activeRunId: null,
+          }),
+        ],
+        seedPersonal: { [threadId]: { kind: "dot", instructions: "Triage my inbox.", memory: "" } },
       }),
     ),
   );

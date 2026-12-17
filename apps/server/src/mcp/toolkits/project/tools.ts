@@ -21,6 +21,8 @@ import {
   OrchestratorMcpEnvironmentTarget,
   OrchestratorMcpFailure,
   OrchestratorMcpModelSelection,
+  PersonalThreadKind,
+  PersonalThreadProfile,
   SourceControlCloneRepositoryInput,
   SourceControlCloneRepositoryResult,
   OrchestratorMcpThreadImportInput,
@@ -171,6 +173,17 @@ const ThreadLaunchTool = Tool.make("t3_thread_launch", {
       Schema.Boolean.annotate({
         description:
           "No project: a new Scratch folder. Not with `projectId` or `workspaceStrategy`.",
+      }),
+    ),
+    personal: Schema.optional(
+      Schema.Struct({
+        kind: PersonalThreadKind,
+        instructions: Schema.optional(PersonalThreadProfile.fields.instructions),
+        memory: Schema.optional(PersonalThreadProfile.fields.memory),
+        allowMemoryUpdates: Schema.optional(Schema.Boolean),
+      }).annotate({
+        description:
+          "A personal chat, or assistant (`kind:'dot'`, needs `instructions`). Only when the user asks for one.",
       }),
     ),
     title: TrimmedNonEmptyString,

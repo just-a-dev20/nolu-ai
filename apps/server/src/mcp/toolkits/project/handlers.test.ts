@@ -59,6 +59,8 @@ const clientLaunchHarness = (input: {
   /** A thread making the call, instead of a client. */
   readonly callerThread?: OrchestrationV2ThreadShell;
   readonly isScratchProject?: (projectId: ProjectId) => boolean;
+  /** The seeded project is the environment's Scratch project. */
+  readonly scratchProject?: true;
   readonly onDeleteProject?: (projectId: ProjectId) => void;
   readonly importThread?: ThreadImportService.ThreadImportService["Service"]["importThread"];
 }) => {
@@ -219,7 +221,11 @@ const clientLaunchHarness = (input: {
       ManagedProjectFolders.ManagedProjectFolders.of({
         ...real,
         namedProjectsRoot: "/projects",
-        isScratchProject: (id) => Effect.succeed(input.isScratchProject?.(id) ?? false),
+        isScratchProject: (id) =>
+          Effect.succeed(input.scratchProject === true || (input.isScratchProject?.(id) ?? false)),
+        ...(input.scratchProject === true
+          ? { ensureScratchProject: Effect.succeed({ projectId }) }
+          : {}),
       }),
     ),
   ).pipe(Layer.provide(layerSupport));
@@ -501,6 +507,60 @@ it.effect("a worker launched by a thread starts with that thread's tool override
       yield* call("t3_thread_launch", { projectId, title: "Worker", modelSelection });
 
       expect(launched[0]?.toolOverrides).toEqual(toolOverrides);
+    }),
+  ),
+);
+
+it.effect("an agent's chat or assistant starts as the app makes one", () =>
+  Effect.scoped(
+    Effect.gen(function* () {
+      const launched: Array<ThreadLaunch.ThreadLaunchInput> = [];
+      const { projectId, modelSelection, call } = yield* clientLaunchHarness({
+        runtimeModeCeiling: "full-access",
+        defaultRuntimeMode: "full-access",
+        scratchProject: true,
+        launched,
+        callerThread: {
+          ...liveThreadShell(ThreadId.make("thread:bot"), {
+            runtimeMode: "full-access",
+            interactionMode: "default",
+            activeRunId: RunId.make("run:bot"),
+          }),
+          projectId: ProjectId.make("project:elsewhere"),
+          providerInstanceId: ProviderInstanceId.make("codex"),
+          modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-caller" },
+        },
+      });
+
+      const assistant = yield* call("t3_thread_launch", {
+        title: "Inbox",
+        personal: { kind: "dot", instructions: " Triage my inbox. ", allowMemoryUpdates: true },
+      });
+
+      expect(assistant.at(-1)?.result).toMatchObject({ projectId, modelSelection });
+      expect(launched[0]).toMatchObject({
+        projectId,
+        personal: {
+          kind: "dot",
+          instructions: "Triage my inbox.",
+          memory: "",
+          allowMemoryUpdates: true,
+        },
+        // The app's mode and Scratch's model, not the caller's or the project default mode.
+        runtimeMode: "approval-required",
+        modelSelection,
+        workspaceStrategy: { type: "root" },
+      });
+
+      for (const refused of [
+        { title: "Inbox", personal: { kind: "dot" as const } },
+        { title: "Chat", projectId, personal: { kind: "chat" as const } },
+      ]) {
+        expect((yield* call("t3_thread_launch", refused)).at(-1)?.result).toMatchObject({
+          code: "invalid_request",
+        });
+      }
+      expect(launched).toHaveLength(1);
     }),
   ),
 );
