@@ -63,6 +63,8 @@ export type T3McpToolSummaryAction =
   | "mcp-server-list"
   | "mcp-server-update"
   | "mcp-server-remove"
+  | "skill-update"
+  | "skill-delete"
   | "attachment-prepare"
   | "attachment-discard"
   | "attachment-send"
@@ -129,6 +131,9 @@ const MCP_SERVER_REMOVE = tool(
   ["Remove", "Removing", "Removed", "an MCP server"],
   "mcp-server-remove",
 );
+
+// `skill: null` deletes the skill.
+const SKILL_DELETE = tool(["Delete", "Deleting", "Deleted", "a skill"], "skill-delete");
 
 const PULL_REQUEST_SEARCH = tool(
   ["Search", "Searching", "Searched", "pull requests"],
@@ -466,6 +471,7 @@ const T3_MCP_TOOL_DEFINITIONS = {
     ["Set up", "Setting up", "Set up", "an MCP server"],
     "mcp-server-update",
   ),
+  t3_skill_update: tool(["Save", "Saving", "Saved", "a skill"], "skill-update"),
   t3_thread_launch: tool(["Launch", "Launching", "Launched", "a project thread"], "thread-create"),
   t3_thread_import: tool(
     ["Import", "Importing", "Imported", "a thread from another environment"],
@@ -593,6 +599,7 @@ export function resolveT3McpToolDefinition(
     if (typeof query === "string" && query.trim() !== "") return PULL_REQUEST_SEARCH;
   }
   if (name === "t3_mcp_server_update" && fields?.server === null) return MCP_SERVER_REMOVE;
+  if (name === "t3_skill_update" && fields?.skill === null) return SKILL_DELETE;
   const action = fields?.action;
   const actionTool = typeof action === "string" ? ACTION_TOOLS[name]?.(action) : undefined;
   return actionTool !== undefined && Object.hasOwn(T3_MCP_TOOLS, actionTool)

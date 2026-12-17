@@ -82,6 +82,8 @@ supported yet.
 
 ## Skills
 
+Agents with full-access or default permissions can save, update or delete reusable skills via `t3_skill_update`. Each skill is stored as a standard `SKILL.md` folder in `~/.agents/skills/<name>/SKILL.md`, so later sessions pick it up automatically. Codex, OpenCode, Pi, Cursor and fx read `~/.agents/skills` natively; Claude Code loads it through a link managed by Nolu AI. Assistants are prompted to save reusable procedures there when a multi-step task is worth repeating or after you correct their approach.
+
 `"disabledSkills": ["grill-me"]` hides those skills from agents on the environment. Use each skill's
 exact name. Only Claude, Codex and OpenCode apply it; other agents have no way to hide one skill, so they
 can still use it.

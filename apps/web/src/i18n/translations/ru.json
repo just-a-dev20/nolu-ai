@@ -2077,6 +2077,46 @@
       }
     ]
   ],
+  "b9740e4f78612aa3": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Saved ", ["count"], " skill"],
+        "other": ["Saved ", ["count"], " skills"]
+      }
+    ]
+  ],
+  "6f22c1f73cdff949": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to save ", ["count"], " skill"],
+        "other": ["Tried to save ", ["count"], " skills"]
+      }
+    ]
+  ],
+  "a7262f3a350f7858": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Deleted ", ["count"], " skill"],
+        "other": ["Deleted ", ["count"], " skills"]
+      }
+    ]
+  ],
+  "933c45ef6e7d9f21": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to delete ", ["count"], " skill"],
+        "other": ["Tried to delete ", ["count"], " skills"]
+      }
+    ]
+  ],
   "b4bd920198f2446f": [
     [
       "count",
@@ -6210,6 +6250,34 @@
         "inProgress": "Удаление MCP-сервера",
         "other": "Удаление MCP-сервера",
         "stopped": "Остановлено: удаление MCP-сервера"
+      }
+    ]
+  ],
+  "6cadadaeb2180a2d": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Saved a skill",
+        "declined": "Declined to save a skill",
+        "failed": "Failed to save a skill",
+        "inProgress": "Saving a skill",
+        "other": "Saving a skill",
+        "stopped": "Stopped saving a skill"
+      }
+    ]
+  ],
+  "79192c4b54b21936": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Deleted a skill",
+        "declined": "Declined to delete a skill",
+        "failed": "Failed to delete a skill",
+        "inProgress": "Deleting a skill",
+        "other": "Deleting a skill",
+        "stopped": "Stopped deleting a skill"
       }
     ]
   ],

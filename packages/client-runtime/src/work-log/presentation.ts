@@ -882,6 +882,8 @@ function summaryActionPriority(action: ToolGroupAction | T3McpToolSummaryAction)
     case "widget-delete":
     case "mcp-server-update":
     case "mcp-server-remove":
+    case "skill-update":
+    case "skill-delete":
     case "attachment-prepare":
     case "attachment-discard":
     case "attachment-send":

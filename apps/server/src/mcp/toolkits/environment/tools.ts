@@ -22,6 +22,7 @@ import * as ThreadManagementService from "../../../orchestration-v2/ThreadManage
 import * as Project from "../../../project/ProjectService.ts";
 import * as SecretRequests from "../../../secrets/SecretRequests.ts";
 import * as Settings from "../../../serverSettings.ts";
+import * as AgentSkills from "../../../skills/AgentSkills.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 
 const PreferenceFields = {
@@ -150,9 +151,31 @@ const McpServerUpdateTool = Tool.make("t3_mcp_server_update", {
     servers: Schema.Record(McpServerName, mcpServerFields(McpValueRead)),
   }),
 }).annotate(Tool.Destructive, true);
+const SkillUpdateTool = Tool.make("t3_skill_update", {
+  ...shared,
+  dependencies: [...shared.dependencies, AgentSkills.AgentSkills],
+  description:
+    "Save, improve or delete (`skill: null`) a reusable skill: `~/.agents/skills/<name>/SKILL.md`, which later sessions of this environment's agents load. Saving replaces its description and instructions. Live full-access or default caller only.",
+  parameters: Schema.Struct({
+    environmentId: OrchestratorMcpEnvironmentTarget,
+    name: Schema.String.annotate({ description: "Lowercase words joined by hyphens." }),
+    skill: Schema.NullOr(
+      Schema.Struct({
+        description: Schema.String.annotate({ description: "What it does and when to use it." }),
+        instructions: Schema.String.annotate({ description: "Markdown steps." }),
+      }),
+    ),
+  }),
+  success: Schema.Struct({
+    name: Schema.String,
+    path: Schema.String,
+    action: Schema.Literals(["created", "updated", "deleted"]),
+  }),
+}).annotate(Tool.Destructive, true);
 export const EnvironmentToolkit = Toolkit.make(
   EnvironmentReadTool,
   EnvironmentPreferencesTool,
   McpServersReadTool,
   McpServerUpdateTool,
+  SkillUpdateTool,
 );

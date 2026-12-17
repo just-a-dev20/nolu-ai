@@ -1771,6 +1771,40 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
     },
   ],
   [
+    "Save\nSaving\nSaved\na skill",
+    {
+      detail: ({ status }: { status: string }) =>
+        msg`${select(
+          { status },
+          {
+            inProgress: "Saving a skill",
+            completed: "Saved a skill",
+            failed: "Failed to save a skill",
+            declined: "Declined to save a skill",
+            stopped: "Stopped saving a skill",
+            other: "Saving a skill",
+          },
+        )}`,
+    },
+  ],
+  [
+    "Delete\nDeleting\nDeleted\na skill",
+    {
+      detail: ({ status }: { status: string }) =>
+        msg`${select(
+          { status },
+          {
+            inProgress: "Deleting a skill",
+            completed: "Deleted a skill",
+            failed: "Failed to delete a skill",
+            declined: "Declined to delete a skill",
+            stopped: "Stopped deleting a skill",
+            other: "Deleting a skill",
+          },
+        )}`,
+    },
+  ],
+  [
     "Launch\nLaunching\nLaunched\na project thread",
     {
       detail: ({ status }: { status: string }) =>

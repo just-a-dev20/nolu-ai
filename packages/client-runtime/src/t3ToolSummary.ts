@@ -162,6 +162,11 @@ export function summarizeT3ToolCalls(
       ? undefined
       : `${id(call.input?.environmentId) ?? ""}\n${id(call.input?.projectId) ?? ""}\n${name}`;
   });
+  // Skill names are per environment.
+  const skillNames = selected.map((call) => {
+    const name = id(call.input?.name);
+    return name === undefined ? undefined : `${id(call.input?.environmentId) ?? ""}\n${name}`;
+  });
   let label: string;
   switch (action) {
     case "delegate": {
@@ -1730,6 +1735,52 @@ export function summarizeT3ToolCalls(
               {
                 one: part`Tried to set up ${{ count }} MCP server`,
                 other: part`Tried to set up ${{ count }} MCP servers`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "skill-update": {
+      const count = countEntities(skillNames);
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Saved ${{ count }} skill`,
+                other: part`Saved ${{ count }} skills`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to save ${{ count }} skill`,
+                other: part`Tried to save ${{ count }} skills`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "skill-delete": {
+      const count = countEntities(skillNames);
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Deleted ${{ count }} skill`,
+                other: part`Deleted ${{ count }} skills`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to delete ${{ count }} skill`,
+                other: part`Tried to delete ${{ count }} skills`,
               },
             )}`,
           );

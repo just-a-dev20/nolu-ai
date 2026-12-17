@@ -1822,6 +1822,46 @@
       }
     ]
   ],
+  "b9740e4f78612aa3": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["", ["count"], " Skill gespeichert"],
+        "other": ["", ["count"], " Skills gespeichert"]
+      }
+    ]
+  ],
+  "6f22c1f73cdff949": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Versucht, ", ["count"], " Skill zu speichern"],
+        "other": ["Versucht, ", ["count"], " Skills zu speichern"]
+      }
+    ]
+  ],
+  "a7262f3a350f7858": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["", ["count"], " Skill gelöscht"],
+        "other": ["", ["count"], " Skills gelöscht"]
+      }
+    ]
+  ],
+  "933c45ef6e7d9f21": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Versucht, ", ["count"], " Skill zu löschen"],
+        "other": ["Versucht, ", ["count"], " Skills zu löschen"]
+      }
+    ]
+  ],
   "b4bd920198f2446f": [
     [
       "count",
@@ -5630,6 +5670,34 @@
         "inProgress": "MCP-Server wird entfernt",
         "other": "MCP-Server wird entfernt",
         "stopped": "Entfernen des MCP-Servers abgebrochen"
+      }
+    ]
+  ],
+  "6cadadaeb2180a2d": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Skill gespeichert",
+        "declined": "Speichern des Skills abgelehnt",
+        "failed": "Skill konnte nicht gespeichert werden",
+        "inProgress": "Skill wird gespeichert",
+        "other": "Skill wird gespeichert",
+        "stopped": "Speichern des Skills abgebrochen"
+      }
+    ]
+  ],
+  "79192c4b54b21936": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Skill gelöscht",
+        "declined": "Löschen des Skills abgelehnt",
+        "failed": "Skill konnte nicht gelöscht werden",
+        "inProgress": "Skill wird gelöscht",
+        "other": "Skill wird gelöscht",
+        "stopped": "Löschen des Skills abgebrochen"
       }
     ]
   ],

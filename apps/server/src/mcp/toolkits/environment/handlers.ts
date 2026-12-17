@@ -18,6 +18,7 @@ import * as McpSignIn from "../../../mcpApps/McpSignIn.ts";
 import * as Project from "../../../project/ProjectService.ts";
 import * as SecretRequests from "../../../secrets/SecretRequests.ts";
 import * as Settings from "../../../serverSettings.ts";
+import * as AgentSkills from "../../../skills/AgentSkills.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
 import { readCaller, unavailable } from "../../threadAccess.ts";
@@ -385,6 +386,17 @@ export const layer = McpToolAccess.toLayer(EnvironmentToolkit, {
       return yield* scope.thread === undefined
         ? update
         : executor.withLock(scope.thread.threadId, update);
+    }),
+  ),
+  t3_skill_update: McpToolAccess.writesEnvironment(({ name, skill }) =>
+    Effect.gen(function* () {
+      yield* access;
+      const skills = yield* AgentSkills.AgentSkills;
+      return yield* (skill === null ? skills.remove(name) : skills.save({ name, ...skill })).pipe(
+        Effect.mapError((error) =>
+          error.reason === "invalid" ? invalid(error.message) : unavailable(),
+        ),
+      );
     }),
   ),
 });

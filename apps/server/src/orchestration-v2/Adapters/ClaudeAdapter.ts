@@ -2715,6 +2715,8 @@ export function makeClaudeQueryOptions(input: {
   /** The thread's other folders: listed in the system prompt and granted as directories. */
   readonly workspace?: ProviderAdapter.ProviderAdapterRuntimePolicy["workspace"];
   readonly attachmentsDir?: string;
+  /** Holds `.claude/skills`, a link to the skills folder other agents share. */
+  readonly agentSkillsDir?: string;
   readonly settings?: ClaudeSettings;
   readonly promptSuggestions?: boolean;
   readonly sdkSettings?: string | ClaudeSdkSettings;
@@ -2948,6 +2950,7 @@ export function makeClaudeQueryOptions(input: {
     ...(input.workspace?.extraRoots ?? []),
     ...(input.attachmentsDir === undefined ? [] : [input.attachmentsDir]),
     ...claudeLaunchArgDirectories(input.settings?.launchArgs),
+    ...(input.agentSkillsDir === undefined ? [] : [input.agentSkillsDir]),
   ];
   const withDirectories =
     additionalDirectories.length === 0 ? options : { ...options, additionalDirectories };
@@ -6475,6 +6478,8 @@ export interface ClaudeAdapterOptions {
   readonly modelCatalog?: Effect.Effect<ClaudeModelCatalog>;
   readonly environment: NodeJS.ProcessEnv;
   readonly attachmentsDir: string;
+  /** Holds `.claude/skills`, a link to the skills folder other agents share. */
+  readonly agentSkillsDir?: string;
   readonly fileSystem: FileSystem.FileSystem;
   readonly path: Path.Path;
   readonly random: SecureRandom.SecureRandom["Service"];
@@ -6765,6 +6770,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
       adapterOptions.settings,
       cwd ?? undefined,
       adapterOptions.environment,
+      adapterOptions.agentSkillsDir,
     ).pipe(
       Effect.map(
         (skills) =>
@@ -15514,6 +15520,9 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
               ? {}
               : { workspace: turnInput.runtimePolicy.workspace }),
             attachmentsDir,
+            ...(adapterOptions.agentSkillsDir === undefined
+              ? {}
+              : { agentSkillsDir: adapterOptions.agentSkillsDir }),
             settings: adapterOptions.settings,
             // Delegated threads have no one typing, so they never ask for suggestions.
             promptSuggestions:
@@ -17990,7 +17999,12 @@ export const createClaudeAdapter = Effect.fn("ClaudeAdapterDriver.create")(
     input: ProviderAdapterDriverCreateInput<ClaudeSettings>,
     hooks: Pick<
       ClaudeAdapterOptions,
-      "scopedLimitNames" | "onUsageLimits" | "onSessionInit" | "modelCatalog" | "routeModelCatalog"
+      | "scopedLimitNames"
+      | "onUsageLimits"
+      | "onSessionInit"
+      | "modelCatalog"
+      | "routeModelCatalog"
+      | "agentSkillsDir"
     > = {},
   ) {
     const { instanceId, environment, enabled, config } = input;
