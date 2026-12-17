@@ -1593,6 +1593,17 @@ const SETTINGS_SEARCH_ITEMS = [
     localBackendManagementOnly: true,
   },
   {
+    id: "built-in-tunnel",
+    title: msg("Built-in tunnel"),
+    to: "/settings/access",
+    targetId: "connections-environment",
+    searchTerms: [
+      msg(
+        "cloudflare cloudflared quick tunnel trycloudflare token remote access https vpn no relay",
+      ),
+    ],
+  },
+  {
     id: "wsl-backend",
     title: msg("WSL backend"),
     to: "/settings/access",

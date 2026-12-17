@@ -107,6 +107,11 @@ import {
   AuthAccessStreamEvent,
   EnvironmentAuthorizationError,
 } from "./auth.ts";
+import {
+  BuiltInTunnelConfigureInput,
+  BuiltInTunnelError,
+  BuiltInTunnelStatus,
+} from "./builtInTunnel.ts";
 import { ClientActivityReportInput } from "./background.ts";
 import {
   FilesystemGetMetadataInput,
@@ -672,6 +677,8 @@ export const WS_METHODS = {
   serverUpdateSettings: "server.updateSettings",
   serverDiscoverSourceControl: "server.discoverSourceControl",
   serverDiscoverMeshPeers: "server.discoverMeshPeers",
+  serverGetBuiltInTunnelStatus: "server.getBuiltInTunnelStatus",
+  serverConfigureBuiltInTunnel: "server.configureBuiltInTunnel",
   serverCheckSecretSource: "server.checkSecretSource",
   serverSearchAcpRegistry: "server.searchAcpRegistry",
   serverPrepareAcpRegistryAgent: "server.prepareAcpRegistryAgent",
@@ -809,6 +816,7 @@ export const WS_METHODS = {
   subscribeServerLifecycle: "subscribeServerLifecycle",
   subscribeAuthAccess: "subscribeAuthAccess",
   subscribeResourceTelemetry: "subscribeResourceTelemetry",
+  subscribeBuiltInTunnel: "subscribeBuiltInTunnel",
 } as const;
 
 const WsServerUpsertKeybindingRpc = Rpc.make(WS_METHODS.serverUpsertKeybinding, {
@@ -1202,6 +1210,18 @@ const WsServerDiscoverMeshPeersRpc = Rpc.make(WS_METHODS.serverDiscoverMeshPeers
   payload: Schema.Struct({}),
   success: MeshDiscoveryResult,
   error: EnvironmentAuthorizationError,
+});
+
+const WsServerGetBuiltInTunnelStatusRpc = Rpc.make(WS_METHODS.serverGetBuiltInTunnelStatus, {
+  payload: Schema.Struct({}),
+  success: BuiltInTunnelStatus,
+  error: EnvironmentAuthorizationError,
+});
+
+const WsServerConfigureBuiltInTunnelRpc = Rpc.make(WS_METHODS.serverConfigureBuiltInTunnel, {
+  payload: BuiltInTunnelConfigureInput,
+  success: BuiltInTunnelStatus,
+  error: Schema.Union([BuiltInTunnelError, EnvironmentAuthorizationError]),
 });
 
 const WsServerCheckSecretSourceRpc = Rpc.make(WS_METHODS.serverCheckSecretSource, {
@@ -2749,6 +2769,13 @@ const WsSubscribeResourceTelemetryRpc = Rpc.make(WS_METHODS.subscribeResourceTel
   stream: true,
 });
 
+const WsSubscribeBuiltInTunnelRpc = Rpc.make(WS_METHODS.subscribeBuiltInTunnel, {
+  payload: Schema.Struct({}),
+  success: BuiltInTunnelStatus,
+  error: EnvironmentAuthorizationError,
+  stream: true,
+});
+
 export class RpcScopeAuthorization extends RpcMiddleware.Service<RpcScopeAuthorization>()(
   "t3/contracts/RpcScopeAuthorization",
   { error: EnvironmentAuthorizationError },
@@ -2820,6 +2847,8 @@ export const WsRpcGroup = RpcGroup.make(
   WsPeerLinksPairLinkRpc,
   WsServerDiscoverSourceControlRpc,
   WsServerDiscoverMeshPeersRpc,
+  WsServerGetBuiltInTunnelStatusRpc,
+  WsServerConfigureBuiltInTunnelRpc,
   WsServerCheckSecretSourceRpc,
   WsServerSearchAcpRegistryRpc,
   WsServerPrepareAcpRegistryAgentRpc,
@@ -3012,6 +3041,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsSubscribeServerLifecycleRpc,
   WsSubscribeAuthAccessRpc,
   WsSubscribeResourceTelemetryRpc,
+  WsSubscribeBuiltInTunnelRpc,
   WsOrchestrationV2DispatchCommandRpc,
   WsOrchestrationV2GetWorkflowScriptRpc,
   WsOrchestrationV2GetNativeChildWorkRpc,

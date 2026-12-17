@@ -26,9 +26,9 @@ export class BearerConnectionProfile extends Schema.TaggedClass<BearerConnection
     authorization: Schema.optionalKey(Schema.Literal("t3-connect")),
     /**
      * "tailscale" or "netbird" on a learned route the server found on its WireGuard mesh
-     * interface. A bare 100.64.0.0/10 address could belong to any VPN.
+     * interface; "tunnel" on a learned route from the server's built-in Cloudflare Tunnel.
      */
-    network: Schema.optionalKey(Schema.Literals(["tailscale", "netbird"])),
+    network: Schema.optionalKey(Schema.Literals(["tailscale", "netbird", "tunnel"])),
     /**
      * Paired with a code minted over Nolu Connect. The session is the host's own, but this device
      * holds it for the signed-in account, so signing out or switching accounts removes it.

@@ -1,3 +1,4 @@
+import { createAdvertisedEndpoint } from "@t3tools/shared/advertisedEndpoint";
 import { errorDisplayMessage, thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
 import { managedCapabilityDenial } from "@t3tools/client-runtime/contract-labels";
@@ -159,6 +160,7 @@ import {
   SavedBackendListRow,
 } from "./SavedEnvironmentRows";
 import { AddEnvironmentDialog } from "./AddEnvironmentDialog";
+import { BuiltInTunnelSection } from "./BuiltInTunnelSection";
 import { MeshDiscoverySection } from "./MeshDiscoverySection";
 import {
   type ConnectDeviceRevokeRequest,
@@ -865,13 +867,37 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
       void handleRevokeOtherDesktopClients();
     }
   };
+  const builtInTunnelDirectEndpoint =
+    accessEnvironment?.serverConfig?.directEndpoints?.find(
+      (endpoint) => endpoint.kind === "tunnel",
+    ) ?? null;
+  const builtInTunnelAdvertisedEndpoint = builtInTunnelDirectEndpoint
+    ? createAdvertisedEndpoint({
+        id: `built-in-tunnel:${builtInTunnelDirectEndpoint.httpBaseUrl}`,
+        label: gt`Cloudflare Tunnel`,
+        provider: {
+          id: "built-in-tunnel",
+          label: gt`Cloudflare Tunnel`,
+          kind: "tunnel",
+          isAddon: true,
+        },
+        httpBaseUrl: builtInTunnelDirectEndpoint.httpBaseUrl,
+        reachability: "public",
+        hostedHttpsCompatibility: "compatible",
+        source: "server",
+        status: "available",
+        description: gt`Built-in Cloudflare Tunnel managed by Nolu AI.`,
+      })
+    : null;
   const tailscaleHttpsEndpoint = desktopAdvertisedEndpoints.find(isTailscaleHttpsEndpoint) ?? null;
   const visibleDesktopNetworkAdvertisedEndpoints = isLocalBackendNetworkAccessible
     ? desktopAdvertisedEndpoints.filter((endpoint) => !isTailscaleHttpsEndpoint(endpoint))
     : [];
-  const visibleDesktopAdvertisedEndpoints = tailscaleHttpsEndpoint
-    ? [...visibleDesktopNetworkAdvertisedEndpoints, tailscaleHttpsEndpoint]
-    : visibleDesktopNetworkAdvertisedEndpoints;
+  const visibleDesktopAdvertisedEndpoints = [
+    ...visibleDesktopNetworkAdvertisedEndpoints,
+    ...(tailscaleHttpsEndpoint ? [tailscaleHttpsEndpoint] : []),
+    ...(builtInTunnelAdvertisedEndpoint ? [builtInTunnelAdvertisedEndpoint] : []),
+  ];
   const defaultDesktopNetworkAdvertisedEndpoint = selectPairingEndpoint(
     visibleDesktopNetworkAdvertisedEndpoints,
     defaultAdvertisedEndpointKey,
@@ -879,7 +905,10 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
   const defaultDesktopAdvertisedEndpoint =
     defaultDesktopNetworkAdvertisedEndpoint ??
     selectPairingEndpoint(
-      tailscaleHttpsEndpoint ? [tailscaleHttpsEndpoint] : [],
+      [
+        ...(builtInTunnelAdvertisedEndpoint ? [builtInTunnelAdvertisedEndpoint] : []),
+        ...(tailscaleHttpsEndpoint ? [tailscaleHttpsEndpoint] : []),
+      ],
       defaultAdvertisedEndpointKey,
     );
   const defaultDesktopAdvertisedEndpointKey = defaultDesktopAdvertisedEndpoint
@@ -1444,6 +1473,13 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
             ) : canManageLocalBackend ? (
               renderDisabledNetworkAccessRow()
             ) : null}
+            {accessEnvironmentId !== null &&
+            accessServerConfig?.environment.capabilities.builtInTunnel ? (
+              <BuiltInTunnelSection
+                environmentId={accessEnvironmentId}
+                managedDenial={remoteClientsDenial}
+              />
+            ) : null}
             {accessServerConfig?.environment.capabilities.alwaysOnServer ? (
               <SettingsRow
                 {...searchableSetting("always-on-server")}
@@ -1453,7 +1489,8 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                   canManageLocalBackend &&
                   desktopBridge &&
                   !isLocalBackendNetworkAccessible &&
-                  !tailscaleEnabled ? (
+                  !tailscaleEnabled &&
+                  !builtInTunnelAdvertisedEndpoint ? (
                     <span className="block text-muted-foreground">
                       <T>
                         Turn on Network access or Tailscale HTTPS above so other devices on your

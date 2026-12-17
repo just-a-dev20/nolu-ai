@@ -197,6 +197,7 @@ import * as HeapSnapshot from "./observability/HeapSnapshot.ts";
 import * as EventLoopMonitor from "./observability/EventLoopMonitor.ts";
 import * as ServerEnvironment from "./environment/ServerEnvironment.ts";
 import * as DirectEndpoints from "./environment/DirectEndpoints.ts";
+import * as BuiltInTunnel from "./tunnel/BuiltInTunnel.ts";
 import * as RemoteOpenTargets from "./environment/RemoteOpenTargets.ts";
 import * as AuthHttp from "./auth/http.ts";
 import * as ReplayMarkers from "./auth/replayMarkers.ts";
@@ -383,12 +384,12 @@ const layerRelayClient = Layer.unwrap(
     const config = yield* ServerConfig.ServerConfig;
     const policy = yield* ManagedPolicy.ManagedPolicy;
     const layerCloudflared = RelayClient.layerCloudflared({ baseDir: config.baseDir });
-    if (ManagedLimits.allowsConnect(policy)) return layerCloudflared;
-    // The connector only carries Nolu Connect, so a policy without Connect never installs one.
+    if (ManagedLimits.allowsRemoteClients(policy)) return layerCloudflared;
+    // A policy without remote clients never installs cloudflared.
     const refused = Effect.fn("RelayClient.installRefusedByPolicy")(function* () {
       return yield* new RelayClient.RelayClientInstallError({
         reason: "managed_by_policy",
-        message: ManagedLimits.refuseConnect(policy).message,
+        message: ManagedLimits.refuseRemoteClients(policy).message,
       });
     });
     return Layer.effect(
@@ -638,19 +639,26 @@ const layerAuth = EnvironmentAuth.layer.pipe(
   Layer.provide(ServerSecretStore.layer),
 );
 
+const layerRelayClientLedger = Layer.unwrap(
+  Effect.gen(function* () {
+    const config = yield* ServerConfig.ServerConfig;
+    return RelayClientLedger.layer({ stateDir: config.stateDir });
+  }),
+);
+
+const layerBuiltInTunnel = BuiltInTunnel.layer.pipe(
+  Layer.provide(ServerSecretStore.layer),
+  Layer.provide(layerRelayClient),
+  Layer.provide(layerRelayClientLedger),
+  Layer.provide(ManagedPolicy.layer),
+);
+
 const layerCloudManagedEndpointRuntime = Layer.mergeAll(
   layerRelayClient,
   CloudManagedEndpointRuntime.layer.pipe(
     Layer.provide(ServerSecretStore.layer),
     Layer.provide(layerRelayClient),
-    Layer.provide(
-      Layer.unwrap(
-        Effect.gen(function* () {
-          const config = yield* ServerConfig.ServerConfig;
-          return RelayClientLedger.layer({ stateDir: config.stateDir });
-        }),
-      ),
-    ),
+    Layer.provide(layerRelayClientLedger),
   ),
 );
 
@@ -947,6 +955,7 @@ const layerRuntimeCoreDependencies = layerRuntimeCoreDependenciesBase.pipe(
         Layer.provide(layerExternalLauncher),
       ),
       layerCloudManagedEndpointRuntime,
+      layerBuiltInTunnel,
     ),
   ),
 );
@@ -963,7 +972,12 @@ const layerRuntimeDependencies = layerRuntimeCoreDependencies.pipe(
   Layer.provideMerge(AnalyticsService.layer.pipe(Layer.provide(ManagedPolicy.layer))),
   Layer.provideMerge(layerExternalLauncher),
   Layer.provideMerge(RemoteOpenTargets.layer),
-  Layer.provideMerge(DirectEndpoints.layer.pipe(Layer.provide(layerServerEnvironment))),
+  Layer.provideMerge(
+    DirectEndpoints.layer.pipe(
+      Layer.provide(layerServerEnvironment),
+      Layer.provide(layerBuiltInTunnel),
+    ),
+  ),
   Layer.provideMerge(ServerLifecycleEvents.layer),
   // GitVcsDriver.layer is memoized and some of its build sites live outside this file, so the
   // fetch interval goes in context here, before the first build captures it.
@@ -1112,6 +1126,7 @@ const layerMakeServer = Layer.unwrap(
     const tailscaleParked = yield* Deferred.make<void>();
     const tailscaleServePublished = yield* Deferred.make<boolean>();
     const cloudLinkParked = yield* Deferred.make<void>();
+    const builtInTunnelParked = yield* Deferred.make<void>();
     const routesReady = yield* Deferred.make<void>();
     const layerLauncher = ServiceLauncherClient.layer;
 
@@ -1423,6 +1438,22 @@ const layerMakeServer = Layer.unwrap(
       }),
     );
 
+    const layerBuiltInTunnelStartup = Layer.effectDiscard(
+      Effect.gen(function* () {
+        const builtInTunnel = yield* BuiltInTunnel.BuiltInTunnel;
+        yield* ServerActivation.forkParked(
+          Effect.gen(function* () {
+            const server = yield* HttpServer.HttpServer;
+            const address = server.address;
+            if (typeof address === "string" || !("port" in address)) return;
+            const localOrigin = `http://${loopbackUrlHostForAddress(address)}:${address.port}`;
+            yield* builtInTunnel.startFromConfig(localOrigin);
+          }),
+        );
+        yield* Deferred.succeed(builtInTunnelParked, undefined).pipe(Effect.orDie);
+      }),
+    );
+
     const layerRuntimeServices = ServerRuntimeStartup.layerWithOptions({
       activate: Deferred.succeed(activation, undefined).pipe(Effect.asVoid),
       abort: (error) => Deferred.die(activation, error).pipe(Effect.asVoid),
@@ -1431,6 +1462,7 @@ const layerMakeServer = Layer.unwrap(
         [
           Deferred.await(runtimeStateParked),
           Deferred.await(cloudLinkParked),
+          Deferred.await(builtInTunnelParked),
           Deferred.await(routesReady),
           ...(config.tailscaleServeEnabled ? [Deferred.await(tailscaleParked)] : []),
         ],
@@ -1454,6 +1486,7 @@ const layerMakeServer = Layer.unwrap(
       layerDesktopReadySignal,
       layerRuntimeState.pipe(Layer.provide(layerLauncher)),
       layerCloudDesiredLinkReconcile,
+      layerBuiltInTunnelStartup,
       HeapSnapshot.layer,
     );
 

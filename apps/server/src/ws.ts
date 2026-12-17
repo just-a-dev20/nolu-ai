@@ -47,6 +47,8 @@ import {
   authScopeResponse,
   AuthAccessStreamError,
   type AuthAccessStreamEvent,
+  BuiltInTunnelError,
+  type BuiltInTunnelStatus,
   AuthOrchestrationOperateScope,
   AuthTerminalOperateScope,
   AuthProvidersManageScope,
@@ -295,6 +297,7 @@ import * as RepositoryIdentityResolver from "./project/RepositoryIdentityResolve
 import * as WorktreeSetupTracker from "./project/WorktreeSetupTracker.ts";
 import * as ServerEnvironment from "./environment/ServerEnvironment.ts";
 import * as DirectEndpoints from "./environment/DirectEndpoints.ts";
+import * as BuiltInTunnel from "./tunnel/BuiltInTunnel.ts";
 import * as RemoteOpenTargets from "./environment/RemoteOpenTargets.ts";
 import * as DefectReporter from "./observability/DefectReporter.ts";
 import * as EventLoopMonitor from "./observability/EventLoopMonitor.ts";
@@ -407,7 +410,9 @@ const withLateConfigDiscovery = <E, R>(
   liveUpdates: Stream.Stream<ServerConfigStreamEvent, E, R>,
   launcher: EditorDiscovery,
   remoteOpenTargets: Pick<RemoteOpenTargets.RemoteOpenTargets["Service"], "resolveTargets">,
-  directEndpoints: Pick<DirectEndpoints.DirectEndpoints["Service"], "resolve">,
+  directEndpoints: Pick<DirectEndpoints.DirectEndpoints["Service"], "resolve"> & {
+    readonly changes?: Stream.Stream<ReadonlyArray<ServerDirectEndpoint>>;
+  },
   environmentDescriptor: Effect.Effect<
     Pick<ClientServerConfig["environment"], "label" | "alwaysOn" | "alwaysOnServer">
   >,
@@ -466,9 +471,15 @@ const withLateConfigDiscovery = <E, R>(
     Stream.map((targets) => ({ type: "remoteOpenTargetsResolved" as const, targets })),
   );
 
-  const lateDirectEndpoints = Stream.fromEffect(directEndpoints.resolve()).pipe(
-    Stream.catchCause(() => Stream.empty),
-    Stream.map((endpoints) => ({ type: "directEndpointsResolved" as const, endpoints })),
+  const lateDirectEndpoints = Stream.merge(
+    Stream.fromEffect(directEndpoints.resolve()).pipe(
+      Stream.catchCause(() => Stream.empty),
+      Stream.map((endpoints) => ({ type: "directEndpointsResolved" as const, endpoints })),
+    ),
+    (directEndpoints.changes ?? Stream.empty).pipe(
+      Stream.catchCause(() => Stream.empty),
+      Stream.map((endpoints) => ({ type: "directEndpointsResolved" as const, endpoints })),
+    ),
   );
 
   // A Git check that timed out during the snapshot left scratch off; deliver it once Git answers.
@@ -2816,7 +2827,12 @@ export const layerServerConfigWsRpc = (options: {
                     externalLauncher.resolveSettledFileManagerRevealKind(),
                 },
                 { resolveTargets: () => remoteOpenTargets.resolveSettledTargets() },
-                { resolve: () => directDiscovery.settled },
+                {
+                  resolve: () => directDiscovery.settled,
+                  changes: (directEndpoints.changes ?? Stream.empty).pipe(
+                    Stream.mapEffect(() => directEndpoints.resolveAvailable()),
+                  ),
+                },
                 serverEnvironment.getDescriptor,
                 managedFolders.settledScratchRoot,
                 { discoveryDeltas: input.discoveryDeltas === true },
@@ -3478,6 +3494,7 @@ const layerWsRpc = (
         const usageLimitSources = yield* UsageLimitSources.UsageLimitSources;
         const sourceControlDiscovery = yield* SourceControlDiscovery.SourceControlDiscovery;
         const meshDiscovery = yield* MeshDiscovery.MeshDiscovery;
+        const builtInTunnel = yield* Effect.serviceOption(BuiltInTunnel.BuiltInTunnel);
         const secretCheck = yield* SecretCheck.SecretCheck;
         const otlpEndpointCheck = yield* OtlpEndpointCheck.OtlpEndpointCheck;
         const textGenerators = yield* TextGenerators.TextGenerators;
@@ -4374,6 +4391,49 @@ const layerWsRpc = (
             ),
           [WS_METHODS.serverDiscoverSourceControl]: (_input) => sourceControlDiscovery.discover,
           [WS_METHODS.serverDiscoverMeshPeers]: (_input) => meshDiscovery.discover,
+          [WS_METHODS.serverGetBuiltInTunnelStatus]: (_input) =>
+            Option.match(builtInTunnel, {
+              onNone: () =>
+                Effect.succeed({
+                  mode: "off",
+                  phase: "off",
+                  publicUrl: null,
+                  configuredPublicUrl: null,
+                  hasSavedToken: false,
+                  protocol: null,
+                  binaryVersion: null,
+                  pid: null,
+                  error: null,
+                } satisfies BuiltInTunnelStatus),
+              onSome: (service) => service.getStatus,
+            }),
+          [WS_METHODS.serverConfigureBuiltInTunnel]: (input) =>
+            Option.match(builtInTunnel, {
+              onNone: () =>
+                Effect.fail(
+                  new BuiltInTunnelError({
+                    reason: "unsupported_platform",
+                    message: "Built-in tunnel is not available on this server.",
+                  }),
+                ),
+              onSome: (service) => service.configure(input),
+            }),
+          [WS_METHODS.subscribeBuiltInTunnel]: (_input) =>
+            Option.match(builtInTunnel, {
+              onNone: () =>
+                Stream.make({
+                  mode: "off",
+                  phase: "off",
+                  publicUrl: null,
+                  configuredPublicUrl: null,
+                  hasSavedToken: false,
+                  protocol: null,
+                  binaryVersion: null,
+                  pid: null,
+                  error: null,
+                } satisfies BuiltInTunnelStatus),
+              onSome: (service) => service.changes,
+            }),
           [WS_METHODS.serverCheckSecretSource]: (input) => secretCheck.check(input.source),
           [WS_METHODS.serverGetTraceDiagnostics]: (_input) =>
             TraceDiagnostics.readTraceDiagnostics({

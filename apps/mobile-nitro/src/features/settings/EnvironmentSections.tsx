@@ -24,16 +24,18 @@ import {
   AuthEnvironmentMaintainScope,
   AuthOrchestrationReadScope,
   AuthProvidersManageScope,
+  type BuiltInTunnelMode,
   type EnvironmentId,
   type ServerProvider,
 } from "@t3tools/contracts";
+import { AsyncResult } from "effect/reactivity";
 import * as Option from "effect/Option";
 import { msg } from "gt-i18n";
 import { useRef, useState } from "react";
 import { Text, View } from "nitro-ui-renderer";
 
 import { m as mNow, type MessageResolver, useMessages } from "../../i18n/messages.ts";
-import { openUrl } from "../../platform/native.ts";
+import { copyText, openUrl } from "../../platform/native.ts";
 import {
   environmentCatalog,
   environmentPresentations,
@@ -51,7 +53,7 @@ import { GroupedRow, GroupedSection } from "../../ui/Grouped.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
 import { useTheme } from "../../ui/theme.ts";
-import { ActionRow, ConfirmRow, Note, TextBlock } from "./controls.tsx";
+import { ActionRow, ChoiceRow, ConfirmRow, FieldRow, Note, TextBlock } from "./controls.tsx";
 import { checkEnvironmentUpdate } from "./environmentUpdate.ts";
 
 function failureText(
@@ -485,6 +487,189 @@ export function ProvidersSection(props: { readonly environmentId: EnvironmentId 
           );
         })}
       {error === null ? null : <Note tone="danger">{error}</Note>}
+    </GroupedSection>
+  );
+}
+
+/** Remote control for the server's built-in Cloudflare Tunnel (Quick Tunnel or Named Tunnel). */
+export function BuiltInTunnelSection(props: {
+  readonly environmentId: EnvironmentId;
+  readonly connected: boolean;
+}) {
+  const m = useMessages();
+  const canMaintain = useEnvironmentScope(props.environmentId, AuthEnvironmentMaintainScope);
+  const tunnelResult = useAtomValue(
+    serverEnvironment.builtInTunnelStatus({ environmentId: props.environmentId, input: {} }),
+  );
+  const status = AsyncResult.getOrElse(tunnelResult, () => null);
+  const [draftMode, setDraftMode] = useState<BuiltInTunnelMode | null>(null);
+  const [tokenInput, setTokenInput] = useState("");
+  const [publicUrlInput, setPublicUrlInput] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const effectiveMode: BuiltInTunnelMode = draftMode ?? status?.mode ?? "off";
+  const effectivePublicUrl = publicUrlInput ?? status?.configuredPublicUrl ?? "";
+  const disabled = !props.connected || !canMaintain || saving;
+
+  const phaseText = (() => {
+    switch (status?.phase ?? "off") {
+      case "running":
+        return m(msg("Connected"));
+      case "installing":
+        return m(msg("Installing…"));
+      case "starting":
+        return m(msg("Starting…"));
+      case "error":
+        return m(msg("Error"));
+      case "off":
+        return m(msg("Off"));
+    }
+  })();
+
+  const applyConfiguration = (input: {
+    readonly mode: BuiltInTunnelMode;
+    readonly token?: string | null;
+    readonly publicUrl?: string | null;
+    readonly clearSavedToken?: boolean;
+  }) => {
+    if (disabled) return;
+    setSaving(true);
+    setError(null);
+    void runAtomCommand(appAtomRegistry, serverEnvironment.configureBuiltInTunnel, {
+      environmentId: props.environmentId,
+      input,
+    }).then((result) => {
+      setSaving(false);
+      const failure = failureText(result, mNow);
+      if (failure !== null) {
+        setError(failure);
+        return;
+      }
+      setDraftMode(null);
+      setTokenInput("");
+      setPublicUrlInput(null);
+    });
+  };
+
+  const selectMode = (nextMode: BuiltInTunnelMode) => {
+    if (disabled) return;
+    setError(null);
+    if (nextMode === "off" || nextMode === "quick") {
+      setDraftMode(null);
+      applyConfiguration({ mode: nextMode });
+      return;
+    }
+    setDraftMode("token");
+    if (status?.hasSavedToken) {
+      applyConfiguration({ mode: "token" });
+    }
+  };
+
+  const saveNamedTunnel = () => {
+    const trimmedToken = tokenInput.trim();
+    const trimmedUrl = effectivePublicUrl.trim();
+    applyConfiguration({
+      mode: "token",
+      ...(trimmedToken.length > 0 ? { token: trimmedToken } : {}),
+      publicUrl: trimmedUrl.length > 0 ? trimmedUrl : null,
+    });
+  };
+
+  const clearSavedToken = () => {
+    setTokenInput("");
+    setPublicUrlInput("");
+    setDraftMode(null);
+    applyConfiguration({ mode: "off", clearSavedToken: true, publicUrl: null });
+  };
+
+  const publicUrl = status?.publicUrl ?? null;
+  const displayedError = error ?? status?.error;
+
+  return (
+    <GroupedSection
+      title={m(msg("Built-in tunnel"))}
+      footer={m(
+        msg(
+          "Runs Cloudflare Tunnel inside Nolu AI without hosting a relay server, leaving your device VPN free for another VPN.",
+        ),
+      )}
+    >
+      <TextBlock
+        title={phaseText}
+        lines={[
+          publicUrl,
+          status?.protocol
+            ? m(msg`Transport: ${{ protocol: status.protocol.toUpperCase() }}`)
+            : null,
+        ]}
+      />
+      {publicUrl ? (
+        <ActionRow
+          icon={copied ? "checkmark" : "doc.on.doc"}
+          title={copied ? m(msg("Copied tunnel URL")) : m(msg("Copy tunnel URL"))}
+          onPress={() => {
+            copyText(publicUrl);
+            setCopied(true);
+          }}
+        />
+      ) : null}
+      <ChoiceRow
+        title={m(msg({ context: "tunnel mode off" })`Off`)}
+        selected={effectiveMode === "off"}
+        disabled={disabled}
+        onPress={() => selectMode("off")}
+      />
+      <ChoiceRow
+        title={m(msg("Quick Tunnel (free, no account)"))}
+        selected={effectiveMode === "quick"}
+        disabled={disabled}
+        onPress={() => selectMode("quick")}
+      />
+      <ChoiceRow
+        title={m(msg("Named Tunnel (Cloudflare token)"))}
+        selected={effectiveMode === "token"}
+        disabled={disabled}
+        onPress={() => selectMode("token")}
+      />
+      {effectiveMode === "token" && canMaintain ? (
+        <>
+          <FieldRow
+            defaultValue={tokenInput}
+            placeholder={
+              status?.hasSavedToken
+                ? m(msg("Saved on server. Paste a new token to replace."))
+                : m(msg("Paste Cloudflare Tunnel token"))
+            }
+            onChange={setTokenInput}
+          />
+          <FieldRow
+            defaultValue={effectivePublicUrl}
+            placeholder={m(msg("Public HTTPS URL (optional, auto-detected)"))}
+            onChange={setPublicUrlInput}
+          />
+          <ActionRow
+            icon="play.circle"
+            title={status?.mode === "token" ? m(msg("Update tunnel")) : m(msg("Start tunnel"))}
+            busyTitle={m(msg("Saving…"))}
+            busy={saving}
+            disabled={disabled || (!status?.hasSavedToken && tokenInput.trim().length === 0)}
+            onPress={saveNamedTunnel}
+          />
+          {status?.hasSavedToken ? (
+            <ConfirmRow
+              icon="trash"
+              title={m(msg("Remove saved token"))}
+              confirmTitle={m(msg("Confirm remove token"))}
+              destructive
+              disabled={disabled}
+              onConfirm={clearSavedToken}
+            />
+          ) : null}
+        </>
+      ) : null}
+      {displayedError ? <Note tone="danger">{displayedError}</Note> : null}
     </GroupedSection>
   );
 }

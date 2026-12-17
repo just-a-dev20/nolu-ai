@@ -112,6 +112,10 @@ const EnvServerConfig = Config.all({
     Config.map(Option.getOrUndefined),
   ),
   lan: Config.Boolean("T3CODE_LAN").pipe(Config.option, Config.map(Option.getOrUndefined)),
+  builtInTunnelQuickEnabled: Config.Boolean("T3CODE_TUNNEL").pipe(
+    Config.option,
+    Config.map(Option.getOrUndefined),
+  ),
 });
 
 const DevAuthTokenConfig = Config.Redacted("T3CODE_DEV_AUTH_TOKEN").pipe(
@@ -148,6 +152,7 @@ export interface CliServerFlags {
   readonly tailscaleServeEnabled: Option.Option<boolean>;
   readonly tailscaleServePort: Option.Option<number>;
   readonly lan: Option.Option<boolean>;
+  readonly tunnel: Option.Option<boolean>;
 }
 
 export interface CliAuthLocationFlags {
@@ -222,6 +227,7 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
     tailscaleServeEnabled: flags.tailscaleServeEnabled ?? Option.none(),
     tailscaleServePort: flags.tailscaleServePort ?? Option.none(),
     lan: flags.lan ?? Option.none(),
+    tunnel: flags.tunnel ?? Option.none(),
   } satisfies CliServerFlags;
   const bootstrapFd = Option.getOrUndefined(normalizedFlags.bootstrapFd) ?? env.bootstrapFd;
   const bootstrapEnvelope =
@@ -346,6 +352,13 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
       Option.fromUndefinedOr(bootstrap?.tailscaleServePort),
     ),
     () => 443,
+  );
+  const builtInTunnelQuickEnabled = Option.getOrElse(
+    resolveOptionPrecedence(
+      normalizedFlags.tunnel,
+      Option.fromUndefinedOr(env.builtInTunnelQuickEnabled),
+    ),
+    () => false,
   );
   const staticDir = devUrl ? undefined : yield* ServerConfig.resolveStaticDir();
   const explicitHost = resolveOptionPrecedence(
@@ -477,6 +490,7 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
     logWebSocketEvents,
     tailscaleServeEnabled,
     tailscaleServePort,
+    ...(builtInTunnelQuickEnabled ? { builtInTunnelQuickEnabled } : {}),
   };
 
   return config;
@@ -502,6 +516,7 @@ export const resolveCliAuthConfig = (
       tailscaleServeEnabled: Option.none(),
       tailscaleServePort: Option.none(),
       lan: Option.none(),
+      tunnel: Option.none(),
     },
     cliLogLevel,
     options,

@@ -302,6 +302,7 @@ export const make = Effect.gen(function* () {
       alwaysOnServer: true,
       sharedPersonalMemory: true,
       meshDiscovery: true,
+      builtInTunnel: true,
       scheduledTaskThreadModes: true,
       scheduledTaskSendMode: true,
       scheduledTaskGateScripts: true,

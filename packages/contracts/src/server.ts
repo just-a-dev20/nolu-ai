@@ -1082,8 +1082,8 @@ export function environmentThemeFileHasColors(file: EnvironmentThemeFile): boole
   );
 }
 
-/** tailnet and netbird identify the machine's WireGuard mesh interfaces; other private addresses are lan. */
-export const ServerDirectEndpointKind = Schema.Literals(["lan", "tailnet", "netbird"]);
+/** tailnet and netbird identify the machine's WireGuard mesh interfaces; tunnel is a built-in HTTPS tunnel; other private addresses are lan. */
+export const ServerDirectEndpointKind = Schema.Literals(["lan", "tailnet", "netbird", "tunnel"]);
 export type ServerDirectEndpointKind = typeof ServerDirectEndpointKind.Type;
 
 export const ServerDirectEndpoint = Schema.Struct({

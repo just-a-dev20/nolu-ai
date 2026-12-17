@@ -14,6 +14,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
+import * as Stream from "effect/Stream";
 import { HttpClient } from "effect/http";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as NodeNet from "node:net";
@@ -27,6 +28,7 @@ import {
 } from "@t3tools/shared/hostClassification";
 
 import * as ServerConfig from "../config.ts";
+import * as BuiltInTunnel from "../tunnel/BuiltInTunnel.ts";
 import * as ServerEnvironment from "./ServerEnvironment.ts";
 import {
   isLoopbackHost,
@@ -45,6 +47,7 @@ export class DirectEndpoints extends Context.Service<
   {
     readonly resolveAvailable: () => Effect.Effect<ReadonlyArray<ServerDirectEndpoint>>;
     readonly resolve: () => Effect.Effect<ReadonlyArray<ServerDirectEndpoint>>;
+    readonly changes?: Stream.Stream<void>;
   }
 >()("t3/environment/DirectEndpoints") {}
 
@@ -197,6 +200,7 @@ export const make = Effect.gen(function* () {
   const fileSystem = yield* FileSystem.FileSystem;
   const networkInterfaces = yield* HostProcess.NetworkInterfaces;
   const environmentId = yield* (yield* ServerEnvironment.ServerEnvironment).getEnvironmentId;
+  const builtInTunnel = yield* Effect.serviceOption(BuiltInTunnel.BuiltInTunnel);
   // Only the service default listens on every interface without being asked,
   // so only it checks once whether it runs in a cloud. The check starts now so
   // the first client does not wait for its timeout.
@@ -238,9 +242,15 @@ export const make = Effect.gen(function* () {
       latestBoundCapture !== null && captureSeq < latestBoundCapture.seq
         ? latestBoundCapture.endpoints
         : (latestBoundCapture = { seq: captureSeq, endpoints: bound }).endpoints;
-    return Option.isSome(servedUrl)
+    const tunnelUrl = Option.isSome(builtInTunnel)
+      ? yield* builtInTunnel.value.activePublicUrl
+      : Option.none<string>();
+    const withTailscale = Option.isSome(servedUrl)
       ? [...endpoints, { kind: "tailnet" as const, httpBaseUrl: servedUrl.value }]
       : endpoints;
+    return Option.isSome(tunnelUrl)
+      ? [...withTailscale, { kind: "tunnel" as const, httpBaseUrl: tunnelUrl.value }]
+      : withTailscale;
   });
 
   const resolve = Effect.gen(function* () {
@@ -283,11 +293,21 @@ export const make = Effect.gen(function* () {
     return yield* resolveAvailable();
   });
 
+  const changes = Option.match(builtInTunnel, {
+    onNone: () => Stream.empty,
+    onSome: (service) =>
+      service.publicUrlChanges.pipe(
+        Stream.drop(1),
+        Stream.map(() => undefined),
+      ),
+  });
+
   return DirectEndpoints.of({
     resolveAvailable,
     resolve: Effect.fn("DirectEndpoints.resolve")(function () {
       return resolve;
     }),
+    changes,
   });
 });
 

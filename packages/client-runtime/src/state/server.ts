@@ -1668,6 +1668,11 @@ export function createServerEnvironmentAtoms<R, E>(
       tag: WS_METHODS.serverDiscoverMeshPeers,
       staleTimeMs: 30_000,
     }),
+    builtInTunnelStatus: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+      label: "environment-data:server:built-in-tunnel",
+      tag: WS_METHODS.subscribeBuiltInTunnel,
+      idleTtlMs: 0,
+    }),
     /** The same snapshot, refreshed while a thread's details card shows machine load. */
     liveHostResources: createEnvironmentQueryAtomFamily(runtime, {
       label: "environment-data:server:live-host-resources",
@@ -2239,6 +2244,14 @@ export function createServerEnvironmentAtoms<R, E>(
     retryResourceTelemetry: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:retry-resource-telemetry",
       tag: WS_METHODS.serverRetryResourceTelemetry,
+      concurrency: {
+        mode: "singleFlight",
+        key: ({ environmentId }) => environmentId,
+      },
+    }),
+    configureBuiltInTunnel: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:configure-built-in-tunnel",
+      tag: WS_METHODS.serverConfigureBuiltInTunnel,
       concurrency: {
         mode: "singleFlight",
         key: ({ environmentId }) => environmentId,

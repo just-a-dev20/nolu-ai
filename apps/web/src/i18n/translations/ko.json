@@ -2718,6 +2718,7 @@
   "35ae3cbd471897be": ["연결 프로필 ", ["connectionId"], "은(는) bearer 연결이 아닙니다."],
   "da5aa1c1c5cb3638": ["연결 프로필 ", ["connectionId"], "은(는) SSH 연결이 아닙니다."],
   "05d5d32d5a866e9e": "Tailscale HTTPS",
+  "35887cfb21e853ba": "Cloudflare Tunnel",
   "ef14eca641b5417e": "원격 링크",
   "8e52844c1ee827e5": [["host"], " 연결이 예기치 않게 실패했습니다."],
   "29896686c8f8f380": [["host"], "이(가) 연결 설정 중에 응답하지 않았습니다."],
@@ -15735,6 +15736,7 @@
     },
     "에서 가져올 수 없습니다"
   ],
+  "99068b03b4d2adf3": "Installing cloudflared…",
   "ed54c0ae91cde3e2": "변경 사항을 준비할 수 없습니다. 도움말은 고급을 확인하세요.",
   "0a3b48e9d137869d": "단축키 저장됨",
   "427e93936e9b1b90": ["다른 앱에서 ", ["shortcut"], "을(를) 사용하세요."],
@@ -16097,6 +16099,7 @@
     "을(를) 제거할까요?\n이 기기에 저장된 페어링, 자격 증명, 캐시된 스레드를 삭제합니다. 저장된 상태로 유지하려면 대신 끄세요."
   ],
   "9601411b66e0e2a4": "다른 클라이언트를 모두 취소할까요?",
+  "fd4401a5fd3b282b": "Built-in Cloudflare Tunnel managed by Nolu AI.",
   "f9c7065f2fcf5c40": "네트워크 액세스 켜기",
   "22bc67cd349cb76e": "WSL 백엔드를 업데이트하지 못했습니다.",
   "51ea846864fce77a": "WSL 백엔드를 변경할 수 없습니다",
@@ -17064,6 +17067,47 @@
   "d4345c90894a3220": "keybindings.json 열기",
   "e56a8d51219efaa0": "검색과 일치하는 단축키가 없습니다.",
   "30744965b7824336": "끔",
+  "baa3c1019ab7a645": "Off",
+  "ef02f07208977035": "Quick Tunnel (free, no account)",
+  "3a6ba85e9860fb84": "Named Tunnel (Cloudflare token)",
+  "7efbf7944fc496c8": "Could not update the built-in tunnel.",
+  "3a5f2a7873e87630": "Could not update tunnel",
+  "2c315c1726b9208b": [
+    "Reachable over HTTPS at ",
+    ["url"],
+    " without hosting a relay or occupying your device VPN."
+  ],
+  "5e08983cde5ebf82": "Runs Cloudflare Tunnel directly inside Nolu AI so you can connect from any device without a separate tunnel process or VPN conflict.",
+  "8fbfa3bcf6748314": "Built-in Cloudflare Tunnel mode",
+  "9578244ef3105ab2": "Saved on server. Paste a new token to replace.",
+  "825875523376eda5": "Paste token or cloudflared tunnel run --token …",
+  "500743fd66fda3dd": "Auto-detected from Cloudflare ingress (e.g. https://nolu.example.com)",
+  "e2d5e1c0857362a8": "Update tunnel",
+  "0f2ad36ed3a154d3": "Start tunnel",
+  "b49d74a049a0a42a": "Connected devices automatically learn this HTTPS route. Quick Tunnel URLs change when the server restarts. Use a Named Tunnel for a permanent domain.",
+  "491a06fdc39ac169": [
+    "Transport: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " · cloudflared",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "a666de8ee72c5b6f": [
+    "Transport: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "6811630a8adcb825": "Cloudflare Tunnel token",
+  "e9f65ddbb21c783b": "Public HTTPS URL (optional)",
+  "1f022249d92da1fc": "Remove saved token",
   "67b629d0f2dcabdb": "내가 요청할 때",
   "7649181bd2173f19": "자동",
   "131e3ebeb92d60ba": "에이전트가 Nolu 팀에 피드백을 보내지 않습니다.",
@@ -21002,6 +21046,8 @@
   "58a065da212cdd50": "네트워크 액세스",
   "9664d6196205ab00": "노출 백엔드 원격 페어링 로컬 머신 인터페이스 호스트 다시 시작",
   "e40a92cba662a890": "serve magicdns 엔드포인트 원격 보안 네트워크",
+  "c287ae65fe0e2216": "Built-in tunnel",
+  "3898118c3ad6d3b6": "cloudflare cloudflared quick tunnel trycloudflare token remote access https vpn no relay",
   "da569a02e37e8e7a": "windows subsystem linux 배포판 두 번째 서버 프로젝트 중지 windows 백엔드 다시 시작 wsl 전용",
   "2d94e0994ee95932": "관리형 터널 클라우드 다른 기기 원격 터널 한도",
   "cbd886a9eb4918dc": "MCP URL",

@@ -247,6 +247,8 @@ export const ExecutionEnvironmentCapabilities = Schema.Struct({
   sharedPersonalMemory: Schema.optionalKey(Schema.Boolean),
   /** Server answers `server.discoverMeshPeers` for Tailscale and NetBird peers. */
   meshDiscovery: Schema.optionalKey(Schema.Boolean),
+  /** Server manages a built-in Cloudflare Tunnel without a hosted relay (`server.configureBuiltInTunnel`). */
+  builtInTunnel: Schema.optionalKey(Schema.Boolean),
   /** Server honors `freshContext` on sends; older servers ignore it and keep the old context. */
   freshContext: Schema.optionalKey(Schema.Boolean),
   /** Server saves and runs scheduled task `threadMode`; older servers ignore it. */

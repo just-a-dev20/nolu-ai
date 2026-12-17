@@ -2,7 +2,7 @@
 
 Drive Nolu AI from your phone's browser, another computer, or another desktop app while your agents run on a host computer or server. The host must stay awake and running while you work.
 
-Connect directly [over your local network](#pair-over-a-lan-or-private-network) or [over Tailscale or NetBird](#tailscale--netbird-mesh-always-on-server). Both work without a Nolu AI account or hosted service.
+Connect directly [over your local network](#pair-over-a-lan-or-private-network), [over Tailscale or NetBird](#tailscale--netbird-mesh-always-on-server), or [through Nolu's built-in Cloudflare Tunnel](#built-in-cloudflare-tunnel). None of these require a Nolu AI account or a self-hosted relay server.
 
 ## Pair over a LAN or private network
 
@@ -24,6 +24,14 @@ Run your own always-on Nolu server over your Tailscale or NetBird mesh without a
 - **Mark a machine as Server**: On any always-on host (desktop or headless background service), turn on **Settings → Sharing & access → Always-on server**, choose **Mark as Server** from its menu in **Settings → Environments**, or run `nolu environment server on` (`nolu environment server off` unmarks it). Marking a machine immediately advertises it as always on, makes Chats and Assistants default to it on paired devices, and hosts shared cross-device memory on that server.
 - **Discover and pair mesh peers**: Open **Settings → Environments → Tailscale & NetBird mesh** and click **Scan mesh**. Nolu inspects local `tailscale status --json` and `netbird status --json` read-only, probes online peers for Nolu servers, highlights machines marked as **Server**, and prefills the pairing dialog with their mesh address.
 - **Direct WireGuard routes**: When network access is enabled on the host, Nolu advertises both Tailscale (`tailscale*` / MagicDNS) and NetBird (`wt0` / `NetBird` / `100.64.0.0/10`) routes so paired clients learn them automatically. A device paired over HTTPS uses a NetBird route only after you pair it once over that NetBird address, because its token never travels over plain HTTP otherwise.
+
+### Built-in Cloudflare Tunnel
+
+Expose your Nolu AI server over HTTPS directly from inside the app—without running a separate tunnel process, hosting a relay server, or occupying your device's system VPN slot (so another VPN can run at the same time on desktop and mobile):
+
+- **Quick Tunnel (free, no account)**: Open **Settings → Sharing & access → Built-in tunnel** (or **Settings → Environments → &lt;host&gt; → Built-in tunnel** on mobile) and choose **Quick Tunnel**, or start the server with `nolu serve --tunnel` / configure it via `nolu tunnel start`. Nolu automatically downloads and verifies `cloudflared`, starts a `https://<random>.trycloudflare.com` tunnel, adds the HTTPS URL to pairing links and QR codes, and pushes it as a learned route to already-connected devices. Quick Tunnel URLs change on restart.
+- **Named Tunnel (permanent domain)**: Choose **Named Tunnel (Cloudflare token)** (or run `nolu tunnel start --mode token --token <token> [--url https://nolu.example.com]`) to use a free Cloudflare Zero Trust Tunnel with your own stable hostname. The token is stored in the server's secret store and never returned to clients.
+- **Disable**: Switch **Built-in tunnel** to **Off** (or run `nolu tunnel stop [--clear-token]`).
 
 ### Tailscale HTTPS
 

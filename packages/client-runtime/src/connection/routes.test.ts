@@ -353,4 +353,25 @@ describe("learned routes", () => {
       expect(connectionRouteId(route.target)).not.toContain("@");
     }
   });
+
+  it("learns built-in Cloudflare Tunnel HTTPS endpoints and ranks them after LAN/mesh and before relay", () => {
+    const lanOnly: ConnectionCatalogEntry = {
+      target: LAN.target,
+      profile: LAN.profile,
+      enabled: true,
+    };
+    const next = mergeLearnedRoutes({
+      entry: lanOnly,
+      activeRoute: LAN,
+      reported: [{ kind: "tunnel", httpBaseUrl: "https://warm-pine-99.trycloudflare.com/" }],
+      allowInsecure: false,
+    })!;
+    expect(next).toHaveLength(2);
+    const tunnelRoute = next[1]!;
+    expect(connectionRouteKind(tunnelRoute)).toBe("tunnel");
+    expect(connectionRouteLabelText(tunnelRoute)).toBe("Cloudflare Tunnel");
+    expect(routeKeepsItsHost(tunnelRoute)).toBe(true);
+    expect(sendsTokenInClear(next, tunnelRoute)).toBe(false);
+    expect(insertRoute([LAN, RELAY], tunnelRoute)).toEqual([LAN, tunnelRoute, RELAY]);
+  });
 });

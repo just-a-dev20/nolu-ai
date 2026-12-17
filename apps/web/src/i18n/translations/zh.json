@@ -2659,6 +2659,7 @@
   "35ae3cbd471897be": ["连接配置 ", ["connectionId"], " 不是 Bearer 连接。"],
   "da5aa1c1c5cb3638": ["连接配置 ", ["connectionId"], " 不是 SSH 连接。"],
   "05d5d32d5a866e9e": "Tailscale HTTPS",
+  "35887cfb21e853ba": "Cloudflare Tunnel",
   "ef14eca641b5417e": "远程连接",
   "8e52844c1ee827e5": [["host"], " 连接意外失败。"],
   "29896686c8f8f380": [["host"], " 在连接设置期间无响应。"],
@@ -15471,6 +15472,7 @@
     },
     " 导入"
   ],
+  "99068b03b4d2adf3": "Installing cloudflared…",
   "ed54c0ae91cde3e2": "无法准备更改，请展开“高级”查看帮助。",
   "0a3b48e9d137869d": "快捷键已保存",
   "427e93936e9b1b90": ["在其他应用中使用 ", ["shortcut"], "。"],
@@ -15837,6 +15839,7 @@
     "？\n这会删除这里保存的配对信息、凭据和缓存的会话。若要保留这些内容，请关闭连接。"
   ],
   "9601411b66e0e2a4": "撤销其他所有客户端？",
+  "fd4401a5fd3b282b": "Built-in Cloudflare Tunnel managed by Nolu AI.",
   "f9c7065f2fcf5c40": "启用网络访问",
   "22bc67cd349cb76e": "无法更新 WSL 后端。",
   "51ea846864fce77a": "无法更改 WSL 后端",
@@ -16775,6 +16778,47 @@
   "d4345c90894a3220": "打开 keybindings.json",
   "e56a8d51219efaa0": "没有匹配的快捷键。",
   "30744965b7824336": "关闭",
+  "baa3c1019ab7a645": "Off",
+  "ef02f07208977035": "Quick Tunnel (free, no account)",
+  "3a6ba85e9860fb84": "Named Tunnel (Cloudflare token)",
+  "7efbf7944fc496c8": "Could not update the built-in tunnel.",
+  "3a5f2a7873e87630": "Could not update tunnel",
+  "2c315c1726b9208b": [
+    "Reachable over HTTPS at ",
+    ["url"],
+    " without hosting a relay or occupying your device VPN."
+  ],
+  "5e08983cde5ebf82": "Runs Cloudflare Tunnel directly inside Nolu AI so you can connect from any device without a separate tunnel process or VPN conflict.",
+  "8fbfa3bcf6748314": "Built-in Cloudflare Tunnel mode",
+  "9578244ef3105ab2": "Saved on server. Paste a new token to replace.",
+  "825875523376eda5": "Paste token or cloudflared tunnel run --token …",
+  "500743fd66fda3dd": "Auto-detected from Cloudflare ingress (e.g. https://nolu.example.com)",
+  "e2d5e1c0857362a8": "Update tunnel",
+  "0f2ad36ed3a154d3": "Start tunnel",
+  "b49d74a049a0a42a": "Connected devices automatically learn this HTTPS route. Quick Tunnel URLs change when the server restarts. Use a Named Tunnel for a permanent domain.",
+  "491a06fdc39ac169": [
+    "Transport: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " · cloudflared",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "a666de8ee72c5b6f": [
+    "Transport: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "6811630a8adcb825": "Cloudflare Tunnel token",
+  "e9f65ddbb21c783b": "Public HTTPS URL (optional)",
+  "1f022249d92da1fc": "Remove saved token",
   "67b629d0f2dcabdb": "当我要求时",
   "7649181bd2173f19": "自动",
   "131e3ebeb92d60ba": "智能体不会向 Nolu 团队发送反馈。",
@@ -20663,6 +20707,8 @@
   "58a065da212cdd50": "网络访问",
   "9664d6196205ab00": "公开 后端 远程 配对 本地机器 网络接口 主机 重启",
   "e40a92cba662a890": "serve magicdns 端点 远程 安全 网络",
+  "c287ae65fe0e2216": "Built-in tunnel",
+  "3898118c3ad6d3b6": "cloudflare cloudflared quick tunnel trycloudflare token remote access https vpn no relay",
   "da569a02e37e8e7a": "windows 子系统 linux 发行版 第二服务器 项目 停止 windows 后端 重启 wsl 仅",
   "2d94e0994ee95932": "托管隧道 云 其他设备 远程 隧道 限制",
   "cbd886a9eb4918dc": "MCP URL",

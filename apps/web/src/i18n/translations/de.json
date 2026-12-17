@@ -3097,6 +3097,7 @@
   "35ae3cbd471897be": ["Verbindungsprofil ", ["connectionId"], " ist keine Bearer-Verbindung."],
   "da5aa1c1c5cb3638": ["Verbindungsprofil ", ["connectionId"], " ist keine SSH-Verbindung."],
   "05d5d32d5a866e9e": "Tailscale HTTPS",
+  "35887cfb21e853ba": "Cloudflare Tunnel",
   "ef14eca641b5417e": "Remote-Verbindung",
   "8e52844c1ee827e5": ["Die Verbindung zu ", ["host"], " ist unerwartet fehlgeschlagen."],
   "29896686c8f8f380": [["host"], " hat während der Verbindungseinrichtung nicht geantwortet."],
@@ -16737,6 +16738,7 @@
     },
     " fehlgeschlagen"
   ],
+  "99068b03b4d2adf3": "cloudflared wird installiert…",
   "ed54c0ae91cde3e2": "Die Änderungen konnten nicht vorbereitet werden. Hilfe findest du unter „Erweitert“.",
   "0a3b48e9d137869d": "Tastenkürzel gespeichert",
   "427e93936e9b1b90": ["Verwende ", ["shortcut"], " aus einer anderen App."],
@@ -17116,6 +17118,7 @@
     " von diesem Gerät entfernen?\nDadurch werden Kopplung, Anmeldedaten und zwischengespeicherte Threads hier vergessen. Schalte es stattdessen aus, um es gespeichert zu lassen."
   ],
   "9601411b66e0e2a4": "Alle anderen Clients widerrufen?",
+  "fd4401a5fd3b282b": "Eingebauter Cloudflare-Tunnel, verwaltet von Nolu AI.",
   "f9c7065f2fcf5c40": "Netzwerkzugriff aktivieren",
   "22bc67cd349cb76e": "Das WSL-Backend konnte nicht aktualisiert werden.",
   "51ea846864fce77a": "WSL-Backend konnte nicht geändert werden",
@@ -18118,6 +18121,47 @@
   "d4345c90894a3220": "keybindings.json öffnen",
   "e56a8d51219efaa0": "Keine Tastenkürzel entsprechen deiner Suche.",
   "30744965b7824336": "Aus",
+  "baa3c1019ab7a645": "Aus",
+  "ef02f07208977035": "Quick Tunnel (kostenlos, ohne Konto)",
+  "3a6ba85e9860fb84": "Named Tunnel (Cloudflare-Token)",
+  "7efbf7944fc496c8": "Der eingebaute Tunnel konnte nicht aktualisiert werden.",
+  "3a5f2a7873e87630": "Tunnel konnte nicht aktualisiert werden",
+  "2c315c1726b9208b": [
+    "Per HTTPS erreichbar unter ",
+    ["url"],
+    " – ohne eigenen Relay-Server und ohne dein Geräte-VPN zu belegen."
+  ],
+  "5e08983cde5ebf82": "Führt Cloudflare Tunnel direkt in Nolu AI aus, damit du dich von jedem Gerät ohne separaten Tunnel-Prozess oder VPN-Konflikt verbinden kannst.",
+  "8fbfa3bcf6748314": "Modus des eingebauten Cloudflare-Tunnels",
+  "9578244ef3105ab2": "Auf dem Server gespeichert. Neues Token zum Ersetzen einfügen.",
+  "825875523376eda5": "Token oder cloudflared tunnel run --token … einfügen",
+  "500743fd66fda3dd": "Automatisch aus Cloudflare-Ingress erkannt (z. B. https://nolu.example.com)",
+  "e2d5e1c0857362a8": "Tunnel aktualisieren",
+  "0f2ad36ed3a154d3": "Tunnel starten",
+  "b49d74a049a0a42a": "Verbundene Geräte lernen diese HTTPS-Route automatisch. Quick-Tunnel-URLs ändern sich beim Neustart des Servers. Nutze einen Named Tunnel für eine feste Domain.",
+  "491a06fdc39ac169": [
+    "Transport: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " · cloudflared",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "a666de8ee72c5b6f": [
+    "Transport: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "6811630a8adcb825": "Cloudflare-Tunnel-Token",
+  "e9f65ddbb21c783b": "Öffentliche HTTPS-URL (optional)",
+  "1f022249d92da1fc": "Gespeichertes Token entfernen",
   "67b629d0f2dcabdb": "Wenn ich darum bitte",
   "7649181bd2173f19": "Automatisch",
   "131e3ebeb92d60ba": "Agenten senden kein Feedback an das Nolu-Team.",
@@ -22148,6 +22192,8 @@
   "58a065da212cdd50": "Netzwerkzugriff",
   "9664d6196205ab00": "backend freigeben remote kopplung lokaler rechner schnittstellen host neustart",
   "e40a92cba662a890": "serve magicdns endpunkt remote sicher netzwerk",
+  "c287ae65fe0e2216": "Eingebauter Tunnel",
+  "3898118c3ad6d3b6": "cloudflare cloudflared quick tunnel trycloudflare token fernzugriff remote https vpn ohne relay",
   "da569a02e37e8e7a": "windows subsystem linux distro zweiter server projekte stoppen windows backend neustart nur wsl",
   "2d94e0994ee95932": "verwalteter tunnel cloud andere geräte remote tunnel limit",
   "cbd886a9eb4918dc": "MCP-URL",

@@ -72,6 +72,12 @@ const lanFlag = Flag.Boolean("lan").pipe(
   ),
   Flag.optional,
 );
+const tunnelFlag = Flag.Boolean("tunnel").pipe(
+  Flag.withDescription(
+    "Start the built-in Cloudflare Quick Tunnel for HTTPS remote access without a relay server (equivalent to T3CODE_TUNNEL).",
+  ),
+  Flag.optional,
+);
 
 export const sharedServerCommandFlags = {
   mode: modeFlag,
@@ -92,4 +98,5 @@ export const sharedServerCommandFlags = {
   tailscaleServeEnabled: tailscaleServeFlag,
   tailscaleServePort: tailscaleServePortFlag,
   lan: lanFlag,
+  tunnel: tunnelFlag,
 } as const;

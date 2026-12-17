@@ -32,6 +32,7 @@ export type ConnectionRouteKind =
   | "tailnet"
   | "netbird"
   | "vpn"
+  | "tunnel"
   | "public"
   | "ssh";
 
@@ -123,10 +124,11 @@ function routeHostname(route: ConnectionRoute): string | null {
   }
 }
 
-function directAddressKind(hostname: string, network?: "tailscale" | "netbird") {
+function directAddressKind(hostname: string, network?: "tailscale" | "netbird" | "tunnel") {
   if (isLocalLoopbackHost(hostname)) return "loopback";
   if (network === "tailscale" || isTailnetHost(hostname)) return "tailnet";
   if (network === "netbird" || isNetbirdHost(hostname)) return "netbird";
+  if (network === "tunnel" || /\.trycloudflare\.com$/iu.test(hostname)) return "tunnel";
   if (isSharedAddressSpaceHost(hostname)) return "vpn";
   // OpenWrt and many home routers name LAN hosts under `.lan`.
   return isPrivateNetworkHost(hostname) || normalizeHostname(hostname).endsWith(".lan")
@@ -204,6 +206,7 @@ const ROUTE_KIND_RANK: Record<ConnectionRouteKind, number> = {
   tailnet: 2,
   netbird: 2,
   vpn: 2,
+  tunnel: 3,
   public: 3,
   ssh: 4,
   relay: 5,
@@ -278,6 +281,8 @@ export function connectionRouteLabelText(route: ConnectionRoute, resolve: M = mS
       return "NetBird";
     case "vpn":
       return "VPN";
+    case "tunnel":
+      return resolve(msg("Cloudflare Tunnel"));
     case "ssh": {
       const profile = Option.getOrNull(route.profile);
       return profile?._tag === "SshConnectionProfile"
@@ -334,7 +339,7 @@ export function mergeLearnedRoutes(input: {
       ? credentialConnectionId(active.connectionId)
       : undefined;
   const reported = new Map<string, URL>();
-  const meshNetworks = new Map<string, "tailscale" | "netbird">();
+  const meshNetworks = new Map<string, "tailscale" | "netbird" | "tunnel">();
   for (const endpoint of input.reported) {
     let url: URL;
     try {
@@ -349,6 +354,7 @@ export function mergeLearnedRoutes(input: {
     reported.set(url.origin, url);
     if (endpoint.kind === "tailnet") meshNetworks.set(url.origin, "tailscale");
     else if (endpoint.kind === "netbird") meshNetworks.set(url.origin, "netbird");
+    else if (endpoint.kind === "tunnel") meshNetworks.set(url.origin, "tunnel");
   }
   const normalized = (url: string) => url.replace(/\/+$/, "");
   const known = new Set(
@@ -474,7 +480,7 @@ export interface ReportedEndpoint {
 
 function withNetwork(
   route: ConnectionRoute,
-  network: "tailscale" | "netbird" | undefined,
+  network: "tailscale" | "netbird" | "tunnel" | undefined,
 ): ConnectionRoute {
   const profile = Option.getOrNull(route.profile);
   if (profile?._tag !== "BearerConnectionProfile") return route;

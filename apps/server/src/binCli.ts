@@ -36,6 +36,7 @@ import type { themeCommand } from "./cli/theme.ts";
 import type { threadCommand } from "./cli/thread.ts";
 import type { traceCommand } from "./cli/trace.ts";
 import type { triageCommand } from "./cli/triage.ts";
+import type { tunnelCommand } from "./cli/tunnel.ts";
 import type { uninstallCommand } from "./cli/uninstall.ts";
 import type { connectCommand, statusCommand, upCommand } from "./cli/up.ts";
 import type { updateCommand } from "./cli/update.ts";
@@ -142,6 +143,7 @@ type LoadedCliSubcommand =
   | typeof doctorCommand
   | typeof policyCommand
   | typeof triageCommand
+  | typeof tunnelCommand
   | typeof connectCommand
   | typeof connectUnavailableCommand;
 
@@ -318,6 +320,13 @@ function makeSubcommandEntries(
       description:
         "Investigate a Nolu AI problem on this machine with Claude Code, Codex, or Antigravity, and help file a good issue.",
       load: () => import("./cli/triage.ts").then((m) => m.triageCommand),
+    },
+    {
+      name: "tunnel",
+      shortDescription: "Manage the built-in Cloudflare Tunnel.",
+      description:
+        "Configure Nolu AI's built-in Cloudflare Tunnel so remote devices can connect over HTTPS without running a separate tunnel or occupying your OS VPN.",
+      load: () => import("./cli/tunnel.ts").then((m) => m.tunnelCommand),
     },
     cloudEnabled
       ? {

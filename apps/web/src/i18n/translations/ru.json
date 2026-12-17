@@ -3664,6 +3664,7 @@
   ],
   "da5aa1c1c5cb3638": ["Профиль подключения ", ["connectionId"], " не является SSH-подключением."],
   "05d5d32d5a866e9e": "Tailscale HTTPS",
+  "35887cfb21e853ba": "Cloudflare Tunnel",
   "ef14eca641b5417e": "Удалённая ссылка",
   "8e52844c1ee827e5": ["Неожиданная ошибка подключения к ", ["host"], "."],
   "29896686c8f8f380": [["host"], " не ответил во время настройки подключения."],
@@ -17882,6 +17883,7 @@
       "v": "v"
     }
   ],
+  "99068b03b4d2adf3": "Installing cloudflared…",
   "ed54c0ae91cde3e2": "Не удалось подготовить изменения. Подсказки — в разделе «Дополнительно».",
   "0a3b48e9d137869d": "Сочетание сохранено",
   "427e93936e9b1b90": ["Используйте ", ["shortcut"], " из другого приложения."],
@@ -18264,6 +18266,7 @@
     " с этого устройства?\nЗдесь будут забыты его сопряжение, учётные данные и кешированные треды. Чтобы сохранить его, просто выключите."
   ],
   "9601411b66e0e2a4": "Отозвать доступ всех остальных клиентов?",
+  "fd4401a5fd3b282b": "Built-in Cloudflare Tunnel managed by Nolu AI.",
   "f9c7065f2fcf5c40": "Включить сетевой доступ",
   "22bc67cd349cb76e": "Не удалось обновить бэкенд WSL.",
   "51ea846864fce77a": "Не удалось изменить бэкенд WSL",
@@ -19302,6 +19305,47 @@
   "d4345c90894a3220": "Открыть keybindings.json",
   "e56a8d51219efaa0": "Нет сочетаний клавиш по вашему запросу.",
   "30744965b7824336": "Выкл.",
+  "baa3c1019ab7a645": "Off",
+  "ef02f07208977035": "Quick Tunnel (free, no account)",
+  "3a6ba85e9860fb84": "Named Tunnel (Cloudflare token)",
+  "7efbf7944fc496c8": "Could not update the built-in tunnel.",
+  "3a5f2a7873e87630": "Could not update tunnel",
+  "2c315c1726b9208b": [
+    "Reachable over HTTPS at ",
+    ["url"],
+    " without hosting a relay or occupying your device VPN."
+  ],
+  "5e08983cde5ebf82": "Runs Cloudflare Tunnel directly inside Nolu AI so you can connect from any device without a separate tunnel process or VPN conflict.",
+  "8fbfa3bcf6748314": "Built-in Cloudflare Tunnel mode",
+  "9578244ef3105ab2": "Saved on server. Paste a new token to replace.",
+  "825875523376eda5": "Paste token or cloudflared tunnel run --token …",
+  "500743fd66fda3dd": "Auto-detected from Cloudflare ingress (e.g. https://nolu.example.com)",
+  "e2d5e1c0857362a8": "Update tunnel",
+  "0f2ad36ed3a154d3": "Start tunnel",
+  "b49d74a049a0a42a": "Connected devices automatically learn this HTTPS route. Quick Tunnel URLs change when the server restarts. Use a Named Tunnel for a permanent domain.",
+  "491a06fdc39ac169": [
+    "Transport: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " · cloudflared",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "a666de8ee72c5b6f": [
+    "Transport: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "6811630a8adcb825": "Cloudflare Tunnel token",
+  "e9f65ddbb21c783b": "Public HTTPS URL (optional)",
+  "1f022249d92da1fc": "Remove saved token",
   "67b629d0f2dcabdb": "По моему запросу",
   "7649181bd2173f19": "Автоматически",
   "131e3ebeb92d60ba": "Агенты не отправляют обратную связь команде Nolu.",
@@ -23450,6 +23494,8 @@
   "58a065da212cdd50": "Доступ по сети",
   "9664d6196205ab00": "открыть бэкенд удалённый сопряжение локальный компьютер интерфейсы хост перезапуск",
   "e40a92cba662a890": "serve magicdns конечная точка удалённый защищённая сеть",
+  "c287ae65fe0e2216": "Built-in tunnel",
+  "3898118c3ad6d3b6": "cloudflare cloudflared quick tunnel trycloudflare token remote access https vpn no relay",
   "da569a02e37e8e7a": "windows subsystem linux дистрибутив второй сервер проекты остановить бэкенд windows перезапуск только wsl",
   "2d94e0994ee95932": "управляемый туннель облако другие устройства удалённые туннели лимит",
   "cbd886a9eb4918dc": "URL MCP",
