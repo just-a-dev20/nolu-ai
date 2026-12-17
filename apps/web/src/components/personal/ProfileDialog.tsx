@@ -1,5 +1,12 @@
 import { useState } from "react";
 import { T, useGT } from "gt-react";
+import {
+  canSavePersonalProfile,
+  PERSONAL_NAME_MAX_LENGTH,
+  PERSONAL_PROFILE_TEXT_MAX_LENGTH,
+  personalProfileDraft,
+  personalProfileFromDraft,
+} from "@t3tools/client-runtime/personal-threads";
 import type { PersonalThreadProfile } from "@t3tools/contracts";
 
 import { Checkbox } from "../ui/checkbox";
@@ -25,12 +32,12 @@ export function ProfileDialog(props: {
 }) {
   const gt = useGT();
   const assistant = props.initial.kind === "dot";
-  const [name, setName] = useState(props.name ?? "");
-  const [instructions, setInstructions] = useState(props.initial.instructions);
-  const [memory, setMemory] = useState(props.initial.memory);
-  const [allowMemoryUpdates, setAllowMemoryUpdates] = useState(
-    props.initial.allowMemoryUpdates === true,
-  );
+  const initialDraft = personalProfileDraft(props.initial, props.name ?? "");
+  const [name, setName] = useState(initialDraft.name);
+  const [instructions, setInstructions] = useState(initialDraft.instructions);
+  const [memory, setMemory] = useState(initialDraft.memory);
+  const [allowMemoryUpdates, setAllowMemoryUpdates] = useState(initialDraft.allowMemoryUpdates);
+  const draft = { name, instructions, memory, allowMemoryUpdates };
   const creating = props.name === undefined;
   return (
     <Dialog
@@ -60,7 +67,11 @@ export function ProfileDialog(props: {
           {assistant && (
             <label className="grid gap-1.5 text-sm">
               <T>Name</T>
-              <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
+              <Input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                maxLength={PERSONAL_NAME_MAX_LENGTH}
+              />
             </label>
           )}
           <label className="grid gap-1.5 text-sm">
@@ -73,7 +84,7 @@ export function ProfileDialog(props: {
                   ? gt`Track open tasks and flag anything that needs my decision.`
                   : gt`How should replies be written?`
               }
-              maxLength={4000}
+              maxLength={PERSONAL_PROFILE_TEXT_MAX_LENGTH}
               rows={4}
             />
           </label>
@@ -83,7 +94,7 @@ export function ProfileDialog(props: {
               value={memory}
               onChange={(e) => setMemory(e.target.value)}
               placeholder={gt`Facts, preferences and context to keep in mind`}
-              maxLength={4000}
+              maxLength={PERSONAL_PROFILE_TEXT_MAX_LENGTH}
               rows={3}
             />
           </label>
@@ -97,15 +108,11 @@ export function ProfileDialog(props: {
             <T>Cancel</T>
           </Button>
           <Button
-            disabled={props.busy || (assistant && (!name.trim() || !instructions.trim()))}
-            onClick={() =>
-              props.onSave(name.trim(), {
-                kind: props.initial.kind,
-                instructions: instructions.trim(),
-                memory: memory.trim(),
-                allowMemoryUpdates,
-              })
-            }
+            disabled={props.busy || !canSavePersonalProfile(props.initial.kind, draft)}
+            onClick={() => {
+              const saved = personalProfileFromDraft(props.initial.kind, draft);
+              props.onSave(saved.name, saved.profile);
+            }}
           >
             {creating ? gt`Create assistant` : gt`Save`}
           </Button>

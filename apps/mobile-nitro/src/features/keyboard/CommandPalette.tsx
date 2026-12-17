@@ -442,6 +442,20 @@ function OpenCommandPaletteContent() {
         run: () => openAppLink({ kind: "settings", screen: { name: "Environments" } }),
       },
       {
+        key: "personalChats",
+        kind: "action",
+        title: m(msg("Chats")),
+        searchTerms: ["personal", "conversations", "chat"],
+        run: () => openTabDetail("Chats", "PersonalThreads", { kind: "chat" }),
+      },
+      {
+        key: "personalAssistants",
+        kind: "action",
+        title: m(msg("Assistants")),
+        searchTerms: ["personal", "assistants", "dots", "schedule"],
+        run: () => openTabDetail("Chats", "PersonalThreads", { kind: "dot" }),
+      },
+      {
         key: "scheduledTasks",
         kind: "action",
         title: m(msg("Scheduled tasks")),

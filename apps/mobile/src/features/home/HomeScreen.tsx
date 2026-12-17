@@ -128,6 +128,8 @@ import {
   useWorkspaceTabControls,
   useWorkspaceTabsSelector,
 } from "../layout/workspace/WorkspaceTabsContext";
+import type { PersonalKind } from "@t3tools/client-runtime/personal-threads";
+import { PersonalHomeQuickLinks } from "../personal/PersonalThreadsScreen";
 import { ThreadListFilters } from "./ThreadListFilters";
 import { deriveHomeEmptyState } from "./home-empty-state";
 import type { OpenThread } from "./HostPressurePill";
@@ -191,6 +193,7 @@ interface HomeScreenProps {
   readonly onDeletePendingTask: (pendingTask: PendingNewTask) => void;
   readonly onNewThreadOnBranch: (thread: EnvironmentThreadShell) => void;
   readonly onNewThreadInProject: (project: EnvironmentProject) => void;
+  readonly onOpenPersonal?: (kind: PersonalKind) => void;
 }
 
 const ESTIMATED_THREAD_LIST_ROW_HEIGHT = 72;
@@ -979,6 +982,12 @@ export function HomeScreen(props: HomeScreenProps) {
   const listHeader = (
     <>
       {topSpacer}
+      {!hasSearchQuery && !selectionMode && props.onOpenPersonal ? (
+        <PersonalHomeQuickLinks
+          onOpenChats={() => props.onOpenPersonal?.("chat")}
+          onOpenAssistants={() => props.onOpenPersonal?.("dot")}
+        />
+      ) : null}
       {Platform.OS === "ios" && workspace ? (
         <ThreadListFilters
           gutter={sidebarSurface ? 8 : 0}

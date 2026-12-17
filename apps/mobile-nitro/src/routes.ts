@@ -1,4 +1,5 @@
 import type { IssueCandidatesTarget } from "@t3tools/client-runtime/state/issues";
+import type { PersonalKind } from "@t3tools/client-runtime/personal-threads";
 import type { DefaultBranchConfirmableAction } from "@t3tools/client-runtime/state/vcs";
 import type {
   AssetResource,
@@ -68,6 +69,19 @@ export type DetailRoutes = AddProjectRoutes & {
     readonly threadId: ThreadId;
     readonly title: string;
     readonly subtitle: string;
+  };
+  PersonalThreads: {
+    readonly kind: PersonalKind;
+  };
+  PersonalProfile: {
+    readonly mode: "create" | "edit";
+    readonly kind: PersonalKind;
+    readonly environmentId: EnvironmentId;
+    readonly threadId?: ThreadId;
+  };
+  AssistantSchedule: {
+    readonly environmentId: EnvironmentId;
+    readonly threadId: ThreadId;
   };
   PullRequest: {
     readonly environmentId: EnvironmentId;

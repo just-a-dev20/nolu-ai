@@ -1,9 +1,7 @@
 import { pipe } from "effect/Function";
 import {
-  DEFAULT_MODEL,
   DEFAULT_MODEL_BY_PROVIDER,
   defaultInstanceIdForDriver,
-  resolveProjectProviderInstanceEnabled,
   resolveReportedProviderEnabled,
   type ModelSelection,
   type ProjectId,
@@ -14,6 +12,7 @@ import {
   type ServerSettings,
   type ServerProviderState,
 } from "@t3tools/contracts";
+import { resolvePersonalModelSelection as resolveSharedPersonalModelSelection } from "@t3tools/client-runtime/personal-threads";
 import {
   localAcpBrand,
   normalizeProviderAccentColor,
@@ -299,24 +298,17 @@ export function resolveProjectDefaultProviderModelSelection(
   return entry && model ? { instanceId: entry.instanceId, model } : null;
 }
 
-// Creating a personal thread does not run a model. Before sign-in, let the composer
-// offer its normal Codex setup instead of discarding the user's import or profile.
+// Creating a personal thread does not run a model; see the shared resolver.
 export function resolvePersonalModelSelection(
   providers: ReadonlyArray<ServerProvider>,
   settings: ServerSettings,
   projectId: ProjectId | null,
   configured: ModelSelection | null,
 ): ModelSelection | null {
-  if (
-    configured &&
-    resolveProjectProviderInstanceEnabled(settings, projectId, configured.instanceId)
-  ) {
-    return configured;
-  }
-  const available = resolveProjectDefaultProviderModelSelection(providers, settings, projectId);
-  if (available) return available;
-  const instanceId = ProviderInstanceId.make("codex");
-  return resolveProjectProviderInstanceEnabled(settings, projectId, instanceId)
-    ? { instanceId, model: DEFAULT_MODEL }
-    : null;
+  return resolveSharedPersonalModelSelection({
+    settings,
+    projectId,
+    configured,
+    available: () => resolveProjectDefaultProviderModelSelection(providers, settings, projectId),
+  });
 }

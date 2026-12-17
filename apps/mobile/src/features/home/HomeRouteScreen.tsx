@@ -250,6 +250,7 @@ export function HomeRouteScreen() {
         onEnvironmentChange={setSelectedEnvironmentId}
         onProjectChange={setSelectedProjectKey}
         onOpenSettings={() => selectTab("settings")}
+        onOpenPersonal={(kind) => navigation.navigate("PersonalThreads", { kind })}
         onOpenThread={selectThreadRoute}
         onSearchQueryChange={setSearchQuery}
         onSelectThread={handleSelectThread}

@@ -45,23 +45,22 @@ import { ChatImportDialog } from "./ChatImportDialog";
 import { ProfileDialog } from "./ProfileDialog";
 import { SharedMemoryDialog } from "./SharedMemoryDialog";
 import {
+  filterPersonalThreadsByName,
+  initialPersonalProfile,
   isMarkedAlwaysOnServer,
   isSupportedPersonalEnvironment,
-  selectDefaultPersonalEnvironment,
-} from "./personalEnvironment.logic";
+  resolvePersonalEnvironment,
+  personalThreadsFor,
+  type PersonalKind,
+} from "@t3tools/client-runtime/personal-threads";
 
-type Kind = PersonalThreadProfile["kind"];
-
-export function PersonalPage({ kind }: { kind: Kind }) {
+export function PersonalPage({ kind }: { kind: PersonalKind }) {
   const gt = useGT();
   const { environments } = useEnvironments();
   const primary = usePrimaryEnvironmentId();
   const [picked, setPicked] = useState<EnvironmentId | null>(null);
   const supported = environments.filter(isSupportedPersonalEnvironment);
-  const target =
-    picked === null
-      ? selectDefaultPersonalEnvironment(environments, primary)
-      : supported.find((entry) => entry.environmentId === picked);
+  const target = resolvePersonalEnvironment(environments, primary, picked);
   const title = kind === "dot" ? gt`Assistants` : gt`Chats`;
   return (
     <SidebarInset {...workspaceAreaProps(kind, 1, title)} className="h-dvh min-h-0 overflow-hidden">
@@ -121,7 +120,13 @@ export function PersonalPage({ kind }: { kind: Kind }) {
   );
 }
 
-function PersonalList({ environment, kind }: { environment: EnvironmentPresentation; kind: Kind }) {
+function PersonalList({
+  environment,
+  kind,
+}: {
+  environment: EnvironmentPresentation;
+  kind: PersonalKind;
+}) {
   const gt = useGT();
   const assistant = kind === "dot";
   const { environmentId, serverConfig } = environment;
@@ -137,21 +142,8 @@ function PersonalList({ environment, kind }: { environment: EnvironmentPresentat
   const supportsSharedMemory = serverConfig?.environment.capabilities.sharedPersonalMemory === true;
   const isServerHost = isMarkedAlwaysOnServer(environment);
   const hasSharedMemory = (serverConfig?.settings.personalMemory.trim().length ?? 0) > 0;
-  const all = useQuietThreadShells()
-    .filter(
-      (thread) =>
-        thread.environmentId === environmentId &&
-        thread.source.personalKind === kind &&
-        !thread.deletedAt &&
-        !thread.archivedAt,
-    )
-    .sort(
-      (a, b) =>
-        Number(!!b.pinnedAt) - Number(!!a.pinnedAt) || b.updatedAt.localeCompare(a.updatedAt),
-    );
-  const rows = all.filter((thread) =>
-    thread.title.toLowerCase().includes(query.trim().toLowerCase()),
-  );
+  const all = personalThreadsFor(useQuietThreadShells(), environmentId, kind);
+  const rows = filterPersonalThreadsByName(all, query);
   const start = async (
     title: string,
     personal: PersonalThreadProfile,
@@ -205,8 +197,7 @@ function PersonalList({ environment, kind }: { environment: EnvironmentPresentat
     }
   };
   const Icon = assistant ? BotIcon : MessagesSquareIcon;
-  // New assistants keep their own memory; chats stay opt-in.
-  const initial = { kind, instructions: "", memory: "", allowMemoryUpdates: assistant };
+  const initial = initialPersonalProfile(kind);
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4 pt-4">

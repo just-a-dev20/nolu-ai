@@ -739,9 +739,43 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
       : []),
   ];
 
+  const personalKind = shell?.source.personalKind;
   // apps/mobile reaches these from its command palette and the thread row; Nitro has no palette.
   const threadMenuItems = [
     ...activityMenuItems,
+    ...(personalKind === "dot" || personalKind === "chat"
+      ? [
+          {
+            id: "thread-personal-profile",
+            title:
+              personalKind === "dot" ? m(msg("Assistant profile")) : m(msg("Chat preferences")),
+            icon: "slider.horizontal.3",
+            disabled: !canOperate,
+            onPress: () =>
+              navigation.push("PersonalProfile", {
+                mode: "edit",
+                kind: personalKind,
+                environmentId,
+                threadId,
+              }),
+          },
+          ...(personalKind === "dot"
+            ? [
+                {
+                  id: "thread-assistant-schedule",
+                  title: m(msg("Schedule a check-in")),
+                  icon: "calendar.badge.clock",
+                  disabled: !canOperate,
+                  onPress: () =>
+                    navigation.push("AssistantSchedule", {
+                      environmentId,
+                      threadId,
+                    }),
+                },
+              ]
+            : []),
+        ]
+      : []),
     ...(hasDevin && editorCwd !== null
       ? [
           {

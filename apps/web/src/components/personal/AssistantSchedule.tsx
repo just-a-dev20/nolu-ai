@@ -1,10 +1,16 @@
 import { useAtomValue } from "@effect/atom-react";
+import {
+  ASSISTANT_CHECK_IN_PROMPT_MAX_LENGTH,
+  buildAssistantCheckInInput,
+  canScheduleAssistantCheckIn,
+  DEFAULT_ASSISTANT_CHECK_IN_CRON,
+  DEFAULT_ASSISTANT_CHECK_IN_TIME,
+  type AssistantCheckInFrequency,
+} from "@t3tools/client-runtime/personal-threads";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { useState } from "react";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { CalendarPlusIcon } from "lucide-react";
-
-import { isScheduleCronExpression, isScheduleTimeZone } from "@t3tools/contracts";
 
 import { useEnvironment } from "~/state/environments";
 import { useEnvironmentQuery } from "~/state/query";
@@ -60,44 +66,40 @@ function ScheduleDialog({
     true;
   const create = useAtomCommand(serverEnvironment.upsertScheduledTask);
   const [prompt, setPrompt] = useState("");
-  const [time, setTime] = useState("09:00");
-  const [frequency, setFrequency] = useState("daily");
-  const [expression, setExpression] = useState("0 9 * * 1-5");
+  const [time, setTime] = useState(DEFAULT_ASSISTANT_CHECK_IN_TIME);
+  const [frequency, setFrequency] = useState<AssistantCheckInFrequency>("daily");
+  const [expression, setExpression] = useState(DEFAULT_ASSISTANT_CHECK_IN_CRON);
   const [timeZone, setTimeZone] = useState(browserTimeZone);
   const [saving, setSaving] = useState(false);
   const custom = offersCron && frequency === "custom";
-  const scheduleValid = custom ? isScheduleCronExpression(expression.trim()) : time !== "";
-  const valid =
-    prompt.trim() !== "" && scheduleValid && (!offersCron || isScheduleTimeZone(timeZone.trim()));
+  const effectiveFrequency: AssistantCheckInFrequency = custom
+    ? "custom"
+    : frequency === "weekdays"
+      ? "weekdays"
+      : "daily";
+  const valid = canScheduleAssistantCheckIn({
+    prompt,
+    frequency: effectiveFrequency,
+    timeOfDay: time,
+    expression,
+    timeZone,
+    requireValidTimeZone: offersCron,
+  });
   const submit = async () => {
     if (saving || !valid) return;
     setSaving(true);
     // Assistants catch up a check-in the server missed while it was off.
-    const wallClock = offersCron ? { timeZone: timeZone.trim(), catchUp: true } : {};
     const result = await create({
       environmentId,
-      input: {
-        title: prompt.trim().split("\n")[0]!.slice(0, 80).trim(),
-        prompt: prompt.trim(),
-        enabled: true,
-        schedule: custom
-          ? { type: "cron", expression: expression.trim(), ...wallClock }
-          : {
-              type: "fixed_time",
-              timeOfDay: time,
-              ...(frequency === "weekdays" ? { weekdays: [1, 2, 3, 4, 5] } : {}),
-              ...wallClock,
-            },
-        projectId: thread.projectId,
-        threadId: thread.id,
-        threadMode: "continue",
-        sendMode: "queue",
-        workspaceStrategy: { type: "root" },
-        modelSelection: thread.modelSelection,
-        runtimeMode: thread.runtimeMode,
-        interactionMode: thread.interactionMode,
+      input: buildAssistantCheckInInput({
+        thread,
+        prompt,
+        timeOfDay: time,
+        frequency: effectiveFrequency,
+        expression,
+        ...(offersCron ? { timeZone, catchUp: true } : {}),
         creationSource: "web",
-      },
+      }),
     });
     setSaving(false);
     if (result._tag === "Success") onClose();
@@ -127,7 +129,7 @@ function ScheduleDialog({
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             rows={4}
-            maxLength={4000}
+            maxLength={ASSISTANT_CHECK_IN_PROMPT_MAX_LENGTH}
             aria-label={gt`Task`}
             placeholder={gt`What should this assistant check or prepare?`}
           />
@@ -135,7 +137,9 @@ function ScheduleDialog({
             <Select
               value={frequency}
               onValueChange={(value) => {
-                if (value) setFrequency(value);
+                if (value === "daily" || value === "weekdays" || value === "custom") {
+                  setFrequency(value);
+                }
               }}
             >
               <SelectTrigger aria-label={gt`Repeat`}>

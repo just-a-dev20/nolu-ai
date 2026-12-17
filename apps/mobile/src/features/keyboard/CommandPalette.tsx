@@ -384,6 +384,20 @@ export function CommandPalette(props: {
         run: () => openSettings(navigation, "SettingsEnvironments"),
       },
       {
+        key: "personalChats",
+        kind: "action",
+        title: gt`Chats`,
+        searchTerms: ["personal", "conversations", "chat"],
+        run: () => navigation.navigate("PersonalThreads", { kind: "chat" }),
+      },
+      {
+        key: "personalAssistants",
+        kind: "action",
+        title: gt`Assistants`,
+        searchTerms: ["personal", "assistants", "dots", "schedule"],
+        run: () => navigation.navigate("PersonalThreads", { kind: "dot" }),
+      },
+      {
         key: "scheduledTasks",
         kind: "action",
         title: gt`Scheduled tasks`,

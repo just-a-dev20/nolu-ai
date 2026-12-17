@@ -19,6 +19,9 @@ import { NewChatEnvironmentScreen } from "../features/newChat/NewChatEnvironment
 import { NewChatProjectScreen } from "../features/newChat/NewChatProjectScreen.tsx";
 import { NewChatRepositoriesScreen } from "../features/newChat/NewChatRepositoriesScreen.tsx";
 import { NewChatScreen } from "../features/newChat/NewChatScreen.tsx";
+import { AssistantScheduleScreen } from "../features/personal/AssistantScheduleSheet.tsx";
+import { PersonalProfileScreen } from "../features/personal/PersonalProfileSheet.tsx";
+import { PersonalThreadsScreen } from "../features/personal/PersonalThreadsScreen.tsx";
 import { ThreadWorkspaceFolderScreen } from "../features/projects/AddProjectScreens.tsx";
 import { addProjectScreens } from "../features/projects/addProjectStack.tsx";
 import { PullRequestDiffScreen } from "../features/pull-requests/PullRequestDiffScreen.tsx";
@@ -101,6 +104,31 @@ export function detailScreens(m: MessageResolver) {
         component={ThreadScreen}
         getId={({ params }) => `${params.environmentId}:${params.threadId}`}
         options={({ route }) => ({ title: route.params.title })}
+      />
+      <DetailStack.Screen
+        name="PersonalThreads"
+        component={PersonalThreadsScreen}
+        getId={({ params }) => `personal:${params.kind}`}
+        options={({ route }) => ({
+          title: route.params.kind === "dot" ? m(msg("Assistants")) : m(msg("Chats")),
+        })}
+      />
+      <DetailStack.Screen
+        name="PersonalProfile"
+        component={PersonalProfileScreen}
+        options={({ route }) => ({
+          title:
+            route.params.mode === "create"
+              ? m(msg("New assistant"))
+              : route.params.kind === "dot"
+                ? m(msg("Assistant profile"))
+                : m(msg("Chat preferences")),
+        })}
+      />
+      <DetailStack.Screen
+        name="AssistantSchedule"
+        component={AssistantScheduleScreen}
+        options={{ title: m(msg("Schedule a check-in")) }}
       />
       <DetailStack.Screen
         name="PullRequest"

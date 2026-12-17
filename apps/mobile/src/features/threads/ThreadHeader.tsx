@@ -1,3 +1,4 @@
+import { useNavigation } from "@react-navigation/native";
 import { useGT, useMessages } from "gt-react-native";
 import { useAtomValue } from "@effect/atom-react";
 import { useState } from "react";
@@ -56,6 +57,7 @@ export function ThreadHeader(props: {
 }) {
   const gt = useGT();
   const m = useMessages();
+  const navigation = useNavigation();
   const goBack = useWorkspaceBackNavigation();
   const { toggleAuxiliaryPane } = useAdaptiveWorkspaceLayout();
   const { panes } = useWorkspacePaneState();
@@ -122,11 +124,53 @@ export function ThreadHeader(props: {
             }
           : { title: gt({ context: "verb, thread action" })`Settle`, icon: "checkmark" };
     titleMenu.push({ id, ...action, onPress: () => void triage[id](thread) });
+    const personalKind = thread.source.personalKind;
+    if (personalKind === "dot" || personalKind === "chat") {
+      titleMenu.push({
+        id: "personal-profile",
+        title: personalKind === "dot" ? gt`Assistant profile` : gt`Chat preferences`,
+        icon: "slider.horizontal.3",
+        onPress: () =>
+          navigation.navigate("PersonalProfile", {
+            mode: "edit",
+            kind: personalKind,
+            environmentId,
+            threadId: thread.id,
+          }),
+      });
+      if (personalKind === "dot") {
+        titleMenu.push({
+          id: "assistant-schedule",
+          title: gt`Schedule a check-in`,
+          icon: "calendar.badge.clock",
+          onPress: () =>
+            navigation.navigate("AssistantSchedule", {
+              environmentId,
+              threadId: thread.id,
+            }),
+        });
+      }
+    }
   }
   const canOperate = useEnvironmentScope(environmentId, AuthOrchestrationOperateScope);
   const openInEditor = useAtomCommand(shellEnvironment.openInEditor, { reportFailure: false });
   const filesVisible = props.inspectorMode === "files" && panes.auxiliaryPaneVisible;
   const actions: AppBarAction[] = [];
+  if (thread && (thread.source.personalKind === "dot" || thread.source.personalKind === "chat")) {
+    const personalKind = thread.source.personalKind;
+    actions.push({
+      accessibilityLabel: personalKind === "dot" ? gt`Assistant profile` : gt`Chat preferences`,
+      icon: "slider.horizontal.3",
+      separateBackground: false,
+      onPress: () =>
+        navigation.navigate("PersonalProfile", {
+          mode: "edit",
+          kind: personalKind,
+          environmentId,
+          threadId: thread.id,
+        }),
+    });
+  }
   if (props.hasThreadCwd) {
     actions.push({
       accessibilityLabel: filesVisible ? gt`Close files` : gt`Open files`,

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useGT } from "gt-react";
 import { Settings2Icon } from "lucide-react";
 import type { ScopedThreadRef } from "@t3tools/contracts";
+import { personalProfileUpdate } from "@t3tools/client-runtime/personal-threads";
 
 import { useQuietThreadProjection } from "~/state/entities";
 import { threadEnvironment } from "~/state/threads";
@@ -38,11 +39,7 @@ export function PersonalControls({ threadRef }: { threadRef: ScopedThreadRef }) 
             setBusy(true);
             const result = await update({
               environmentId: threadRef.environmentId,
-              input: {
-                threadId: thread.id,
-                personal,
-                ...(personal.kind === "dot" && name !== thread.title ? { title: name } : {}),
-              },
+              input: personalProfileUpdate(thread, name, personal),
             });
             setBusy(false);
             if (result._tag === "Success") setEditing(false);

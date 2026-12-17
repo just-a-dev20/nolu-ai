@@ -51,6 +51,9 @@ import {
   type RenderFailureProps,
 } from "./components/RenderErrorBoundary";
 import { ArchivedThreadsRouteScreen } from "./features/archive/ArchivedThreadsRouteScreen";
+import { AssistantScheduleRouteScreen } from "./features/personal/AssistantScheduleSheet";
+import { PersonalProfileRouteScreen } from "./features/personal/PersonalProfileSheet";
+import { PersonalThreadsRouteScreen } from "./features/personal/PersonalThreadsScreen";
 import { ConnectOnboardingRouteScreen } from "./features/cloud/ConnectOnboardingRouteScreen";
 import { AttachmentFileScreen } from "./features/files/AttachmentFileScreen";
 import { ThreadFilesTreeScreen, ThreadFileScreen } from "./features/files/ThreadFilesRouteScreen";
@@ -686,6 +689,18 @@ const RootStackConfig = createWorkspaceStackNavigator({
       screen: ThreadRouteScreen,
       linking: { path: "threads/:environmentId?/:threadId?", alias: ["new/draft"] },
       options: pageRoute({ duoMinimize: "onScrollUp" }),
+    }),
+    PersonalThreads: createNativeStackScreen({
+      screen: PersonalThreadsRouteScreen,
+      options: pageRoute(),
+    }),
+    PersonalProfile: createNativeStackScreen({
+      screen: PersonalProfileRouteScreen,
+      options: sheetRoute({ detent: 0.75, androidFit: true }),
+    }),
+    AssistantSchedule: createNativeStackScreen({
+      screen: AssistantScheduleRouteScreen,
+      options: sheetRoute({ detent: 0.75, androidFit: true }),
     }),
     NewTaskProject: createNativeStackScreen({
       screen: NewTaskRouteScreen,
