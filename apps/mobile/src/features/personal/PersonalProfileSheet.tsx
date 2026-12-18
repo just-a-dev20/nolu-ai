@@ -42,7 +42,7 @@ import { projectEnvironment } from "../../state/projects";
 import { useEnvironmentScope } from "../../state/session";
 import { environmentThreadDetails, threadEnvironment } from "../../state/threads";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspaceDetail";
+import { useOpenPersonalThread } from "./usePersonalNavigation";
 import { scheduledTaskDefaultModel } from "../settings/scheduledTaskDraft";
 
 export type PersonalProfileRouteParams = {
@@ -111,7 +111,7 @@ function PersonalProfileForm(props: {
 }) {
   const gt = useGT();
   const navigation = useNavigation();
-  const selectDetail = useSelectWorkspaceDetail();
+  const openThread = useOpenPersonalThread(props.environmentId);
   const insets = useSafeAreaInsets();
   const creating = props.mode === "create";
   const assistant = props.kind === "dot";
@@ -184,13 +184,7 @@ function PersonalProfileForm(props: {
       setSaving(false);
       if (result._tag === "Success") {
         navigation.goBack();
-        selectDetail({
-          name: "Thread",
-          params: {
-            environmentId: String(props.environmentId),
-            threadId: String(result.value.threadId),
-          },
-        });
+        openThread(result.value.threadId);
       } else if (!isAtomCommandInterrupted(result)) {
         Dialog.alert(gt`Could not create assistant`, String(squashAtomCommandFailure(result)));
       }

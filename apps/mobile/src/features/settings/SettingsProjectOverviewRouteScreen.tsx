@@ -1,3 +1,5 @@
+import { PersonalSearch } from "../personal/PersonalPhone";
+import { useAdaptiveWorkspaceLayout } from "../layout/adaptive-workspace-context";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { useMessages, T, useGT, plural, part } from "gt-react-native";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
@@ -54,6 +56,8 @@ import { readUnloadedThreadCount } from "../../state/olderSettledShelf";
 
 export function SettingsProjectOverviewRouteScreen() {
   const gt = useGT();
+  const tablet = useAdaptiveWorkspaceLayout().layout.usesSplitView;
+  const [query, setQuery] = useState("");
   const environmentMenu = useSettingsEnvironmentMenu();
   const insets = useSafeAreaInsets();
   const [isRemoving, setIsRemoving] = useState(false);
@@ -72,6 +76,7 @@ export function SettingsProjectOverviewRouteScreen() {
     availableTargets,
     selectedTargets,
     projectGroups,
+    selectableProjectGroups,
     selectedProjectKey,
     selectProject,
     getSelectedProjectKey,
@@ -79,7 +84,7 @@ export function SettingsProjectOverviewRouteScreen() {
   // The filter can move to another project while a removal is still running.
   const finishProjectRemoval = (projectKey: string | null) => {
     if (getSelectedProjectKey() !== projectKey) return;
-    if (navigation.isFocused())
+    if (!tablet && navigation.isFocused())
       leaveSettingsPage(navigation, workspaceHasColumns(), DEFAULT_SETTINGS_PAGE);
     // Otherwise the filter keeps pointing at the removed project as an unavailable one.
     selectProject(null);
@@ -91,8 +96,72 @@ export function SettingsProjectOverviewRouteScreen() {
       .map((entry) => entry.project)
       .filter((project) => selectedEnvironmentIds.has(project.environmentId)) ?? [];
 
+  if (tablet && selectedProjectKey === null) {
+    const add = () => navigation.navigate("AddProject");
+    const needle = query.trim().toLowerCase();
+    const matches = selectableProjectGroups.filter((entry) =>
+      entry.label.toLowerCase().includes(needle),
+    );
+    return (
+      <SettingsScreen
+        title={gt`Projects`}
+        menus={[environmentMenu]}
+        actions={[{ accessibilityLabel: gt`Add project`, icon: "plus", onPress: add }]}
+      >
+        <PersonalSearch
+          bottomInset={Math.max(insets.bottom, 16)}
+          query={query}
+          onQueryChange={setQuery}
+          placeholder={gt`Search projects`}
+        >
+          <ScrollView
+            className="flex-1"
+            contentInsetAdjustmentBehavior="automatic"
+            keyboardShouldPersistTaps="handled"
+            contentContainerClassName="grow px-5 pt-4 pb-5"
+          >
+            {matches.length ? (
+              <SettingsSection>
+                {matches.map((entry) => (
+                  <SettingsActionRow
+                    key={entry.key}
+                    icon={entry.pinned ? "pin" : "folder"}
+                    label={entry.label}
+                    onPress={() => selectProject(entry.key)}
+                  />
+                ))}
+              </SettingsSection>
+            ) : (
+              <View className="flex-1 items-center justify-center gap-4">
+                {needle ? (
+                  <Text className="text-base text-foreground-muted">{gt`No matches`}</Text>
+                ) : (
+                  <Button tone="contrast" icon="folder" label={gt`Add project`} onPress={add} />
+                )}
+              </View>
+            )}
+          </ScrollView>
+        </PersonalSearch>
+      </SettingsScreen>
+    );
+  }
+
   return (
-    <SettingsScreen title={gt`Projects`} menus={[environmentMenu]}>
+    <SettingsScreen
+      title={gt`Projects`}
+      menus={[environmentMenu]}
+      actions={
+        tablet
+          ? [
+              {
+                icon: "folder",
+                accessibilityLabel: gt`Projects`,
+                onPress: () => selectProject(null),
+              },
+            ]
+          : []
+      }
+    >
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         showsVerticalScrollIndicator={false}

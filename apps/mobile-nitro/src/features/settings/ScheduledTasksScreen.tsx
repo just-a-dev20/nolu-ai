@@ -1,3 +1,9 @@
+import {
+  tabletTaskFilters,
+  tabletTaskStatus,
+  type TabletTaskFilter,
+} from "@t3tools/client-runtime/personal-phone";
+import { useIsSplitExpanded } from "../../navigation/splitView.ts";
 import { useAtomValue } from "@effect/atom-react";
 import { managedCapabilityDenial } from "@t3tools/client-runtime/contract-labels";
 import {
@@ -123,6 +129,8 @@ function alertFailure(title: string, result: AtomCommandResult<unknown, unknown>
 }
 
 export function ScheduledTasksScreen() {
+  const tablet = useIsSplitExpanded();
+  const [filter, setFilter] = useState<TabletTaskFilter>("active");
   const m = useMessages();
   const targets = useAtomValue(settingsTargetsAtom);
   const [now, setNow] = useState(Date.now);
@@ -132,11 +140,25 @@ export function ScheduledTasksScreen() {
   }, []);
   return (
     <SettingsPage lazy>
+      {tablet ? (
+        <View key="filter" layout={{ width: "100%", maxWidth: 480, alignSelf: "center" }}>
+          <SegmentedControl
+            options={tabletTaskFilters.map(({ value, label }) => ({ value, label: m(label) }))}
+            selected={filter}
+            onSelect={setFilter}
+          />
+        </View>
+      ) : null}
       {targets.length === 0 ? (
         <Note>{m(msg("Connect an environment to view and create scheduled tasks."))}</Note>
       ) : null}
       {targets.map((target) => (
-        <EnvironmentTasks key={target.environmentId} target={target} now={now} />
+        <View
+          key={target.environmentId}
+          layout={tablet ? { width: "100%", maxWidth: 480, alignSelf: "center" } : {}}
+        >
+          <EnvironmentTasks filter={tablet ? filter : null} target={target} now={now} />
+        </View>
       ))}
     </SettingsPage>
   );
@@ -158,7 +180,11 @@ function taskSummary(
     : schedule;
 }
 
-function EnvironmentTasks(props: { readonly target: SettingsTarget; readonly now: number }) {
+function EnvironmentTasks(props: {
+  readonly filter: TabletTaskFilter | null;
+  readonly target: SettingsTarget;
+  readonly now: number;
+}) {
   const m = useMessages();
   const locale = useLocale();
   const theme = useTheme();
@@ -167,7 +193,10 @@ function EnvironmentTasks(props: { readonly target: SettingsTarget; readonly now
   const result = useAtomValue(tasksAtom(environmentId));
   const canOperate = useEnvironmentScope(environmentId, AuthOrchestrationOperateScope);
   const data = AsyncResult.getOrElse(result, () => null);
-  const tasks = data?.tasks ?? [];
+  const tasks =
+    data?.tasks.filter(
+      (task) => props.filter === null || tabletTaskStatus(task) === props.filter,
+    ) ?? [];
   const status =
     result._tag === "Failure"
       ? Cause.hasInterruptsOnly(result.cause)
@@ -176,7 +205,9 @@ function EnvironmentTasks(props: { readonly target: SettingsTarget; readonly now
       : data === null
         ? m(msg("Loading tasks…"))
         : tasks.length === 0
-          ? m(msg("No scheduled tasks yet."))
+          ? data.tasks.length
+            ? m(msg("No matches"))
+            : m(msg("No scheduled tasks yet."))
           : null;
 
   const act = async (task: ScheduledTask, action: "run" | "toggle" | "delete") => {
@@ -235,7 +266,9 @@ function EnvironmentTasks(props: { readonly target: SettingsTarget; readonly now
               {task.title}
             </Text>
             <Text fontSize={14} color={theme.secondary} numberOfLines={2}>
-              {taskSummary(task, data?.timeZone, props.now, m, locale)}
+              {props.filter === "completed"
+                ? describeSchedule(task, data?.timeZone, m, locale)
+                : taskSummary(task, data?.timeZone, props.now, m, locale)}
             </Text>
             {task.blockedByPolicy ? (
               <Text fontSize={14} color={theme.secondary} numberOfLines={2}>

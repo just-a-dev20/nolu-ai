@@ -12,11 +12,15 @@ Die Codebasis stammt aus [pingdotgg/t3code, Stand cde9d54ffd](https://github.com
 - Eingebauter Cloudflare-Tunnel direkt in Nolu (Web, Desktop, `apps/mobile`, `apps/mobile-nitro` und CLI `nolu tunnel` / `nolu serve --tunnel`): Quick Tunnel (kostenlos ohne Konto) oder eigener Cloudflare-Tunnel-Token mit stabiler Domain – kein separater Tunnel-Prozess, kein eigener Relay-Server und kein Konflikt mit anderen System-VPNs. Gekoppelte Geräte lernen die HTTPS-Tunnel-Route automatisch.
 - Eigenbetrieb über Tailscale- und NetBird-Mesh ohne Nolu-Cloud: Jedes Gerät (Desktop oder Headless-Host) lässt sich unter **Einstellungen → Freigabe & Zugriff**, in **Einstellungen → Umgebungen** oder per CLI (`nolu environment server on|off`) als dauerhafter **Server** markieren und wieder abwählen. Gekoppelte Geräte erkennen Tailscale- und NetBird-Routen (inkl. automatischer Peer-Erkennung über `tailscale status --json` und `netbird status --json`) und richten Chats, Assistenten und das gemeinsame Gedächtnis standardmäßig am markierten Server aus.
 
+## In den nativen Mobil-Apps
+
+Beide Apps unterstützen persönliche Chats und Assistenten. Auf dem Handy führen die Schnellzugriffe in der Threadliste zur Startseite, zum Chatverlauf und zu den Assistenten. Unter „Mehr“ findest du unter anderem Projekte, geplante Aufgaben und Darstellung.
+
 ## Noch offen
 
 - Keine vollständige Funktionsgleichheit mit Codex oder ChatGPT. Anbieterabhängige Werkzeuge und einzelne Dienste setzen eigene Zugänge voraus.
 - Keine laufende Synchronisation mit dem ChatGPT-Konto und keine Übernahme persönlicher GPTs. Bildgenerierung, Recherche und Dateiverarbeitung hängen von den eingerichteten Werkzeugen ab.
 - Kein von Nolu gehosteter Cloud-Relay, persönlicher Cloud-Rechner, iMessage-Anschluss oder Sprach- und Telefoniedienst (Dauerbetrieb erfolgt selbst gehostet auf einem markierten Server über Tailscale oder NetBird).
-- Die neuen Ansichten gibt es im Browser und im Electron-Client. Den separaten nativen Mobil-Apps fehlen die persönlichen Chat- und Assistentenansichten. Deutsch und Englisch sind gepflegt, weitere Sprachen nutzen für neue Texte teilweise Englisch.
+- Deutsch und Englisch sind gepflegt. Weitere Sprachen nutzen für neue Texte teilweise Englisch.
 - Die eingebaute Installation von Diensten, automatische Updates und vom Desktop verwaltete SSH-Server benötigen passende Nolu-Releases. Bis dahin nutzt du einen [eigenen Dienst](user/background-service.md).
 - Für die öffentliche Distribution fehlen signierte Releases und eigene Store-Einträge.

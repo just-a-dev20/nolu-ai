@@ -16,9 +16,10 @@ import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScroll
 import { EmptyState } from "../../components/ui/EmptyState";
 import { useAuth, useUser } from "@clerk/expo";
 import { useNavigationState } from "@react-navigation/native";
-import { use, type ComponentProps } from "react";
+import { use, useState, type ComponentProps } from "react";
 import { Platform, View } from "react-native";
-import { useNativeColumnLayoutMetrics } from "../../native/native-layout-metrics";
+import { PhoneSettings } from "./PhoneSettings";
+import { useNativeColumnLayoutMetrics, useDeviceType } from "../../native/native-layout-metrics";
 import { deriveProjectGroupLabel } from "@t3tools/client-runtime/state/project-grouping";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -79,6 +80,9 @@ export function SettingsListScreen(props: {
   const workspace = useWorkspaceTabControls();
   const settingsQuery = useWorkspaceTabsSelector((state) => state.tabs.settings.query);
   const environmentMenu = useSettingsEnvironmentMenu();
+  const { layout } = useAdaptiveWorkspaceLayout();
+  const phone = useDeviceType() === "phone" && !props.sidebar && !layout.usesSplitView;
+  if (phone) return <SettingsListContent />;
   return (
     <SettingsSidebarContext value={props.sidebar ? { selected: props.selected } : null}>
       <View className="flex-1 bg-screen">
@@ -172,12 +176,16 @@ function SettingsList(props: { readonly connections: readonly SettingsListRow[] 
   // UIKit's scroll-edge material takes the scroll view's own color; like the chat list, match
   // the sidebar's surface so the bar doesn't darken over content at rest.
   // Grouped cards only lift off the screen surface; the drawer is as dark as they are.
-  const listSurface = use(SettingsSidebarContext) ? "bg-drawer" : "bg-screen";
+  const sidebar = use(SettingsSidebarContext);
+  const listSurface = sidebar ? "bg-drawer" : "bg-screen";
   const insets = useSafeAreaInsets();
   // UIKit insets the scroll view by its column's safe area, which this context can report as 0.
   const bottomSafeArea = useNativeColumnLayoutMetrics()?.safeArea.bottom ?? insets.bottom;
   const workspace = useWorkspaceTabControls();
-  const query = useWorkspaceTabsSelector((state) => state.tabs.settings.query) ?? "";
+  const [localQuery, setLocalQuery] = useState("");
+  const query = useWorkspaceTabsSelector((state) => state.tabs.settings.query) ?? localQuery;
+  const { layout } = useAdaptiveWorkspaceLayout();
+  const phone = useDeviceType() === "phone" && !layout.usesSplitView && !sidebar;
   const overflowRows = useOverflowRows();
   const indexSections = useSettingsIndexSections();
   const sections = filterSettingsSections(
@@ -185,6 +193,20 @@ function SettingsList(props: { readonly connections: readonly SettingsListRow[] 
     query,
     m,
   );
+
+  if (phone) {
+    return (
+      <PhoneSettings
+        sections={sections}
+        query={query}
+        onQueryChange={
+          workspace
+            ? (value) => workspace.dispatch({ type: "query", tab: "settings", query: value })
+            : setLocalQuery
+        }
+      />
+    );
+  }
 
   return (
     <View collapsable={false} className="flex-1">

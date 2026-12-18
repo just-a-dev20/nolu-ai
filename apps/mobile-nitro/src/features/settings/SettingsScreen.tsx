@@ -34,6 +34,7 @@ import { ScrollPage } from "../../ui/ScrollPage.tsx";
 import { NavigationBar } from "../../ui/NavigationBar.tsx";
 import { useSafeArea } from "../../ui/safeArea.ts";
 import { useTheme } from "../../ui/theme.ts";
+import { PhoneSettings } from "./PhoneSettings.tsx";
 import { NOT_AVAILABLE_YET } from "./controls.tsx";
 import { useSettingsEnvironmentMenu } from "./EnvironmentPicker.tsx";
 import { NAVIGATION_TAB_ICONS } from "./NavigationTabsScreen.tsx";
@@ -42,7 +43,7 @@ import { openAccount } from "./T3ConnectProfilePage.tsx";
 
 type Navigation = StackNavigationProp<SettingsRoutes>;
 
-interface SettingsListRow {
+export interface SettingsListRow {
   readonly id: string;
   readonly icon: string;
   readonly title: string;
@@ -581,6 +582,18 @@ export function SettingsScreen() {
     () => (query.trim() === "" ? allSections : filterSettingsSections(allSections, query, m)),
     [allSections, query, m],
   );
+
+  if (!splitExpanded && posture === "phone") {
+    return (
+      <PhoneSettings
+        sections={sections}
+        filters={environmentMenu.filters}
+        query={query}
+        onQueryChange={setQuery}
+        onOpen={(row) => row.open?.(navigation, splitRole)}
+      />
+    );
+  }
 
   const page = (
     <View layout={{ flex: 1 }}>

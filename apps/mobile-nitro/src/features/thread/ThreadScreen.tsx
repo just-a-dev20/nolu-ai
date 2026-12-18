@@ -1402,6 +1402,8 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
               })}
         />
         <ThreadTimelinePane
+          personalConversation={personalKind != null}
+          title={title}
           threadRef={threadRef}
           projection={projection}
           guestShare={guestShare}
@@ -1498,6 +1500,8 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
 }
 
 interface ThreadTimelinePaneProps {
+  readonly personalConversation: boolean;
+  readonly title: string;
   readonly threadRef: ScopedThreadRef;
   readonly projection: ThreadStructure | null;
   readonly guestShare: ReturnType<typeof useThreadGuestShare>;
@@ -1999,6 +2003,7 @@ const ThreadTimelinePane = memo(function ThreadTimelinePane(props: ThreadTimelin
   const actions = useMemo<TimelineActions>(
     () => ({
       threadRef,
+      personalConversation: props.personalConversation,
       workspaceRoot: cwd,
       canQuote,
       onQuote: (citation) => insertComposerCitation(threadRef, citation),
@@ -2040,7 +2045,16 @@ const ThreadTimelinePane = memo(function ThreadTimelinePane(props: ThreadTimelin
           input: { threadId },
         }),
     }),
-    [canQuote, cwd, environmentId, foldExpansion, openAgents, threadId, threadRef],
+    [
+      canQuote,
+      cwd,
+      environmentId,
+      foldExpansion,
+      openAgents,
+      threadId,
+      threadRef,
+      props.personalConversation,
+    ],
   );
 
   const timeline = useMemo(
@@ -2077,14 +2091,22 @@ const ThreadTimelinePane = memo(function ThreadTimelinePane(props: ThreadTimelin
     <TimelineContext.Provider value={actions}>
       {timeline}
       {showEmptyPlaceholder ? (
-        <EmptyThreadPlaceholder left={contentSidesLeft} right={contentSidesRight} />
+        <EmptyThreadPlaceholder
+          personalTitle={props.personalConversation ? props.title : null}
+          left={contentSidesLeft}
+          right={contentSidesRight}
+        />
       ) : null}
     </TimelineContext.Provider>
   );
 });
 
 /** Mounted only when the thread is empty, so reading top safe area never runs during timeline scroll. */
-function EmptyThreadPlaceholder(props: { readonly left: number; readonly right: number }) {
+function EmptyThreadPlaceholder(props: {
+  readonly personalTitle: string | null;
+  readonly left: number;
+  readonly right: number;
+}) {
   const theme = useTheme();
   const m = useMessages();
   const vertical = useSafeArea("top", "bottom");
@@ -2108,7 +2130,7 @@ function EmptyThreadPlaceholder(props: { readonly left: number; readonly right: 
         textAlign="center"
         numberOfLines={0}
       >
-        {m(msg("No conversation yet"))}
+        {props.personalTitle ?? m(msg("No conversation yet"))}
       </Text>
       <Text
         fontSize={14}
@@ -2117,7 +2139,13 @@ function EmptyThreadPlaceholder(props: { readonly left: number; readonly right: 
         numberOfLines={0}
         layout={{ maxWidth: 320 }}
       >
-        {m(msg("Ask the agent to inspect the repo, run a command, or continue the active thread."))}
+        {props.personalTitle !== null
+          ? m(msg("What would you like to do first?"))
+          : m(
+              msg(
+                "Ask the agent to inspect the repo, run a command, or continue the active thread.",
+              ),
+            )}
       </Text>
     </View>
   );

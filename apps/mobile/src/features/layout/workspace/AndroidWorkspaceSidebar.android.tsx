@@ -23,6 +23,7 @@ import {
   useWorkspaceTabsSelector,
 } from "./WorkspaceTabsContext";
 import { WorkspaceTabPanes } from "./WorkspaceTabPanes";
+import { PersonalTabletWorkspace } from "../../personal/PersonalThreadsScreen";
 import { WorkspaceThreadSidebar } from "./WorkspaceThreadSidebar";
 import { WorkspaceAppBarScope } from "../../../components/ui/WorkspaceAppBar.android";
 
@@ -53,7 +54,11 @@ export function AndroidWorkspaceSidebar() {
           selected={selectedTab}
           renderTab={(tab) =>
             tab === "threads" ? (
-              <WorkspaceThreadSidebar />
+              <WorkspaceTabsContext value={context}>
+                <PersonalTabletWorkspace>
+                  <WorkspaceThreadSidebar />
+                </PersonalTabletWorkspace>
+              </WorkspaceTabsContext>
             ) : tab === "usage" || tab === "workflows" ? (
               <View className="flex-1 bg-screen" />
             ) : tab === "issues" ? (

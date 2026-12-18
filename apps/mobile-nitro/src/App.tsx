@@ -26,7 +26,7 @@ import { HomeScreen } from "./features/home/HomeScreen.tsx";
 import { IssuesScreen } from "./features/issues/IssuesScreen.tsx";
 import { HardwareKeyboardCommandProvider } from "./features/keyboard/HardwareKeyboardCommandProvider.tsx";
 import { ForgeListScreen } from "./features/forge/forgeList.tsx";
-import { SettingsTab } from "./features/settings/SettingsTab.tsx";
+import { SettingsTab, tabletDetailScreens } from "./features/settings/SettingsTab.tsx";
 import { installIncomingShareRuntime } from "./features/sharing/incomingShareRuntime.ts";
 import { installAgentThreadRowLayout } from "./features/home/agentThreadRowLayout.ts";
 import { installAppShortcuts } from "./features/shortcuts/appShortcutsRuntime.ts";
@@ -90,6 +90,7 @@ function ChatsTab() {
         component={HomeScreen}
         options={{ title: m(msg({ context: "navigation tab, list of chat threads" })`Chats`) }}
       />
+      {tabletDetailScreens(m)}
       {detailScreens(m)}
     </TabStack.Navigator>
   );

@@ -1775,6 +1775,7 @@ function ThreadDetailBody(
     contentPresentation: props.contentPresentation,
     syncing: props.syncing,
     threadTitle: props.selectedThread.title,
+    personalConversation: props.selectedThread.source.personalKind != null,
     latestRun: props.activityRun,
     activeWorkStartedAt: props.activeWorkStartedAt,
     runlessWorkActive: props.runlessWorkActive ?? false,

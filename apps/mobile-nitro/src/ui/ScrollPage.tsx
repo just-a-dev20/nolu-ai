@@ -68,12 +68,15 @@ export function ScrollPage(props: {
    * text fields, since a List is the only scroller KeyboardInset lifts above the keyboard.
    */
   readonly lazy?: boolean;
+  /** A control that floats over the list and moves with the keyboard. */
+  readonly keyboardFooter?: ReactNode;
 }) {
   const safeInsets = useSafeArea("left", "right");
   const insets = props.safeArea === false ? { left: 0, right: 0 } : safeInsets;
   // A ScrollView renders the whole page in the screen's own commit. A List renders each block
   // later, one synchronous bind at a time, which holds the push until the blocks are drawn.
-  const eager = props.refreshControl === undefined && props.lazy !== true;
+  const eager =
+    props.refreshControl === undefined && props.lazy !== true && props.keyboardFooter === undefined;
   const [rows] = useState(() =>
     eager
       ? null
@@ -137,8 +140,7 @@ export function ScrollPage(props: {
         {...(props.refreshControl === undefined ? {} : { refreshControl: props.refreshControl })}
         {...(props.background === undefined ? {} : { style: { background: props.background } })}
       />
-      {/* KeyboardInset rides its last child on the keyboard; an empty one leaves only the inset. */}
-      <View layout={{ height: 0 }} />
+      {props.keyboardFooter ?? <View layout={{ height: 0 }} />}
     </KeyboardInset>
   );
 }

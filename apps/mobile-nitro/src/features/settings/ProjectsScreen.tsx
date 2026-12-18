@@ -1,3 +1,7 @@
+import { View } from "nitro-ui-renderer";
+import { Button } from "../../ui/Button.tsx";
+import { PersonalSearch } from "../personal/PersonalPhone.tsx";
+import { useIsSplitExpanded } from "../../navigation/splitView.ts";
 import { useAtomValue } from "@effect/atom-react";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import {
@@ -48,7 +52,14 @@ const checkoutCount = (count: number, m: MessageResolver) =>
 export function ProjectsScreen() {
   const navigation = useNavigation<Navigation>();
   const m = useMessages();
-  const groups = useAtomValue(projectGroupsAtom);
+  const tablet = useIsSplitExpanded();
+  const [query, setQuery] = useState("");
+  const needle = query.trim().toLowerCase();
+  const allGroups = useAtomValue(projectGroupsAtom);
+  const groups =
+    tablet && needle
+      ? allGroups.filter((group) => group.label.toLowerCase().includes(needle))
+      : allGroups;
   const open = pickableProjectGroups(groups);
   const archived = groups.filter((group) => group.archived);
   const row = (group: ProjectGroup<EnvironmentProject>) => (
@@ -61,6 +72,52 @@ export function ProjectsScreen() {
       onPress={() => navigation.push("Project", { groupKey: group.key })}
     />
   );
+  const sections = (
+    <>
+      {open.length > 0 ? (
+        <GroupedSection
+          key="projects"
+          {...(tablet ? {} : { footer: m(msg("Grouped as Settings → General says.")) })}
+        >
+          {open.map(row)}
+        </GroupedSection>
+      ) : null}
+      {archived.length > 0 ? (
+        <GroupedSection
+          key="archived"
+          title={m(msg({ context: "section heading for archived projects" })`Archived`)}
+        >
+          {archived.map(row)}
+        </GroupedSection>
+      ) : null}
+    </>
+  );
+  if (tablet)
+    return (
+      <PersonalSearch
+        query={query}
+        onQueryChange={setQuery}
+        placeholder={m(msg("Search projects"))}
+        gap={18}
+      >
+        <View
+          key="add"
+          layout={{
+            alignItems: allGroups.length ? "flex-end" : "center",
+            paddingTop: allGroups.length ? 0 : 120,
+          }}
+        >
+          <Button
+            label={m(msg("Add project"))}
+            icon={allGroups.length ? "plus" : "folder"}
+            tone="contrast"
+            onPress={() => navigation.push("AddProject", undefined)}
+          />
+        </View>
+        {needle && !groups.length ? <Note>{m(msg("No matches"))}</Note> : null}
+        {sections}
+      </PersonalSearch>
+    );
   return (
     <SettingsPage lazy>
       <GroupedSection key="add">
@@ -75,18 +132,7 @@ export function ProjectsScreen() {
       {groups.length === 0 ? (
         <Note>{m(msg("Connect an environment with projects to manage them."))}</Note>
       ) : null}
-      {open.length > 0 ? (
-        <GroupedSection footer={m(msg("Grouped as Settings → General says."))}>
-          {open.map(row)}
-        </GroupedSection>
-      ) : null}
-      {archived.length > 0 ? (
-        <GroupedSection
-          title={m(msg({ context: "section heading for archived projects" })`Archived`)}
-        >
-          {archived.map(row)}
-        </GroupedSection>
-      ) : null}
+      {sections}
     </SettingsPage>
   );
 }

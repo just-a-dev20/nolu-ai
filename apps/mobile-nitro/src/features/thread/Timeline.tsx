@@ -1,3 +1,4 @@
+import { personalBubbleColor, personalTextBubble } from "@t3tools/client-runtime/personal-phone";
 import { useAtomValue } from "@effect/atom-react";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import {
@@ -134,6 +135,7 @@ import { type WorktreeSetupCardProps, WorktreeSetupFoldChip } from "./WorktreeSe
 
 /** What a row needs from the screen besides its own entry: toggles, copy and history. */
 export interface TimelineActions {
+  readonly personalConversation: boolean;
   readonly threadRef: ScopedThreadRef;
   readonly workspaceRoot: string | null;
   readonly canQuote: boolean;
@@ -396,6 +398,7 @@ const SENT_MESSAGE_OUTER = {
 
 interface TimelineThemeStyles {
   readonly userBubble: { readonly background: string; readonly cornerRadius: 20 };
+  readonly personalBubble: { readonly background: string; readonly cornerRadius: 22 };
   readonly divider: { readonly background: string };
   readonly skeletonIcon: { readonly background: string; readonly cornerRadius: 4 };
   readonly skeletonBar: { readonly background: string; readonly cornerRadius: 5 };
@@ -406,6 +409,10 @@ function getTimelineThemeStyles(theme: Theme): TimelineThemeStyles {
   if (cached === undefined) {
     cached = {
       userBubble: { background: theme.userBubble, cornerRadius: 20 },
+      personalBubble: {
+        background: personalBubbleColor(theme.userBubble, theme.userBubbleForeground),
+        cornerRadius: 22,
+      },
       divider: { background: theme.borderSubtle },
       skeletonIcon: { background: theme.subtleStrong, cornerRadius: 4 },
       skeletonBar: { background: theme.subtleStrong, cornerRadius: 5 },
@@ -710,7 +717,7 @@ const UserMessage = memo(function UserMessage(props: {
   const theme = useTheme();
   const styles = getTimelineThemeStyles(theme);
   const m = useMessages();
-  const { threadRef } = useActions();
+  const { threadRef, personalConversation } = useActions();
   const { message } = props.entry;
   const navigation = useNavigation<StackNavigationProp<DetailRoutes>>();
   // The column right of USER_OUTER_LAYOUT's 56 pt inset.
@@ -812,7 +819,13 @@ const UserMessage = memo(function UserMessage(props: {
         (text.length > 0 || hasAttachments || citations.length > 0 || body.quotes.length > 0) ? (
           <View
             layout={voiceOnly ? { gap: 8 } : USER_BUBBLE_LAYOUT}
-            style={voiceOnly ? undefined : styles.userBubble}
+            style={
+              voiceOnly
+                ? undefined
+                : personalConversation
+                  ? styles.personalBubble
+                  : styles.userBubble
+            }
           >
             {presentation.attribution === "guest" ? <GuestBubbleTint /> : null}
             {props.entry.pendingFileLabel ? (
@@ -877,7 +890,7 @@ const AssistantMessage = memo(function AssistantMessage(props: {
   readonly showMeta: boolean;
 }) {
   const theme = useTheme();
-  const { threadRef, workspaceRoot, canQuote, onQuote } = useActions();
+  const { threadRef, workspaceRoot, canQuote, onQuote, personalConversation } = useActions();
   const { message } = props.entry;
   const embedWidth = useTimelineEmbedWidth();
   const views = useState(() => new Map<string, NativeView>())[0];
@@ -891,18 +904,29 @@ const AssistantMessage = memo(function AssistantMessage(props: {
   const attachments = message.attachments ?? [];
   const hasText = text.trim().length > 0;
   if (!hasText && attachments.length === 0) return null;
+  const bubble = personalConversation && attachments.length === 0 && personalTextBubble(text);
+  const markdown = hasText ? (
+    <MessageMarkdown
+      threadRef={threadRef}
+      workspaceRoot={workspaceRoot}
+      text={text}
+      streaming={message.streaming}
+      mediaSizes={message.mediaSizes}
+      reply={message.projectedItem}
+    />
+  ) : null;
   return (
     <View layout={props.showMeta ? ASSISTANT_OUTER_META : ASSISTANT_OUTER_COMPACT}>
-      {hasText ? (
-        <MessageMarkdown
-          threadRef={threadRef}
-          workspaceRoot={workspaceRoot}
-          text={text}
-          streaming={message.streaming}
-          mediaSizes={message.mediaSizes}
-          reply={message.projectedItem}
-        />
-      ) : null}
+      {bubble ? (
+        <View
+          layout={{ ...USER_BUBBLE_LAYOUT, maxWidth: "90%", alignSelf: "flex-start" }}
+          style={{ background: theme.subtle, cornerRadius: 22 }}
+        >
+          {markdown}
+        </View>
+      ) : (
+        markdown
+      )}
       {attachments.map((attachment) =>
         isImageAttachment(attachment) ? (
           <AttachmentImage

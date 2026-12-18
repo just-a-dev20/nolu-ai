@@ -108,7 +108,7 @@ export function detailScreens(m: MessageResolver) {
       <DetailStack.Screen
         name="PersonalThreads"
         component={PersonalThreadsScreen}
-        getId={({ params }) => `personal:${params.kind}`}
+        getId={({ params }) => `personal:${params.kind}:${params.environmentId ?? ""}`}
         options={({ route }) => ({
           title: route.params.kind === "dot" ? m(msg("Assistants")) : m(msg("Chats")),
         })}

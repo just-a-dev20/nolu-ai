@@ -71,7 +71,8 @@ export type DetailRoutes = AddProjectRoutes & {
     readonly subtitle: string;
   };
   PersonalThreads: {
-    readonly kind: PersonalKind;
+    readonly kind: PersonalKind | "home";
+    readonly environmentId?: EnvironmentId;
   };
   PersonalProfile: {
     readonly mode: "create" | "edit";

@@ -1,3 +1,9 @@
+import {
+  tabletTaskFilters,
+  tabletTaskStatus,
+  type TabletTaskFilter,
+} from "@t3tools/client-runtime/personal-phone";
+import { useAdaptiveWorkspaceLayout } from "../layout/adaptive-workspace-context";
 import { msg, T, useGT, useLocale, useMessages, Var } from "gt-react-native";
 import { managedCapabilityDenial } from "@t3tools/client-runtime/contract-labels";
 import { weekdayShortLabel } from "@t3tools/client-runtime/weekday-label";
@@ -450,6 +456,9 @@ function PickerRow(props: {
 }
 
 export function SettingsScheduledTasksRouteScreen() {
+  const tablet = useAdaptiveWorkspaceLayout().layout.usesSplitView;
+  const m = useMessages();
+  const [filter, setFilter] = useState<TabletTaskFilter>("active");
   const gt = useGT();
   const [now, setNow] = useState(Date.now);
   useFocusEffect(() => {
@@ -501,11 +510,22 @@ export function SettingsScheduledTasksRouteScreen() {
         showsVerticalScrollIndicator={false}
         className="flex-1"
         contentContainerClassName="gap-5 px-5 pt-4"
-        contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 18) + 18 }}
+        contentContainerStyle={{
+          paddingBottom: Math.max(insets.bottom, 18) + 18,
+          ...(tablet ? ({ width: "100%", maxWidth: 520, alignSelf: "center" } as const) : {}),
+        }}
       >
+        {tablet ? (
+          <SegmentedControl
+            options={tabletTaskFilters.map(({ value, label }) => ({ value, label: m(label) }))}
+            selected={filter}
+            onSelect={setFilter}
+          />
+        ) : null}
         {visibleEnvironments.length > 0 ? (
           visibleEnvironments.map((environment) => (
             <EnvironmentTasks
+              filter={tablet ? filter : null}
               key={environment.environmentId}
               environment={environment}
               now={now}
@@ -1655,11 +1675,13 @@ function WebhookScheduleDetails({
 }
 
 function EnvironmentTasks({
+  filter,
   environment,
   now,
   projectIds,
   onEdit,
 }: {
+  readonly filter: TabletTaskFilter | null;
   readonly environment: SettingsTarget;
   readonly now: number;
   readonly projectIds: readonly ProjectId[] | null;
@@ -1673,7 +1695,9 @@ function EnvironmentTasks({
     serverEnvironment.scheduledTasksLive({ environmentId, input: {} }),
   );
   const visibleTasks = tasks.data?.tasks.filter(
-    (task) => projectIds === null || projectIds.includes(task.projectId),
+    (task) =>
+      (projectIds === null || projectIds.includes(task.projectId)) &&
+      (filter === null || filter === tabletTaskStatus(task)),
   );
   const canOperate = useAtomValue(
     serverEnvironment.upsertScheduledTask.permissionAtom(environmentId),
@@ -1736,7 +1760,11 @@ function EnvironmentTasks({
         </Text>
       ) : visibleTasks?.length === 0 ? (
         <Text className="p-4 text-base text-foreground-muted">
-          {projectIds === null ? gt`No scheduled tasks yet.` : gt`No tasks in this project.`}
+          {filter && tasks.data?.tasks.length
+            ? gt`No matches`
+            : projectIds === null
+              ? gt`No scheduled tasks yet.`
+              : gt`No tasks in this project.`}
         </Text>
       ) : (
         visibleTasks?.map((task, index) => (
@@ -1760,11 +1788,13 @@ function EnvironmentTasks({
                 {task.title}
               </Text>
               <Text className="text-sm text-foreground-muted" numberOfLines={2}>
-                {!task.enabled
-                  ? gt`${{ schedule: describeSchedule(task, tasks.data?.timeZone, m, locale) }} · Paused`
-                  : task.nextRunAt
-                    ? gt`${{ schedule: describeSchedule(task, tasks.data?.timeZone, m, locale) }} · ${{ nextRun: formatNextScheduledTaskRun(task.nextRunAt, now, m) }}`
-                    : describeSchedule(task, tasks.data?.timeZone, m, locale)}
+                {filter === "completed"
+                  ? describeSchedule(task, tasks.data?.timeZone, m, locale)
+                  : !task.enabled
+                    ? gt`${{ schedule: describeSchedule(task, tasks.data?.timeZone, m, locale) }} · Paused`
+                    : task.nextRunAt
+                      ? gt`${{ schedule: describeSchedule(task, tasks.data?.timeZone, m, locale) }} · ${{ nextRun: formatNextScheduledTaskRun(task.nextRunAt, now, m) }}`
+                      : describeSchedule(task, tasks.data?.timeZone, m, locale)}
               </Text>
               {task.blockedByPolicy ? (
                 <Text className="text-sm text-foreground-muted" numberOfLines={2}>

@@ -3,6 +3,7 @@ import { isSharedSlotTab } from "./navigation-tab-order";
 import { SharedSlotTitle } from "./SharedSlotTitle";
 import { WORKSPACE_TAB_LABELS, useEnabledNavigationTabs } from "./navigation-tabs";
 import { WorkspaceExtraTab } from "./WorkspaceExtraTab";
+import { PersonalTabletWorkspace } from "../../personal/PersonalThreadsScreen";
 import { WorkspaceSettingsList } from "../../settings/SettingsRouteScreen";
 import { WorkspaceSectionToolbar, useSectionHeaderCompose } from "./WorkspaceSectionToolbar";
 import { Toolbar } from "../../../components/ui/Toolbar";
@@ -119,6 +120,7 @@ function WorkspaceRootContent() {
   const { state } = workspace;
   // Settings is a workspace tab too; its list takes the place of the selected tab's.
   const settingsOpen = workspace.settingsOpen;
+  const phoneSettings = settingsOpen && deviceType === "phone" && !layout.usesSplitView;
   const headerOnly = use(NativeWorkspaceTabActivityContext)?.headerOnly === true;
   const renderHeaderTitle = () => (
     <WorkspaceRootTitle
@@ -154,7 +156,7 @@ function WorkspaceRootContent() {
     ) : undefined;
   const context = { ...controls, bottomClearance };
 
-  return (
+  const content = (
     <WorkspaceTabsContext value={context}>
       <View
         className={sidebarPicker ? "flex-1 bg-drawer" : "flex-1 bg-screen"}
@@ -174,7 +176,7 @@ function WorkspaceRootContent() {
               : enabled.length
                 ? m(TAB_TITLES[state.selectedTab])
                 : gt({ context: "screen title when every navigation tab is hidden" })`Navigation`,
-            headerShown: true,
+            headerShown: !phoneSettings,
             headerTransparent: NATIVE_LIQUID_GLASS_SUPPORTED,
             headerStyle: NATIVE_LIQUID_GLASS_SUPPORTED
               ? { backgroundColor: "transparent" }
@@ -214,7 +216,7 @@ function WorkspaceRootContent() {
         {deviceType !== "pad" && deviceType !== "phone" && sidebarPicker ? (
           <WorkspaceTabDock placement="column" />
         ) : null}
-        {enabled.length === 0 && !settingsOpen ? null : settingsOpen ||
+        {phoneSettings || (enabled.length === 0 && !settingsOpen) ? null : settingsOpen ||
           workspaceUsesColumns(state.selectedTab) ? (
           <WorkspaceToolbar sidebar={sidebarNavigation} onNewTask={startNewTask} />
         ) : (
@@ -223,6 +225,21 @@ function WorkspaceRootContent() {
       </View>
     </WorkspaceTabsContext>
   );
+  if (
+    deviceType === "pad" &&
+    layout.usesSplitView &&
+    !settingsOpen &&
+    state.selectedTab === "threads" &&
+    enabled.length > 0 &&
+    !headerOnly
+  ) {
+    return (
+      <View className="flex-1 bg-drawer" onLayout={releaseLaunchSplash}>
+        <PersonalTabletWorkspace>{content}</PersonalTabletWorkspace>
+      </View>
+    );
+  }
+  return content;
 }
 
 export function WorkspaceRootScreen() {

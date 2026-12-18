@@ -1,3 +1,4 @@
+import { personalBubbleColor, personalTextBubble } from "@t3tools/client-runtime/personal-phone";
 import { useAtomValue } from "@effect/atom-react";
 import { Atom } from "effect/reactivity";
 import { CollapsibleUserMessageBody } from "./CollapsibleUserMessageBody";
@@ -466,6 +467,7 @@ export interface ThreadFeedHistoryControls {
 }
 
 export interface ThreadFeedProps {
+  readonly personalConversation?: boolean;
   readonly childThreadInputs?: ThreadFeedDisplay["childThreadInputs"];
   readonly onOpenAgents?: (() => void) | undefined;
   /** The cached messages can be out of date while the thread checks in; they dim until it is current. */
@@ -1711,7 +1713,7 @@ function MarkdownDetailsFold(props: {
   );
 }
 
-function useMarkdownStyles(): MarkdownStyleSets {
+function useMarkdownStyles(userBubbleColor: string): MarkdownStyleSets {
   const { appearance, fontFamilies, monoFontFamily } = useAppearancePreferences();
   const nativeMarkdownTypography = resolveNativeMarkdownTypography(appearance.baseFontSize);
   const theme = useUniwindTheme();
@@ -1724,10 +1726,7 @@ function useMarkdownStyles(): MarkdownStyleSets {
   const markdownInlineCodeText = theme["--color-foreground-secondary"];
   const markdownHrColor = theme["--color-md-hr"];
   // Native chip drawing parses opaque hex only, and this role is translucent.
-  const contextChipBorderColor = flattenThemeColor(
-    theme["--color-border"],
-    theme["--color-user-bubble"],
-  );
+  const contextChipBorderColor = flattenThemeColor(theme["--color-border"], userBubbleColor);
   const markdownUserBodyColor = theme["--color-user-bubble-foreground"];
   const markdownUserCodeBg = theme["--color-md-user-code-bg"];
   const markdownUserCodeText = theme["--color-md-user-code-text"];
@@ -1742,7 +1741,7 @@ function useMarkdownStyles(): MarkdownStyleSets {
         color: markdownUserBodyColor,
         strongColor: markdownUserBodyColor,
         mutedColor: markdownUserBodyColor,
-        linkColor: themeColorWithContrast(markdownLinkColor, theme["--color-user-bubble"]),
+        linkColor: themeColorWithContrast(markdownLinkColor, userBubbleColor),
         inlineCodeColor: markdownUserInlineCodeText,
         codeColor: markdownUserCodeText,
         codeBackgroundColor: markdownUserCodeBg,
@@ -2159,6 +2158,7 @@ const EMPTY_ASSISTANT_MESSAGE_TEXT_ATOM = Atom.make<string | null>(null).pipe(
 );
 
 type AssistantMessageRowProps = {
+  readonly personalConversation: boolean;
   readonly message: Extract<ThreadFeedRow, { type: "message" }>["message"];
   readonly detailRef: ScopedThreadRef | null;
   readonly environmentId: EnvironmentId;
@@ -2206,6 +2206,30 @@ const AssistantMessageRow = memo(function AssistantMessageRow(props: AssistantMe
   const hasWideBlock = hasWideMarkdownBlock(renderedText, WIDE_MARKDOWN_BLOCK_OPTIONS);
   const readAloudId = `${props.environmentId}:${props.threadId}:${message.id}`;
   const enterAnimated = isFreshTimestamp(message.createdAt);
+  const bubble =
+    props.personalConversation &&
+    !hasWideBlock &&
+    attachments.length === 0 &&
+    personalTextBubble(renderedText);
+  const markdown =
+    renderedText.trim().length > 0 ? (
+      <MarkdownImageAvailableWidthContext value={props.markdownContentWidth}>
+        <AssistantMarkdownContent
+          markdown={renderedText}
+          environmentId={props.environmentId}
+          citationSource={{ threadId: props.threadId, messageId: message.id }}
+          onCiteAssistantText={props.onCiteAssistantText}
+          markdownStyles={props.markdownStyles}
+          linkHandlers={props.markdownLinkHandlers}
+          reply={message.projectedItem}
+          onUseArtifactTemplate={props.onUseArtifactTemplate}
+          renderImage={props.renderMarkdownImage}
+          skills={props.skills}
+          readAloudId={readAloudId}
+          readAloudReadable={showAssistantMeta}
+        />
+      </MarkdownImageAvailableWidthContext>
+    ) : null;
   const content = (
     <Animated.View
       className={cn(
@@ -2214,24 +2238,13 @@ const AssistantMessageRow = memo(function AssistantMessageRow(props: AssistantMe
       )}
       {...(enterAnimated ? { entering: FadeIn.duration(220) } : {})}
     >
-      {renderedText.trim().length > 0 ? (
-        <MarkdownImageAvailableWidthContext value={props.markdownContentWidth}>
-          <AssistantMarkdownContent
-            markdown={renderedText}
-            environmentId={props.environmentId}
-            citationSource={{ threadId: props.threadId, messageId: message.id }}
-            onCiteAssistantText={props.onCiteAssistantText}
-            markdownStyles={props.markdownStyles}
-            linkHandlers={props.markdownLinkHandlers}
-            reply={message.projectedItem}
-            onUseArtifactTemplate={props.onUseArtifactTemplate}
-            renderImage={props.renderMarkdownImage}
-            skills={props.skills}
-            readAloudId={readAloudId}
-            readAloudReadable={showAssistantMeta}
-          />
-        </MarkdownImageAvailableWidthContext>
-      ) : null}
+      {bubble ? (
+        <View className="max-w-[90%] self-start rounded-[22px] bg-subtle px-4 py-3">
+          {markdown}
+        </View>
+      ) : (
+        markdown
+      )}
       <MessageAttachmentList
         attachments={attachments}
         environmentId={props.environmentId}
@@ -2298,6 +2311,7 @@ function renderFeedEntry(
   props: Pick<
     ThreadFeedProps,
     | "detailRef"
+    | "personalConversation"
     | "environmentId"
     | "onOpenAgents"
     | "onUseArtifactTemplate"
@@ -3084,6 +3098,7 @@ function renderFeedEntry(
 
     return (
       <AssistantMessageRow
+        personalConversation={props.personalConversation === true}
         message={message}
         detailRef={props.detailRef}
         environmentId={props.environmentId}
@@ -3777,7 +3792,9 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
     [androidButtonSize, androidIconSize],
   );
   const screenColor = theme["--color-screen"];
-  const userBubbleColor = theme["--color-user-bubble"];
+  const userBubbleColor = props.personalConversation
+    ? personalBubbleColor(theme["--color-user-bubble"], theme["--color-user-bubble-foreground"])
+    : theme["--color-user-bubble"];
   const openSkillInstructions = (path: string) => {
     void Haptics.selectionAsync();
     navigation.navigate("ThreadFile", {
@@ -4351,7 +4368,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
       />
     ) : null;
   };
-  const markdownStyles = useMarkdownStyles();
+  const markdownStyles = useMarkdownStyles(userBubbleColor);
   const renderReasoning: RenderReasoning = (text, options) => (
     <AssistantMarkdownContent
       markdown={text}
@@ -4383,6 +4400,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
   const setupDetailsOpen = setupDetailsThreadId === props.threadId && !!props.worktreeSetup;
   const openSetupDetails = () => setSetupDetailsThreadId(props.threadId);
   const listAppearanceData = {
+    personalConversation: props.personalConversation,
     // Rows hold translated text, so a language switch has to invalidate them.
     locale,
     syncing: props.syncing,
@@ -5262,6 +5280,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
           {renderFeedEntry(info, {
             m,
             detailRef: props.detailRef,
+            personalConversation: props.personalConversation,
             userMessageGrouping: info.item.userMessageGrouping,
             formatMessageTime,
             environmentId: props.environmentId,
@@ -5511,8 +5530,12 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
             style={[StyleSheet.absoluteFill, { left: contentLeftInset, right: contentRightInset }]}
           >
             <ThreadFeedPlaceholder
-              title={gt`No conversation yet`}
-              detail={gt`Ask the agent to inspect the repo, run a command, or continue the active thread.`}
+              title={props.personalConversation ? props.threadTitle : gt`No conversation yet`}
+              detail={
+                props.personalConversation
+                  ? gt`What would you like to do first?`
+                  : gt`Ask the agent to inspect the repo, run a command, or continue the active thread.`
+              }
               topInset={topContentInset}
               bottomInset={bottomContentInset}
               horizontalPadding={horizontalPadding}

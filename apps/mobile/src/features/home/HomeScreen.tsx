@@ -193,7 +193,7 @@ interface HomeScreenProps {
   readonly onDeletePendingTask: (pendingTask: PendingNewTask) => void;
   readonly onNewThreadOnBranch: (thread: EnvironmentThreadShell) => void;
   readonly onNewThreadInProject: (project: EnvironmentProject) => void;
-  readonly onOpenPersonal?: (kind: PersonalKind) => void;
+  readonly onOpenPersonal?: (kind: PersonalKind | "home") => void;
 }
 
 const ESTIMATED_THREAD_LIST_ROW_HEIGHT = 72;
@@ -928,6 +928,16 @@ export function HomeScreen(props: HomeScreenProps) {
     />
   );
 
+  const personalLinks =
+    !hasSearchQuery && !selectionMode && props.onOpenPersonal ? (
+      <PersonalHomeQuickLinks
+        phoneOnly={!listMounted}
+        onOpenHome={() => props.onOpenPersonal?.("home")}
+        onOpenChats={() => props.onOpenPersonal?.("chat")}
+        onOpenAssistants={() => props.onOpenPersonal?.("dot")}
+      />
+    ) : null;
+
   if (!hasAnyThreads) {
     return (
       <View className={containerClassName}>
@@ -964,6 +974,7 @@ export function HomeScreen(props: HomeScreenProps) {
                 }
                 variant="plain"
               />
+              {props.catalogState.hasConnections && !emptyState.loading ? personalLinks : null}
               {emptyState.loading ? (
                 <View className="mt-4 items-center">
                   <AppActivityIndicator colorClassName="accent-icon-muted" />
@@ -982,12 +993,7 @@ export function HomeScreen(props: HomeScreenProps) {
   const listHeader = (
     <>
       {topSpacer}
-      {!hasSearchQuery && !selectionMode && props.onOpenPersonal ? (
-        <PersonalHomeQuickLinks
-          onOpenChats={() => props.onOpenPersonal?.("chat")}
-          onOpenAssistants={() => props.onOpenPersonal?.("dot")}
-        />
-      ) : null}
+      {personalLinks}
       {Platform.OS === "ios" && workspace ? (
         <ThreadListFilters
           gutter={sidebarSurface ? 8 : 0}
@@ -1066,6 +1072,7 @@ export function HomeScreen(props: HomeScreenProps) {
             style={{ paddingBottom: insets.bottom }}
           >
             {listEmpty}
+            {personalLinks}
           </View>
         </ScreenContent>
         {bottomNotice}

@@ -150,7 +150,10 @@ import {
 import { useTheme } from "../../ui/theme.ts";
 import { impactHaptic, isListScrolling, waitForScrollIdle } from "../../ui/uikit.ts";
 import { HostPressurePill } from "./HostPressurePill.tsx";
-import { PersonalHomeQuickLinks } from "../personal/PersonalThreadsScreen.tsx";
+import {
+  PersonalHomeQuickLinks,
+  PersonalTabletWorkspace,
+} from "../personal/PersonalThreadsScreen.tsx";
 import * as Actions from "./threadListActions.ts";
 import { ThreadListSelectionBar } from "./ThreadListSelectionBar.tsx";
 import { ThreadSearchRecents } from "./ThreadSearchRecents.tsx";
@@ -572,9 +575,17 @@ function useConnectionStatus() {
 }
 
 export function HomeScreen() {
+  const role = useSplitRole();
+  const expanded = useIsSplitExpanded();
   return (
     <>
-      <ChatsContent />
+      {role === "sidebar" && expanded ? (
+        <PersonalTabletWorkspace>
+          <ChatsContent />
+        </PersonalTabletWorkspace>
+      ) : (
+        <ChatsContent />
+      )}
       <ChatsStartupTrace />
     </>
   );
@@ -1760,6 +1771,7 @@ function ChatsContent() {
       />
       {!searching && !selectionMode ? (
         <PersonalHomeQuickLinks
+          onOpenHome={() => stackNavigation.navigate("PersonalThreads", { kind: "home" })}
           onOpenChats={() => stackNavigation.navigate("PersonalThreads", { kind: "chat" })}
           onOpenAssistants={() => stackNavigation.navigate("PersonalThreads", { kind: "dot" })}
         />

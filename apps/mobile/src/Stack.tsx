@@ -506,6 +506,14 @@ function RootStackLayout(props: {
       .slice(0, props.state.index + 1)
       .filter((route) => !isWorkspaceOverlayRoute(route.name)),
   );
+  // Tablet shortcuts open a settings page directly beside Home. Its filter must
+  // survive while an editor or a picker is pushed over the page.
+  const directPage = props.state.routes[1]?.name;
+  const filterOpen =
+    settingsOpen ||
+    directPage === "SettingsProjectOverview" ||
+    directPage === "SettingsScheduledTasks" ||
+    directPage === "SettingsProviderAccounts";
   // The flow follows the draft route even while a pushed Thread covers it, so
   // its state lives exactly as long as the route.
   const draftRoute = props.state.routes.findLast(isDraftThreadRoute);
@@ -527,7 +535,7 @@ function RootStackLayout(props: {
     >
       <HardwareKeyboardCommandProvider pathname={pathname}>
         <ShowcaseReadyMarker />
-        <SettingsEnvironmentFilterProvider open={settingsOpen}>
+        <SettingsEnvironmentFilterProvider open={filterOpen}>
           <WorkspaceConnectionStatusProvider>
             <AndroidWorkspaceTabsProvider state={props.state}>
               <AdaptiveWorkspaceLayout

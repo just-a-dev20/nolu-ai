@@ -93,6 +93,60 @@ const StandardLicenseDetailScreen = standardSettings(LicenseDetailScreen);
 const StandardLabsScreen = standardSettings(LabsScreen);
 const StandardUsageAccountScreen = standardSettings(UsageAccountScreen);
 
+export function tabletDetailScreens(m: ReturnType<typeof useMessages>) {
+  return (
+    <>
+      <SettingsStack.Screen
+        name="Appearance"
+        component={StandardAppearanceScreen}
+        getId={() => "Appearance"}
+        options={{ title: m(msg("Appearance")) }}
+      />
+      <SettingsStack.Screen
+        name="Providers"
+        component={StandardProvidersScreen}
+        getId={() => "Providers"}
+        options={{ title: m(msg("Providers")) }}
+      />
+      <SettingsStack.Screen
+        name="ScheduledTasks"
+        component={StandardScheduledTasksScreen}
+        getId={() => "ScheduledTasks"}
+        options={{ title: m(msg("Scheduled tasks")) }}
+      />
+      <SettingsStack.Screen
+        name="ScheduledTask"
+        component={StandardScheduledTaskScreen}
+        options={({ route }) => ({
+          title:
+            route.params.taskId === null ? m(msg("New scheduled task")) : m(msg("Scheduled task")),
+        })}
+      />
+      <SettingsStack.Screen
+        name="ScheduledTaskBranch"
+        component={ScheduledTaskBranchScreen}
+        options={{ title: m(msg("Base branch")) }}
+      />
+      <SettingsStack.Screen
+        name="ScheduledTaskThread"
+        component={ScheduledTaskThreadScreen}
+        options={{ title: m(msg("Destination")) }}
+      />
+      <SettingsStack.Screen
+        name="Projects"
+        component={StandardProjectsScreen}
+        getId={() => "Projects"}
+        options={{ title: m(msg("Projects")) }}
+      />
+      <SettingsStack.Screen
+        name="Project"
+        component={StandardProjectScreen}
+        options={{ title: m(msg("Project")) }}
+      />
+    </>
+  );
+}
+
 export function SettingsTab() {
   const m = useMessages();
   return (
@@ -142,12 +196,6 @@ export function SettingsTab() {
         options={{ title: m(msg("Language")) }}
       />
       <SettingsStack.Screen
-        name="Appearance"
-        component={StandardAppearanceScreen}
-        getId={() => "Appearance"}
-        options={{ title: m(msg("Appearance")) }}
-      />
-      <SettingsStack.Screen
         name="ThreadRows"
         component={StandardThreadRowsScreen}
         getId={() => "ThreadRows"}
@@ -194,12 +242,6 @@ export function SettingsTab() {
         options={{ title: m(msg("Cloud providers")) }}
       />
       <SettingsStack.Screen
-        name="Providers"
-        component={StandardProvidersScreen}
-        getId={() => "Providers"}
-        options={{ title: m(msg("Providers")) }}
-      />
-      <SettingsStack.Screen
         name="ServerSettings"
         component={ServerSettingsScreen}
         getId={({ params }) => params.page}
@@ -220,45 +262,10 @@ export function SettingsTab() {
         options={{ title: m(msg("Issue tracker")) }}
       />
       <SettingsStack.Screen
-        name="ScheduledTasks"
-        component={StandardScheduledTasksScreen}
-        getId={() => "ScheduledTasks"}
-        options={{ title: m(msg("Scheduled tasks")) }}
-      />
-      <SettingsStack.Screen
         name="HomeWidgets"
         component={StandardHomeWidgetsScreen}
         getId={() => "HomeWidgets"}
         options={{ title: m(msg("Home Screen widgets")) }}
-      />
-      <SettingsStack.Screen
-        name="ScheduledTask"
-        component={StandardScheduledTaskScreen}
-        options={({ route }) => ({
-          title:
-            route.params.taskId === null ? m(msg("New scheduled task")) : m(msg("Scheduled task")),
-        })}
-      />
-      <SettingsStack.Screen
-        name="ScheduledTaskBranch"
-        component={ScheduledTaskBranchScreen}
-        options={{ title: m(msg("Base branch")) }}
-      />
-      <SettingsStack.Screen
-        name="ScheduledTaskThread"
-        component={ScheduledTaskThreadScreen}
-        options={{ title: m(msg("Destination")) }}
-      />
-      <SettingsStack.Screen
-        name="Projects"
-        component={StandardProjectsScreen}
-        getId={() => "Projects"}
-        options={{ title: m(msg("Projects")) }}
-      />
-      <SettingsStack.Screen
-        name="Project"
-        component={StandardProjectScreen}
-        options={{ title: m(msg("Project")) }}
       />
       <SettingsStack.Screen
         name="About"
@@ -337,6 +344,7 @@ export function SettingsTab() {
         component={StandardUsageAccountScreen}
         options={{ title: m(msg({ context: "screen title" })`Account`) }}
       />
+      {tabletDetailScreens(m)}
       {detailScreens(m)}
     </SettingsStack.Navigator>
   );

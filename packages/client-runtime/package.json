@@ -156,6 +156,14 @@
       "types": "./src/linkRequest.ts",
       "default": "./src/linkRequest.ts"
     },
+    "./phone-settings": {
+      "types": "./src/phoneSettings.ts",
+      "default": "./src/phoneSettings.ts"
+    },
+    "./personal-phone": {
+      "types": "./src/personalPhone.ts",
+      "default": "./src/personalPhone.ts"
+    },
     "./personal-threads": {
       "types": "./src/personalThreads.ts",
       "default": "./src/personalThreads.ts"
