@@ -229,16 +229,19 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - name: Select Xcode 27.1
+      - name: Select Xcode for the Expo app
         if: matrix.platform == 'ios'
         run: |
-          xcode=/Applications/Xcode_27.1.app
-          if [[ ! -d "$xcode" ]]; then
-            ls -d /Applications/Xcode*.app
-            echo "::error::Xcode 27.1 is not on this runner."
-            exit 1
-          fi
-          sudo xcode-select -s "$xcode/Contents/Developer"
+          # The Expo app guards iOS 27.1 APIs at compile time. The macOS 26
+          # runner also ships images with only the Xcode 26 SDKs.
+          for version in 27.1 26.6; do
+            developer="/Applications/Xcode_${version}.app/Contents/Developer"
+            if [[ -d "$developer" ]]; then
+              sudo xcode-select -s "$developer"
+              break
+            fi
+          done
+          xcodebuild -version
           command -v pod || sudo gem install cocoapods --no-document
       - name: Prepare output directory
         run: mkdir "$RUNNER_TEMP/mobile"
