@@ -217,6 +217,8 @@ function routeKindLabel(kind: ConnectionRouteKind, gt: GT): string {
       return "NetBird";
     case "vpn":
       return "VPN";
+    case "tunnel":
+      return gt({ context: "kind of network route: the built-in Cloudflare Tunnel" })`Tunnel`;
     case "ssh":
       return "SSH";
     case "public":
