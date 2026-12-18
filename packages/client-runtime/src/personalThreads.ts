@@ -238,7 +238,7 @@ export function deviceTimeZone(): string | undefined {
   }
 }
 
-export function isValidCheckInTime(value: string): boolean {
+function isValidCheckInTime(value: string): boolean {
   return TIME_OF_DAY.test(value.trim());
 }
 

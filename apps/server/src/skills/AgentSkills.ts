@@ -17,10 +17,10 @@ import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 import { agentSkillsDirectory } from "./agentSkillsFolder.ts";
 
 // The agentskills.io limits for name and description.
-export const AGENT_SKILL_NAME_MAX_LENGTH = 64;
-export const AGENT_SKILL_DESCRIPTION_MAX_LENGTH = 1024;
+const AGENT_SKILL_NAME_MAX_LENGTH = 64;
+const AGENT_SKILL_DESCRIPTION_MAX_LENGTH = 1024;
 // Every later session pays for a loaded skill, so keep one well below a long document.
-export const AGENT_SKILL_INSTRUCTIONS_MAX_BYTES = 32 * 1024;
+const AGENT_SKILL_INSTRUCTIONS_MAX_BYTES = 32 * 1024;
 const SKILL_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SKILL_FILE = "SKILL.md";
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/;
@@ -84,7 +84,7 @@ function otherFrontmatterLines(existing: string): ReadonlyArray<string> {
   return kept;
 }
 
-export function renderSkillFile(input: {
+function renderSkillFile(input: {
   readonly name: string;
   readonly description: string;
   readonly instructions: string;
